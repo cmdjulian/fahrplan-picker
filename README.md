@@ -39,7 +39,8 @@ The ratings and short summaries are predictions written by Claude from title, ab
 | `shared/` | Kotlin code shared by both apps: Google Drive sync and updates |
 | `android/` | Android app: the page in a WebView, reminders, lock screen, widget |
 | `desktop/` | Mac app: a Compose window with the system's web view and a small local server |
-| `serve.py` | Runs the picker in a browser: `python3 serve.py`, then http://localhost:8040. Does not sync |
+| `serve.py` | Runs the picker in a browser: `python3 serve.py`, then http://localhost:8040. To sync, put the secret of a Google desktop client into `~/.config/fahrplan-picker/config.json` as `clientSecret` (and `clientId`, if it is your own). The apps need none of this |
+| `drive.py` | Google Drive sync for `serve.py` |
 | `update.sh` | Rebuilds `schedule.json`, `workshops.json` and `notes.json`, optionally from another event's pretalx export |
 | `notes.psv` | Ratings, one talk per line: `id\|buzz\|quality\|tags\|short\|long\|assessment` |
 

@@ -732,7 +732,7 @@ async function check(hand){
 function arrived(json){try{loadSchedule(json,true);if(byHand&&store.get('news',null)?.seen!==false)toast('The schedule is up to date.');$('checked').textContent=`Schedule last checked at ${clock(Date.now())}.`}catch(e){missed(e)}}
 function missed(e){checked=0;if(byHand)toast('Could not update the schedule. '+(e?.message||'Check your connection.'))}
 const strip=t=>({id:t.id,guid:t.guid,date:t.iso,duration:`${Math.floor(t.mins/60)}:${t.mins%60}`,title:t.title,language:t.lang,track:t.track,type:t.type,url:t.url,do_not_record:t.norec,abstract:t.abs.slice(0,900),persons:t.who?[{public_name:t.who}]:[],room:t.room});
-// What the app around the page can do. On the phone that is the Phone object, on the Mac a few local requests.
+// What the app around the page can do. On the phone that is the Phone object, on the Mac and in the browser a few local requests.
 let app=null;
 async function desktop(){
   const get=async()=>{const r=await fetch('app');if(!r.ok||!/json/.test(r.headers.get('content-type')))return null;return r.json()};
@@ -741,7 +741,7 @@ async function desktop(){
   const look=async()=>{const q=await get().catch(()=>null);if(!q)return;const a=JSON.stringify(q.account)!==JSON.stringify(last.account),u=JSON.stringify(q.update)!==JSON.stringify(last.update);last=q;if(a)dispatchEvent(new Event('phone-account'));if(u)dispatchEvent(new Event('phone-update'))};
   setInterval(look,1000);const run=op=>(...a)=>{post({op,a:a.map(String)}).then(look,e=>toast(e.message))};
   // Links open in the browser and not in the app's own window.
-  document.addEventListener('click',e=>{const a=e.target.closest('a[href^="https://"]');if(a){e.preventDefault();run('open')(a.href)}});
+  if(!last.browser)document.addEventListener('click',e=>{const a=e.target.closest('a[href^="https://"]');if(a){e.preventDefault();run('open')(a.href)}});
   return {account:()=>JSON.stringify(last.account),signIn:run('signIn'),signOut:run('signOut'),update:()=>JSON.stringify(last.update),checkUpdate:run('checkUpdate'),installUpdate:run('installUpdate'),
     cloud:(op,body,tag)=>post({op:'cloud',a:[op,body,tag]})};
 }
