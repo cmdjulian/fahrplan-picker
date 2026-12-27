@@ -3,8 +3,8 @@ package dev.cmdjulian.fahrplan
 import android.content.Context
 import org.json.JSONObject
 
-private class Prefs(context: Context, name: String) : Settings {
-    private val prefs = context.getSharedPreferences(name, Context.MODE_PRIVATE)
+private class Prefs(context: Context) : Settings {
+    private val prefs = context.getSharedPreferences("sync", Context.MODE_PRIVATE)
 
     override fun get(name: String): String? = prefs.getString(name, null)
 
@@ -12,13 +12,14 @@ private class Prefs(context: Context, name: String) : Settings {
         prefs.edit().apply { values.forEach { (name, value) -> if (value == null) remove(name) else putString(name, value) } }.apply()
 }
 
-private fun defaults(context: Context) = context.assets.open("sync.json").bufferedReader().use { it.readText() }
+fun login(context: Context) = PhoneLogin(context, Prefs(context))
 
-// Neither the login nor the synced copy belongs in a backup that may be restored on another phone.
-fun gitHub(context: Context) = GitHub(context.noBackupFilesDir, Prefs(context, "github"), "phone") { defaults(context) }
+// The synced copy does not belong in a backup that may be restored on another phone.
+fun drive(context: Context) = Drive(context.noBackupFilesDir, Prefs(context), login(context))
 
 fun updates(context: Context) = Updates(
     context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty(),
     "apk",
-    runCatching { JSONObject(defaults(context)).optString("updates") }.getOrDefault("").ifEmpty { Updates.SOURCE },
+    // Only test builds contain this file.
+    runCatching { JSONObject(context.assets.open("test.json").bufferedReader().use { it.readText() }).getString("updates") }.getOrDefault(Updates.SOURCE),
 )

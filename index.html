@@ -112,7 +112,6 @@ dialog::backdrop{background:#000b}dialog h3{font-size:32px;margin-bottom:8px}dia
 .line .time{font-size:25px;color:var(--c)}.line b{display:block;line-height:1.3}.line small{font-size:15px;color:var(--dim)}.line em{font-style:normal;color:#ff9dab}.line.off b{font-weight:400;color:var(--dim)}
 details{border-top:2px solid #21401f;margin-top:22px}summary{font:400 28px/1 "Jersey 10",monospace;padding:14px 0;cursor:pointer}
 .alts{display:grid;gap:6px;margin-top:8px}.alts button{border:0;border-left:8px solid var(--c);background:#001300;text-align:left;font-weight:400;font-size:15px;padding:8px 12px}
-.steps{margin:14px 0 0;padding-left:22px}.steps li{margin:0 0 16px}.steps .btn{margin-top:8px}
 .menu{display:grid;gap:10px;margin-top:14px}.menu button{text-align:left}
 .ev.past:not(.go){opacity:.6}.ev.go.past{background:color-mix(in srgb,var(--c) 38%,#001300);color:var(--ink)}.nl{position:absolute;left:0;right:0;height:3px;background:#fff;pointer-events:none}.ev{display:flex!important;flex-direction:column;justify-content:center}.ev small{flex:none}.ev span{flex:0 1 auto;min-height:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--l);overflow:hidden}
 #cnav i{font-style:normal;background:#ea6f82;color:#0b140b;border-radius:9px;padding:0 6px;margin-left:5px}
@@ -172,8 +171,8 @@ details{border-top:2px solid #21401f;margin-top:22px}summary{font:400 28px/1 "Je
   <h3 class="set">Sync</h3>
   <p id="sync" class="dim">Your picks are saved in this browser.</p>
   <p id="cloud" class="dim" role="status"></p>
-  <div class="opts"><button id="repo" hidden>Repository<small></small></button></div>
-  <div class="opts" id="account" hidden><button id="signin">Sign in with GitHub</button><button id="ghapp">GitHub App</button><button id="signout">Sign out of GitHub</button></div>
+  <div class="opts" id="account" hidden><button id="signin">Sign in with Google</button><button id="signout">Sign out of Google</button></div>
+  <p id="why" class="dim" hidden>Your plan is then kept in a hidden folder in your own Google Drive. The app cannot see any other file there. <a href="https://github.com/cmdjulian/fahrplan-picker/blob/main/docs/privacy.md" target="_blank" rel="noopener">Privacy</a></p>
   <div class="opts"><button id="version" hidden>Version<small></small></button></div>
   <h3 class="set">Schedule</h3>
   <div class="opts"><button id="latest" hidden>Check for a new schedule</button><button id="changes" hidden>Show the last changes</button><label class="pickfile">Load a new schedule JSON<input type="file" id="file" accept=".json,application/json"></label><button id="reset" hidden>Back to the built-in schedule</button></div>
@@ -236,7 +235,7 @@ const keep=()=>{store.set('picks',picks);store.set('skipped',skipped);store.set(
 const push=()=>{if(remote){const b=state();sending=sending.then(()=>remote.put(b)).then(()=>{stored=true;sync(true)},()=>{stored=false;sync(false)})}};
 const sync=ok=>{$('sync').textContent=ok?remote.ok:'Saved in this browser. The shared copy could not be updated, it will be retried with your next change.'};
 const adopt=r=>{picks=r.picks||{};skipped=r.skipped||{};breaks=r.breaks||{};done=r.done||{};accepted=r.accepted||{};at=r.at||0;saved=JSON.stringify([picks,skipped,breaks,done,accepted]);keep()};
-// Sync with GitHub. Every pick, break and attended talk is compared with the last synced copy, so changes made on two devices are combined.
+// Sync through the user's own Google Drive. Every pick, break and attended talk is compared with the last synced copy, so changes made on two devices are combined.
 let cloud=null,stored=true,sharing=false,again=false,shareTimer=0;
 const flat=s=>{const o={};for(const k of ['picks','skipped','done','accepted'])for(const [g,v] of Object.entries(s?.[k]||{}))o[k+'|'+g]=v;
   for(const [d,l] of Object.entries(s?.breaks||{}))for(const b of l)o['breaks|'+d+'|'+JSON.stringify([b.start,b.end,b.label||''])]=b;return o};
@@ -249,39 +248,9 @@ function weave(b,l,r){
     if(kind==='breaks')(o.breaks[key.slice(0,key.indexOf('|'))]??=[]).push(v);else o[kind][key]=v}
   Object.values(o.breaks).forEach(x=>x.sort((a,b)=>a.start-b.start));return o;
 }
-// The repository is a setting: anyone can use their own.
-const REPO=/^[\w.-]+\/[\w.-]+$/;
-function repoRow(){$('repo').hidden=!cloud;$('repo').querySelector('small').textContent=cloud?.repo||'Choose'}
-async function useRepo(name){
-  const c=cloud;if(!c||!REPO.test(name))return toast('Write it as owner/name, for example octocat/my-picks.');
-  // Let a running sync finish first, so nothing of the old repository is mixed into the new one.
-  cloud=null;while(sharing)await new Promise(r=>setTimeout(r,100));
-  try{await c.setRepo(name);c.repo=name;$('cloud').textContent='Syncing…'}catch(e){toast(e?.message||'That did not work.')}
-  cloud=c;repoRow();share();
-}
-let repoRound=0;
-async function repoDialog(){
-  const dlg=$('dlg'),c=cloud,show=h=>{dlg.innerHTML=`<h3>Sync repository</h3>${h}`;if(!dlg.open)dlg.showModal()},note='<p class="dim">Your plan is stored there as picks.json. If the repository already holds one, both are combined.</p>',fresh='<p><a href="https://github.com/new?name=fahrplan-sync&amp;visibility=private" target="_blank" rel="noopener">Create a private repository on GitHub</a></p>';
-  if(!c.repos)return show(`<p><label class="f">Repository<input type="text" id="reponame" placeholder="owner/name" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(c.repo)}"></label></p>${note}${fresh}<div class="row"><button id="reposave" class="main">Save</button><button data-close>Close</button></div>`);
-  // Setting up: the list is looked up again while the window is open, so a repository shows up as soon as the app may use it.
-  let known=null,drawn='',round=++repoRound;
-  const link=(u,t)=>`<a class="btn" href="${u}" target="_blank" rel="noopener">${t}</a>`,paint=(l,configure)=>show(`${l.length?`<p>Tap the one to use.</p><div class="menu">${l.map(r=>`<button data-repo="${esc(r.name)}" ${r.write?'':'disabled'} aria-current="${r.name===c.repo}">${esc(r.name)}${r.private?'':'<br><small>Public: everyone can see your plan</small>'}</button>`).join('')}</div><p style="margin-top:20px"><b>Use another one</b></p>`:'<p>Your plan is kept in a repository of your own. This takes two steps:</p>'}
-  <ol class="steps"><li>Create an empty private repository.<br>${link('https://github.com/new?name=my-congress-plan&amp;visibility=private','Create repository')}</li><li>${configure?'Allow the app to use it: add it under <b>Repository access</b> and save.':'Allow the app to use it: choose <b>Only select repositories</b> and pick it.'}<br>${link(configure?esc(configure):`https://github.com/apps/${esc(c.slug)}/installations/new`,'Give access')}</li></ol>
-  <p class="dim" role="status">Then come back here. The repository appears by itself.</p>${configure?'':'<details><summary>GitHub shows a 404 page?</summary><p>First look at <a href="https://github.com/settings/installations" target="_blank" rel="noopener">your installed apps</a>. If the app is listed there, it worked: choose the repository under Configure and wait here for a few seconds.</p><p>If it is missing, GitHub refused to install it. Check that <a href="https://github.com/settings/emails" target="_blank" rel="noopener">your email address is confirmed</a> and try again. Your plan is safe on this device in the meantime.</p></details>'}${l.length?note:''}<div class="row"><button data-close>Close</button></div>`);
-  show('<p>Looking for your repositories…</p><div class="row"><button data-close>Close</button></div>');
-  while(dlg.open&&round===repoRound){
-    if(!document.hidden)try{
-      const {list:l,configure}=await c.repos(),names=JSON.stringify([l,configure]);if(!dlg.open||round!==repoRound)return;
-      const fresh=known&&l.filter(r=>r.write&&r.private&&!known.some(k=>k.name===r.name));
-      if(fresh?.length===1){dlg.close();toast(`Using ${fresh[0].name}.`);return useRepo(fresh[0].name)}
-      if(names!==drawn)paint(l,configure);drawn=names;known=l;
-    }catch(e){if(!known&&dlg.open&&round===repoRound)show(`<p>${esc(e.message)}</p><p class="dim">Trying again…</p><div class="row"><button data-close>Close</button></div>`)}
-    await new Promise(r=>setTimeout(r,4000));
-  }
-}
 const shareSoon=()=>{if(cloud){clearTimeout(shareTimer);shareTimer=setTimeout(share,1500)}};
 async function share(){
-  clearTimeout(shareTimer);shareTimer=0;if(!cloud)return;if(!cloud.repo){$('cloud').textContent='Choose a repository to sync your picks with.';return}if(sharing){again=true;return}sharing=true;
+  clearTimeout(shareTimer);shareTimer=0;if(!cloud)return;if(sharing){again=true;return}sharing=true;
   try{
     let ok=false;
     for(let i=0;i<5&&!ok;i++){
@@ -292,12 +261,12 @@ async function share(){
       if(c!==canon(mine)){adopt({...m,at:Math.max(Date.now(),at+1,(q.state?.at||0)+1)});$('toast').hidden=true;undo=null;route();push()}
       await sending;if(!stored)throw Error('The picks could not be saved on this device.');
       const full=state();if(canon(full)!==c)continue;
-      if(q.state&&canon(q.state)===c){if(!q.base||canon(q.base)!==c)await cloud.base(q.state);ok=true}
+      if(q.state&&!q.stale&&canon(q.state)===c){if(!q.base||canon(q.base)!==c)await cloud.base(q.state);ok=true}
       else ok=await cloud.put(full,q.tag);
     }
     if(!ok)throw Error('Something else is changing the picks right now.');
-    if(cloud)$('cloud').textContent='Synced with GitHub at '+clock(Date.now())+'.';
-  }catch(e){if(cloud)$('cloud').textContent='Not synced with GitHub yet, it will be tried again. '+(e?.message||'')}
+    if(cloud)$('cloud').textContent='Synced with Google Drive at '+clock(Date.now())+'.';
+  }catch(e){if(cloud)$('cloud').textContent='Not synced yet, it will be tried again. '+(e?.message||'')}
   finally{sharing=false;if(again){again=false;shareSoon()}}
 }
 const tier=t=>t.tier<0?'<span class="tier t3">Not rated yet</span>':`<span class="tier t${t.tier}">${TIERS[t.tier]}</span>`;
@@ -658,9 +627,6 @@ document.addEventListener('click',async e=>{
   if(b.closest('#dlg')){
     if(d.alt){open(d.alt);return}
     if(d.view||d.sug||b.id==='lunch'||b.id==='addbreak'){$('dlg').close();if(d.view)go(d.view);else if(d.sug)suggest();else if(b.id==='lunch')lunch();else breakForm(-1);return}
-    if(d.repo||b.id==='reposave'){const n=d.repo||$('reponame').value.trim();if(!REPO.test(n)){toast('Write it as owner/name, for example octocat/my-picks.');return}$('dlg').close();useRepo(n);return}
-    if(b.id==='appsave'){const id=$('appid').value.trim(),slug=$('appslug').value.trim();if(!/^[\w.-]{8,40}$/.test(id)||!/^[\w-]*$/.test(slug)){toast('That is not a valid client ID or app name.');return}$('dlg').close();app.setApp(id,slug);return}
-    if(b.id==='opengh'){app.openSignIn();return}
     if(b.id==='newsok'||b.id==='newsclash'||d.peek){store.set('news',{...store.get('news',{}),seen:true});$('dlg').close();if(d.peek)open(d.peek);if(b.id==='newsclash')go('conflicts');return}
 if(d.act)choose(d.g,d.act);if(d.unbreak!==undefined){const before=snap(),q=day().date;breaks={...breaks,[q]:breaksOn(q).filter((_,i)=>i!==+d.unbreak)};save();render();toast('Break removed.',before)}
     if(d.been)mark(d.g,d.been);
@@ -709,12 +675,10 @@ if(d.act)choose(d.g,d.act);if(d.unbreak!==undefined){const before=snap(),q=day()
   else if(b.id==='latest'){toast('Checking for a new schedule…');check(true)}
   else if(b.id==='changes'){const n=store.get('news',null);if(n){store.set('news',{...n,seen:false});showNews()}}
   else if(b.id==='allow') Phone.ask();
-  else if(b.id==='signin'){b.disabled=true;$('cloud').textContent='Asking GitHub for a code…';app.signIn()}
-  else if(b.id==='repo') repoDialog();
+  else if(b.id==='signin'){b.disabled=true;$('cloud').textContent='Waiting for Google…';app.signIn()}
   else if(b.id==='updatenow') app.installUpdate();
   else if(b.id==='updatelater'){store.set('laterUpdate',updateState().latest);updateRow()}
   else if(b.id==='version'){store.del('laterUpdate');updateRow();app.checkUpdate();byUpdate=true}
-  else if(b.id==='ghapp'){const a=JSON.parse(app.account());$('dlg').innerHTML=`<h3>GitHub App</h3><p class="dim">Only needed if you run your own GitHub App for the sync. It needs device flow and "Contents: read and write". Changing it signs you out, your picks stay.</p><p><label class="f">Client ID<input type="text" id="appid" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(a.clientId)}"></label></p><p><label class="f">App name in its GitHub address<input type="text" id="appslug" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(a.slug)}"></label></p><div class="row"><button id="appsave" class="main">Save</button><button data-close>Close</button></div>`;$('dlg').showModal()}
   else if(b.id==='signout'){app.signOut();toast('Signed out. Your picks stay on this device.')}
   else if(b.id==='remind'){Phone.setRemind(!Phone.remind());const on=Phone.remind();b.setAttribute('aria-pressed',on);$('lead').disabled=!on;toast(on?`Reminders come ${Phone.lead()} min before each talk.`:'Reminders are off. The lock screen display and the widget keep working.')}
   else if(b.id==='live'){Phone.setLive(!Phone.live());b.setAttribute('aria-pressed',Phone.live());toast(Phone.live()?'The next talk shows on the lock screen from an hour before it starts.':'The lock screen display is off.')}
@@ -778,7 +742,7 @@ async function desktop(){
   setInterval(look,1000);const run=op=>(...a)=>{post({op,a:a.map(String)}).then(look,e=>toast(e.message))};
   // Links open in the browser and not in the app's own window.
   document.addEventListener('click',e=>{const a=e.target.closest('a[href^="https://"]');if(a){e.preventDefault();run('open')(a.href)}});
-  return {account:()=>JSON.stringify(last.account),signIn:run('signIn'),signOut:run('signOut'),openSignIn:run('openSignIn'),setApp:run('setApp'),update:()=>JSON.stringify(last.update),checkUpdate:run('checkUpdate'),installUpdate:run('installUpdate'),
+  return {account:()=>JSON.stringify(last.account),signIn:run('signIn'),signOut:run('signOut'),update:()=>JSON.stringify(last.update),checkUpdate:run('checkUpdate'),installUpdate:run('installUpdate'),
     cloud:(op,body,tag)=>post({op:'cloud',a:[op,body,tag]})};
 }
 let byUpdate=false;
@@ -811,23 +775,14 @@ async function connect(){
     const calls=new Map;let last=0;
     const call=!self.Phone?async(op,body='',tag='')=>{const q=await app.cloud(op,body,tag);if(q.error)throw Error(q.error);return q}:(op,body='',tag='')=>new Promise((ok,no)=>{const id=++last,t=setTimeout(()=>{calls.delete(id);no(Error('No answer.'))},90e3);calls.set(id,q=>{clearTimeout(t);q.error?no(Error(q.error)):ok(q)});Phone.cloud(id,op,body,tag)});
     addEventListener('phone-cloud',e=>{const f=calls.get(e.detail.id);calls.delete(e.detail.id);f?.(e.detail)});
-    // Nothing is preset: after signing in, everyone chooses a repository of their own.
-    const firstRepo=()=>{share();if(!$('dlg').open)repoDialog()};
     const account=()=>{
-      const a=JSON.parse(app.account()),was=!!cloud;$('account').hidden=false;$('signin').hidden=a.signedIn||!a.ready;$('signin').disabled=false;$('signout').hidden=!a.signedIn;
-      cloud=a.signedIn?{repo:a.repo,slug:a.slug,repos:()=>call('repos'),setRepo:n=>call('repo',n),get:()=>call('get'),put:async(s,tag)=>(await call('put',JSON.stringify(s),tag||'')).saved,base:s=>call('base',JSON.stringify(s))}:null;repoRow();
-      if(a.code&&!a.signedIn){$('dlg').innerHTML=`<h3>Sign in with GitHub</h3><p>Enter this code on GitHub. It is copied when you open the page, so you can paste it.</p><p style="font:700 40px/1.1 monospace;letter-spacing:.06em">${esc(a.code)}</p><div class="row"><button id="opengh" class="main">Copy code and open GitHub</button><button data-close>Close</button></div>`;$('dlg').dataset.signin=1;if(!$('dlg').open)$('dlg').showModal()}
-      else if($('dlg').dataset.signin){delete $('dlg').dataset.signin;$('dlg').close()}
-      if(cloud&&!was){$('cloud').textContent='Signed in. Syncing…';if(a.repo)share();else firstRepo()}
-      else if(!cloud)$('cloud').textContent=a.error||'Sign in to sync your picks with your other devices.';
+      const a=JSON.parse(app.account()),was=!!cloud;$('account').hidden=!a.ready;$('signin').hidden=a.signedIn;$('signin').disabled=false;$('signout').hidden=!a.signedIn;$('why').hidden=!a.ready||a.signedIn;
+      cloud=a.signedIn?{get:()=>call('get'),put:async(s,tag)=>(await call('put',JSON.stringify(s),tag||'')).saved,base:s=>call('base',JSON.stringify(s))}:null;
+      if(cloud&&!was){$('cloud').textContent='Signed in. Syncing…';share()}
+      else if(!cloud)$('cloud').textContent=a.error||(a.ready?'Sign in to sync your plan with your other devices.':'');
     };
     await pull();addEventListener('phone-account',account);account();
     addEventListener('phone-update',updateRow);updateRow();app.checkUpdate();
-  }
-  if(remote&&!app){
-    const ask=async(u,o)=>{const r=await fetch(u,o);if(!r.ok&&r.status!==409)throw Error(r.status===502?'GitHub did not answer. Check your connection and "gh auth status".':'Error '+r.status);return r};
-    const q=await fetch('sync-config').then(r=>r.ok?r.json():null).catch(()=>null);
-    if(q)cloud={repo:q.repo,setRepo:async repo=>{const r=await fetch('sync-config',{method:'PUT',body:JSON.stringify({repo})});if(!r.ok)throw Error(r.status===404?'There is no such repository, or your gh login cannot write to it.':'GitHub did not answer.');if(!(await r.json()).private)toast('This repository is public: everyone can see your plan.')},get:async()=>(await ask('sync')).json(),put:async(state,tag)=>(await ask('sync',{method:'PUT',body:JSON.stringify({state,tag})})).ok,base:state=>ask('sync-base',{method:'PUT',body:JSON.stringify({state})})};
   }
   if(!remote&&self.claude?.use){
     const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]),id=user&&await user.id();
@@ -836,7 +791,6 @@ async function connect(){
   }
   // Published as an artifact, the page brings a copy of the picks; it is only used when nothing newer is saved.
   if(!self.Phone&&!['localhost','127.0.0.1'].includes(location.hostname)) try{const q=await fetch('picks.json'),seed=q.ok?await q.json():null;if(seed&&seed.at>at){adopt(seed);route()}}catch{}
-  repoRow();
   if(!remote) return;
   $('latest').hidden=!remote.fresh;
   await pull();showNews();check();share();

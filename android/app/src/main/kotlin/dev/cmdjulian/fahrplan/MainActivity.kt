@@ -6,11 +6,8 @@ import android.app.Activity
 import android.app.NotificationManager
 import android.appwidget.AppWidgetManager
 import android.content.ActivityNotFoundException
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -30,7 +27,8 @@ import kotlin.concurrent.thread
 class MainActivity : Activity() {
     private lateinit var web: WebView
     private lateinit var store: Store
-    private lateinit var github: GitHub
+    private lateinit var drive: Drive
+    private lateinit var login: PhoneLogin
     private lateinit var updates: Updates
     private val tellAccount: () -> Unit = { event("phone-account") }
     private val tellPicks: () -> Unit = { changed() }
@@ -40,11 +38,13 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         store = Store(this)
-        github = gitHub(this)
+        drive = drive(this)
+        login = login(this)
+        dropGitHub()
         updates = updates(this)
         Installer.onResult = ::updateFailed
-        GitHub.onAccount = tellAccount
-        GitHub.onPicks = tellPicks
+        Drive.onAccount = tellAccount
+        Drive.onPicks = tellPicks
         Reminders.channels(this)
         Reminders.schedule(this)
         ScheduleCheck.plan(this)
@@ -82,8 +82,7 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         web.onResume()
-        GitHub.visible = true
-        github.pollSignIn()
+        Drive.visible = true
         changed()
         thread {
             if (store.syncWithLaptop()) {
@@ -94,16 +93,16 @@ class MainActivity : Activity() {
     }
 
     override fun onPause() {
-        GitHub.visible = false
+        Drive.visible = false
         web.onPause()
         super.onPause()
     }
 
     override fun onDestroy() {
         // A new screen may already have taken over before the old one is gone.
-        if (GitHub.onAccount === tellAccount) {
-            GitHub.onAccount = {}
-            GitHub.onPicks = {}
+        if (Drive.onAccount === tellAccount) {
+            Drive.onAccount = {}
+            Drive.onPicks = {}
         }
         super.onDestroy()
     }
@@ -124,11 +123,18 @@ class MainActivity : Activity() {
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == PhoneLogin.REQUEST) return drive.signInDone(login.finish(data))
         chosenFile?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data))
         chosenFile = null
     }
 
     private fun changed() = event("phone-sync")
+
+    /** Earlier versions synced with GitHub. Only that sign-in is removed, the picks stay. */
+    private fun dropGitHub() {
+        File(noBackupFilesDir, "github.json").delete()
+        deleteSharedPreferences("github")
+    }
 
     private fun updateFailed(message: String?) {
         updates.failed(message)
@@ -151,31 +157,22 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
-        fun account(): String = github.account().toString()
+        fun account(): String = drive.account(ready = true).toString()
 
         @JavascriptInterface
-        fun signIn() = github.startSignIn()
+        fun signIn() = runOnUiThread { login.start(this@MainActivity, drive::signInDone) }
 
         @JavascriptInterface
-        fun setApp(id: String, name: String) = github.setApp(id, name)
-
-        @JavascriptInterface
-        fun signOut() = github.signOut()
-
-        @JavascriptInterface
-        fun openSignIn() {
-            val (code, page) = github.pendingCode() ?: return
-            runOnUiThread {
-                getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("GitHub code", code))
-                openOutside(Uri.parse(page))
-            }
+        fun signOut() {
+            login.signOut()
+            drive.signInDone(null)
         }
 
         /** Answers with a "phone-cloud" event that carries the same id. */
         @JavascriptInterface
         fun cloud(id: Int, op: String, body: String, tag: String) {
             thread {
-                val answer = github.answer(op, body, tag).put("id", id)
+                val answer = drive.answer(op, body, tag).put("id", id)
                 runOnUiThread { web.evaluateJavascript("dispatchEvent(new CustomEvent('phone-cloud',{detail:$answer}))", null) }
             }
         }
@@ -294,15 +291,11 @@ class MainActivity : Activity() {
 
     private fun openOutside(url: Uri) {
         try {
-            startActivity(Intent(Intent.ACTION_VIEW, url).setPackage(if (url.host == "github.com") browser() else null))
+            startActivity(Intent(Intent.ACTION_VIEW, url))
         } catch (_: ActivityNotFoundException) {
             // No browser installed: there is nothing to open the link with.
         }
     }
-
-    /** The GitHub app would open these pages itself, but it cannot show the ones for signing in and giving access. */
-    private fun browser(): String? = packageManager.resolveActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com")), PackageManager.MATCH_DEFAULT_ONLY)
-        ?.activityInfo?.packageName?.takeIf { it != "android" }
 
     private inner class Chooser : WebChromeClient() {
         override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {

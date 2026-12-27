@@ -11,8 +11,10 @@ fun privately(file: File, rights: String = "rw-------") {
 
 fun replace(target: File, text: String) {
     val next = File(target.path + ".new")
-    next.writeText(text)
+    next.delete()
+    next.createNewFile()
     privately(next)
+    next.writeText(text)
     check(next.renameTo(target))
 }
 

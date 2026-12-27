@@ -43,6 +43,7 @@ jobs:
   mac:
     runs-on: macos-26
     timeout-minutes: 20
+    environment: release
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -52,7 +53,10 @@ jobs:
           distribution: temurin
           java-version: 25
       - name: Build
+        env:
+          GOOGLE_DESKTOP_SECRET: ${{ secrets.GOOGLE_DESKTOP_SECRET }}
         run: |
+          test -n "$GOOGLE_DESKTOP_SECRET"
           ./gradlew -p desktop packageDmg -PappVersion="${GITHUB_REF_NAME#v}"
           mkdir out
           cp desktop/build/compose/binaries/main/dmg/*.dmg "out/40c3-talk-picker-${GITHUB_REF_NAME#v}-mac-arm64.dmg"

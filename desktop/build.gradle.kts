@@ -22,19 +22,25 @@ kotlin.sourceSets["main"].kotlin.srcDir(web.resolve("shared"))
 // The page and its data are the same files as in the browser and in the Android app.
 tasks.processResources {
     from(web) {
-        include("index.html", "schedule.json", "notes.json", "workshops.json", "sync.json", "fonts/**")
+        include("index.html", "schedule.json", "notes.json", "workshops.json", "fonts/**")
         into("web")
     }
     val version = appVersion
+    // From the Google Cloud project "fahrplan-picker". Without it the app cannot sync.
+    val secret = providers.environmentVariable("GOOGLE_DESKTOP_SECRET").getOrElse("")
     inputs.property("version", version)
-    doLast { destinationDir.resolve("version").writeText(version) }
+    inputs.property("google", secret.hashCode())
+    doLast {
+        destinationDir.resolve("version").writeText(version)
+        destinationDir.resolve("web/google.json").writeText("""{"clientId": "338384309285-g4di85p6t0agorrlbhp6b8nc8fsir45e.apps.googleusercontent.com", "clientSecret": "$secret"}""")
+    }
 }
 
 compose.desktop {
     application {
         mainClass = "dev.cmdjulian.fahrplan.MainKt"
         jvmArgs += listOf("--enable-native-access=ALL-UNNAMED", "-Xmx512m")
-        // For testing: -PappArgs="-Dfahrplan.home=... -Dfahrplan.defaults=..." keeps a test build away from the real picks.
+        // For testing: -PappArgs="-Dfahrplan.home=... -Dfahrplan.google=..." keeps a test build away from the real picks.
         providers.gradleProperty("appArgs").orNull?.let { jvmArgs += it.split(' ') }
         nativeDistributions {
             targetFormats(TargetFormat.Dmg)

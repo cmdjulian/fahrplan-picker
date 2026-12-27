@@ -9,7 +9,7 @@ Pick your talks for the 40th Chaos Communication Congress, solve overlaps and al
 - **Schedule updates**: changes to your talks are listed when you open the app
 - **c3nav**: one tap opens the way to the hall
 - **On Android**: reminders, the next talk on the lock screen, and a widget
-- **Sync** between your devices through a private GitHub repository of your own
+- **Sync** between your devices through a hidden folder in your own Google Drive
 
 ## Install
 
@@ -21,14 +21,11 @@ Get the newest version from the [releases](https://github.com/cmdjulian/fahrplan
 
 ## Sync
 
-Without an account everything stays on your device. To sync, open Settings and choose **Sign in with GitHub**. Nothing is preset, the app leads you through two steps:
+Without an account everything stays on your device. To sync, open Settings, choose **Sign in with Google** and pick your account, on every device. That is all.
 
-1. Create an empty private repository.
-2. Allow the app to use this repository, and only this one.
+The plan is kept in a hidden folder that Google Drive offers every app. The app cannot see any other file in your Drive, and nobody else can see your plan. Changes made on several devices are combined. See the [privacy policy](docs/privacy.md).
 
-Your plan is stored there as `picks.json`. Every change is a commit, so you can go back to any earlier version. Changes from two devices are combined talk by talk. If both changed the same talk, the later one wins.
-
-The app only gets access to repositories you select. You can use your own GitHub App instead (Settings, GitHub App): it needs device flow and "Contents: read and write".
+Versions up to 1.0.1 synced with GitHub. After the update your plan is still on the device. Sign in with Google once and it is uploaded.
 
 ## Ratings
 
@@ -39,10 +36,10 @@ The ratings and short summaries are predictions written by Claude from title, ab
 | Path | What it is |
 |---|---|
 | `index.html` | The whole interface, shared by all versions |
-| `shared/` | Kotlin code shared by both apps: GitHub sync and updates |
+| `shared/` | Kotlin code shared by both apps: Google Drive sync and updates |
 | `android/` | Android app: the page in a WebView, reminders, lock screen, widget |
 | `desktop/` | Mac app: a Compose window with the system's web view and a small local server |
-| `serve.py` | Runs the picker in a browser: `python3 serve.py`, then http://localhost:8040. Syncs with the login of the `gh` command |
+| `serve.py` | Runs the picker in a browser: `python3 serve.py`, then http://localhost:8040. Does not sync |
 | `update.sh` | Rebuilds `schedule.json`, `workshops.json` and `notes.json`, optionally from another event's pretalx export |
 | `notes.psv` | Ratings, one talk per line: `id\|buzz\|quality\|tags\|short\|long\|assessment` |
 

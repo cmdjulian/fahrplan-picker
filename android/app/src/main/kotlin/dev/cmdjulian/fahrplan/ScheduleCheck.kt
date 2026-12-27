@@ -29,7 +29,7 @@ class ScheduleCheck : JobService() {
                     tell()
                 }
             }
-            if (runCatching { gitHub(this).syncInBackground(Store(this)) }.getOrDefault(false)) Reminders.schedule(this)
+            if (runCatching { drive(this).syncInBackground(Store(this)) }.getOrDefault(false)) Reminders.schedule(this)
             val updates = updates(this)
             val told = Store(this)
             if (updates.check()) updates.found?.version?.takeIf { it != told.toldUpdate }?.let {

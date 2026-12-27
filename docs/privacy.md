@@ -6,16 +6,12 @@ Fahrplan Picker ("40C3 talk picker") is a free, unofficial app for planning talk
 
 **On your device.** Your chosen talks, breaks, attended talks and settings are stored on your device. If your phone's own backup is switched on, it may include them.
 
-**Sync, only if you sign in.**
-
-- *Google:* the app stores your plan in a hidden folder of its own in your Google Drive. For this it asks for the permission `drive.appdata`. It cannot see any other file in your Drive. The data is used only to sync your plan between your devices. It is not passed on, sold, used for advertising or used to train AI models.
-- *GitHub:* the app stores your plan in the repository you allow it to use.
-
+**Sync, only if you sign in with Google.** The app stores your plan in a hidden folder of its own in your Google Drive. For this it asks for the permission `drive.appdata`. It cannot see any other file in your Drive. The data is used only to sync your plan between your devices. It is not passed on, sold, used for advertising or used to train AI models.
 The sign-in itself is stored only on your device.
 
 **Requests to other services.** The app downloads the schedule from the CCC (`cfp.cccv.de`, `api.events.ccc.de`) and looks for updates on GitHub. As with any website, these services see your IP address. Links to c3nav open in your browser.
 
-**Deleting your data.** Remove the app to delete the data on the device. In Google Drive, open Settings, Manage apps to delete the hidden app data and disconnect the app. You can also withdraw its access in your [Google Account](https://myaccount.google.com/connections). On GitHub, delete the repository or the file `picks.json` in it.
+**Deleting your data.** Remove the app to delete the data on the device. In Google Drive, open Settings, Manage apps to delete the hidden app data and disconnect the app. You can also withdraw its access in your [Google Account](https://myaccount.google.com/connections).
 
 The use of information received from Google APIs adheres to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements.
 
@@ -29,15 +25,11 @@ Fahrplan Picker („40C3 talk picker“) ist eine kostenlose, inoffizielle App z
 
 **Auf deinem Gerät.** Ausgewählte Vorträge, Pausen, besuchte Vorträge und Einstellungen liegen auf deinem Gerät. Ist die Datensicherung deines Handys eingeschaltet, kann sie diese Daten enthalten.
 
-**Synchronisierung, nur wenn du dich anmeldest.**
-
-- *Google:* Die App speichert deinen Plan in einem eigenen, versteckten Ordner in deinem Google Drive. Dafür braucht sie die Berechtigung `drive.appdata`. Andere Dateien in deinem Drive kann sie nicht sehen. Die Daten dienen nur dazu, deinen Plan zwischen deinen Geräten abzugleichen. Sie werden nicht weitergegeben, nicht verkauft und nicht für Werbung oder das Training von KI-Modellen genutzt.
-- *GitHub:* Die App speichert deinen Plan in dem Repository, das du dafür freigibst.
-
+**Synchronisierung, nur wenn du dich mit Google anmeldest.** Die App speichert deinen Plan in einem eigenen, versteckten Ordner in deinem Google Drive. Dafür braucht sie die Berechtigung `drive.appdata`. Andere Dateien in deinem Drive kann sie nicht sehen. Die Daten dienen nur dazu, deinen Plan zwischen deinen Geräten abzugleichen. Sie werden nicht weitergegeben, nicht verkauft und nicht für Werbung oder das Training von KI-Modellen genutzt.
 Die Anmeldung selbst wird nur auf deinem Gerät gespeichert.
 
 **Anfragen an andere Dienste.** Die App lädt den Fahrplan vom CCC (`cfp.cccv.de`, `api.events.ccc.de`) und sucht auf GitHub nach Updates. Wie bei jeder Webseite sehen diese Dienste deine IP-Adresse. Links zu c3nav öffnen sich im Browser.
 
-**Daten löschen.** Mit der App löschst du die Daten auf dem Gerät. In Google Drive kannst du unter Einstellungen, Apps verwalten die versteckten App-Daten löschen und die App trennen. Den Zugriff kannst du auch in deinem [Google-Konto](https://myaccount.google.com/connections) entziehen. Auf GitHub löschst du das Repository oder darin die Datei `picks.json`.
+**Daten löschen.** Mit der App löschst du die Daten auf dem Gerät. In Google Drive kannst du unter Einstellungen, Apps verwalten die versteckten App-Daten löschen und die App trennen. Den Zugriff kannst du auch in deinem [Google-Konto](https://myaccount.google.com/connections) entziehen.
 
 **Fragen:** bitte als [Issue](https://github.com/cmdjulian/fahrplan-picker/issues).

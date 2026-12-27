@@ -16,8 +16,8 @@ import kotlin.concurrent.thread
 class Server(private val home: File) {
     private val picks = File(home, "picks.json")
     private val settings = FileSettings(File(home, "settings.json"))
-    private val defaults = System.getProperty("fahrplan.defaults")?.let { File(it).readText() } ?: resource("sync.json")!!.decodeToString()
-    private val gitHub: GitHub
+    private val login: DesktopLogin
+    private val drive: Drive
     private val updates: Updates
     private val feeds = mapOf(
         "latest.json" to Feed("https://cfp.cccv.de/40c3/schedule/export/schedule.json"),
@@ -28,15 +28,15 @@ class Server(private val home: File) {
     init {
         home.mkdirs()
         privately(home, "rwx------")
-        gitHub = GitHub(home, settings, "Mac") { defaults }
-        val source = JSONObject(defaults).optString("updates").ifEmpty { Updates.SOURCE }
-        updates = Updates(Server::class.java.getResource("/version")!!.readText().trim(), "dmg", source)
+        val google = (System.getProperty("fahrplan.google")?.let { File(it).readText() } ?: resource("google.json")?.decodeToString())?.let(::JSONObject) ?: JSONObject()
+        login = DesktopLogin(home, google, ::browse)
+        drive = Drive(home, settings, login, google.optString("api", "https://www.googleapis.com"))
+        updates = Updates(Server::class.java.getResource("/version")!!.readText().trim(), "dmg", System.getProperty("fahrplan.updates") ?: Updates.SOURCE)
         HttpServer.create(InetSocketAddress(InetAddress.getByName("127.0.0.1"), PORT), 0).apply {
             executor = Executors.newFixedThreadPool(8) { Thread(it).apply { isDaemon = true } }
             createContext("/") { exchange -> exchange.use { runCatching { handle(it) }.onFailure { e -> runCatching { exchange.send(500, e.javaClass.simpleName) } } } }
             start()
         }
-        gitHub.pollSignIn()
     }
 
     private fun handle(exchange: HttpExchange) {
@@ -48,12 +48,12 @@ class Server(private val home: File) {
         when (exchange.requestMethod to path) {
             "GET" to "picks.json" -> synchronized(this) { if (picks.exists()) exchange.json(picks.readText()) else exchange.send(404) }
             "PUT" to "picks.json" -> exchange.send(if (save(exchange.body())) 204 else 400)
-            "GET" to "app" -> exchange.json(JSONObject().put("desktop", true).put("account", gitHub.account()).put("update", updates.json()).toString())
+            "GET" to "app" -> exchange.json(JSONObject().put("desktop", true).put("account", drive.account(login.ready)).put("update", updates.json()).toString())
             "POST" to "app" -> JSONObject(exchange.body()).let { exchange.json(run(it.getString("op"), it.optJSONArray("a") ?: JSONArray()).toString()) }
             else -> {
                 if (exchange.requestMethod != "GET") return exchange.send(405)
                 val feed = feeds[path]
-                val body = if (feed != null) feed.read() else resource(path)
+                val body = if (feed != null) feed.read() else resource(path).takeIf { path != "google.json" }
                 if (body == null) exchange.send(if (feed != null) 502 else 404) else exchange.send(200, body, TYPES[path.substringAfterLast('.')] ?: "application/octet-stream")
             }
         }
@@ -70,13 +70,11 @@ class Server(private val home: File) {
 
     private fun run(op: String, a: JSONArray): JSONObject {
         when (op) {
-            "cloud" -> return gitHub.answer(a.getString(0), a.optString(1), a.optString(2))
-            "signIn" -> gitHub.startSignIn()
-            "signOut" -> gitHub.signOut()
-            "setApp" -> gitHub.setApp(a.getString(0), a.getString(1))
-            "openSignIn" -> gitHub.pendingCode()?.let { (code, page) ->
-                ProcessBuilder("/usr/bin/pbcopy").start().outputStream.use { it.write(code.toByteArray()) }
-                browse(page)
+            "cloud" -> return drive.answer(a.getString(0), a.optString(1), a.optString(2))
+            "signIn" -> login.start(drive::signInDone)
+            "signOut" -> {
+                login.signOut()
+                drive.signInDone(null)
             }
             "open" -> browse(a.getString(0))
             "checkUpdate" -> thread { updates.check() }

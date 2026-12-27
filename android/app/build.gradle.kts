@@ -17,6 +17,11 @@ android {
     sourceSets["main"].kotlin.directories.add(web.resolve("shared").path)
 }
 
+dependencies {
+    // Sign-in with a Google account that is on the phone.
+    implementation("com.google.android.gms:play-services-auth:22.0.0")
+}
+
 /** Puts the page and its data into the app. They are the same files as in the browser and in the Mac app. */
 abstract class WebFiles : DefaultTask() {
     @get:InputFiles
@@ -43,7 +48,9 @@ abstract class WebFiles : DefaultTask() {
 }
 
 val webFiles = tasks.register<WebFiles>("webFiles") {
-    files.from(listOf("index.html", "schedule.json", "notes.json", "workshops.json", "sync.json").map(web::resolve))
+    files.from(listOf("index.html", "schedule.json", "notes.json", "workshops.json").map(web::resolve))
+    // For testing the updater: -PtestConfig=/path/to/test.json
+    providers.gradleProperty("testConfig").orNull?.let { files.from(it) }
     fonts = web.resolve("fonts")
 }
 

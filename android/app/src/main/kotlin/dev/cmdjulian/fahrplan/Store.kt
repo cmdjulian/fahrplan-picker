@@ -80,8 +80,8 @@ class Store(private val context: Context) : Picks {
     override fun read(): String? = synchronized(LOCK) {
         val stored = file.takeIf { it.exists() }?.readText()?.takeIf { stamp(it) != null }
         val bundled = runCatching { context.assets.open("picks.json").bufferedReader().readText() }.getOrNull()
-        // Once signed in to GitHub, the phone's own copy and GitHub are all that counts.
-        if (stored != null && gitHub(context).signedIn) return@synchronized stored
+        // Once signed in, only the phone's own copy and the one in Google Drive count.
+        if (stored != null && login(context).signedIn) return@synchronized stored
         // A newer selection that came with an app update wins over an older one on the phone.
         if ((stamp(bundled) ?: 0) > (stamp(stored) ?: 0)) bundled else stored
     }
@@ -116,7 +116,7 @@ class Store(private val context: Context) : Picks {
 
     /** Syncs with the laptop's picker through `adb reverse`; the newer selection wins. Returns true if the phone changed. */
     fun syncWithLaptop(): Boolean {
-        if (gitHub(context).signedIn) return false
+        if (login(context).signedIn) return false
         val remote = runCatching {
             connect("GET").run {
                 try {
