@@ -137,10 +137,11 @@ class GitHub(
         onAccount()
     }
 
-    /** The repositories the user has given the GitHub App access to. */
-    fun repos(): JSONArray {
+    /** The repositories the user has given the GitHub App access to, and the page to change that if it is already installed. */
+    private fun repos(): JSONObject {
         val found = JSONArray()
-        for (installation in list("$api/user/installations?per_page=100", "installations")) {
+        val installations = list("$api/user/installations?per_page=100", "installations")
+        for (installation in installations) {
             for (it in list("$api/user/installations/${installation.getLong("id")}/repositories?per_page=100", "repositories")) {
                 found.put(
                     JSONObject().put("name", it.getString("full_name")).put("private", it.optBoolean("private"))
@@ -148,7 +149,7 @@ class GitHub(
                 )
             }
         }
-        return found
+        return JSONObject().put("list", found).put("configure", installations.firstOrNull()?.optString("html_url")?.takeIf { it.startsWith("https://github.com/") })
     }
 
     private fun list(url: String, name: String): List<JSONObject> {
@@ -164,7 +165,7 @@ class GitHub(
         when (op) {
             "get" -> fetch().let { JSONObject().put("state", it.state).put("tag", it.tag).put("base", base()?.let(::JSONObject)) }
             "put" -> JSONObject().put("saved", put(body, tag.ifEmpty { null }))
-            "repos" -> JSONObject().put("list", repos())
+            "repos" -> repos()
             "repo" -> JSONObject().also { setRepo(body) }
             "base" -> JSONObject().also { setBase(body) }
             else -> error("Unknown request.")

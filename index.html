@@ -264,17 +264,17 @@ async function repoDialog(){
   const dlg=$('dlg'),c=cloud,show=h=>{dlg.innerHTML=`<h3>Sync repository</h3>${h}`;if(!dlg.open)dlg.showModal()},note='<p class="dim">Your plan is stored there as picks.json. If the repository already holds one, both are combined.</p>',fresh='<p><a href="https://github.com/new?name=fahrplan-sync&amp;visibility=private" target="_blank" rel="noopener">Create a private repository on GitHub</a></p>';
   if(!c.repos)return show(`<p><label class="f">Repository<input type="text" id="reponame" placeholder="owner/name" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(c.repo)}"></label></p>${note}${fresh}<div class="row"><button id="reposave" class="main">Save</button><button data-close>Close</button></div>`);
   // Setting up: the list is looked up again while the window is open, so a repository shows up as soon as the app may use it.
-  let known=null,round=++repoRound;
-  const link=(u,t)=>`<a class="btn" href="${u}" target="_blank" rel="noopener">${t}</a>`,paint=l=>show(`${l.length?`<p>Tap the one to use.</p><div class="menu">${l.map(r=>`<button data-repo="${esc(r.name)}" ${r.write?'':'disabled'} aria-current="${r.name===c.repo}">${esc(r.name)}${r.private?'':'<br><small>Public: everyone can see your plan</small>'}</button>`).join('')}</div><p style="margin-top:20px"><b>Use another one</b></p>`:'<p>Your plan is kept in a repository of your own. This takes two steps:</p>'}
-  <ol class="steps"><li>Create an empty private repository.<br>${link('https://github.com/new?name=my-congress-plan&amp;visibility=private','Create repository')}</li><li>Allow the app to use it: choose <b>Only select repositories</b> and pick it.<br>${link(`https://github.com/apps/${esc(c.slug)}/installations/new`,'Give access')}</li></ol>
-  <p class="dim" role="status">Then come back here. The repository appears by itself.</p>${l.length?note:''}<div class="row"><button data-close>Close</button></div>`);
+  let known=null,drawn='',round=++repoRound;
+  const link=(u,t)=>`<a class="btn" href="${u}" target="_blank" rel="noopener">${t}</a>`,paint=(l,configure)=>show(`${l.length?`<p>Tap the one to use.</p><div class="menu">${l.map(r=>`<button data-repo="${esc(r.name)}" ${r.write?'':'disabled'} aria-current="${r.name===c.repo}">${esc(r.name)}${r.private?'':'<br><small>Public: everyone can see your plan</small>'}</button>`).join('')}</div><p style="margin-top:20px"><b>Use another one</b></p>`:'<p>Your plan is kept in a repository of your own. This takes two steps:</p>'}
+  <ol class="steps"><li>Create an empty private repository.<br>${link('https://github.com/new?name=my-congress-plan&amp;visibility=private','Create repository')}</li><li>${configure?'Allow the app to use it: add it under <b>Repository access</b> and save.':'Allow the app to use it: choose <b>Only select repositories</b> and pick it.'}<br>${link(configure?esc(configure):`https://github.com/apps/${esc(c.slug)}/installations/new`,'Give access')}</li></ol>
+  <p class="dim" role="status">Then come back here. The repository appears by itself.</p>${configure?'':'<details><summary>GitHub shows a 404 page?</summary><p>First look at <a href="https://github.com/settings/installations" target="_blank" rel="noopener">your installed apps</a>. If the app is listed there, it worked: choose the repository under Configure and wait here for a few seconds.</p><p>If it is missing, GitHub refused to install it. Check that <a href="https://github.com/settings/emails" target="_blank" rel="noopener">your email address is confirmed</a> and try again. Your plan is safe on this device in the meantime.</p></details>'}${l.length?note:''}<div class="row"><button data-close>Close</button></div>`);
   show('<p>Looking for your repositories…</p><div class="row"><button data-close>Close</button></div>');
   while(dlg.open&&round===repoRound){
     if(!document.hidden)try{
-      const l=await c.repos(),names=JSON.stringify(l);if(!dlg.open||round!==repoRound)return;
+      const {list:l,configure}=await c.repos(),names=JSON.stringify([l,configure]);if(!dlg.open||round!==repoRound)return;
       const fresh=known&&l.filter(r=>r.write&&r.private&&!known.some(k=>k.name===r.name));
       if(fresh?.length===1){dlg.close();toast(`Using ${fresh[0].name}.`);return useRepo(fresh[0].name)}
-      if(!known||names!==JSON.stringify(known))paint(l);known=l;
+      if(names!==drawn)paint(l,configure);drawn=names;known=l;
     }catch(e){if(!known&&dlg.open&&round===repoRound)show(`<p>${esc(e.message)}</p><p class="dim">Trying again…</p><div class="row"><button data-close>Close</button></div>`)}
     await new Promise(r=>setTimeout(r,4000));
   }
@@ -815,7 +815,7 @@ async function connect(){
     const firstRepo=()=>{share();if(!$('dlg').open)repoDialog()};
     const account=()=>{
       const a=JSON.parse(app.account()),was=!!cloud;$('account').hidden=false;$('signin').hidden=a.signedIn||!a.ready;$('signin').disabled=false;$('signout').hidden=!a.signedIn;
-      cloud=a.signedIn?{repo:a.repo,slug:a.slug,repos:async()=>(await call('repos')).list,setRepo:n=>call('repo',n),get:()=>call('get'),put:async(s,tag)=>(await call('put',JSON.stringify(s),tag||'')).saved,base:s=>call('base',JSON.stringify(s))}:null;repoRow();
+      cloud=a.signedIn?{repo:a.repo,slug:a.slug,repos:()=>call('repos'),setRepo:n=>call('repo',n),get:()=>call('get'),put:async(s,tag)=>(await call('put',JSON.stringify(s),tag||'')).saved,base:s=>call('base',JSON.stringify(s))}:null;repoRow();
       if(a.code&&!a.signedIn){$('dlg').innerHTML=`<h3>Sign in with GitHub</h3><p>Enter this code on GitHub. It is copied when you open the page, so you can paste it.</p><p style="font:700 40px/1.1 monospace;letter-spacing:.06em">${esc(a.code)}</p><div class="row"><button id="opengh" class="main">Copy code and open GitHub</button><button data-close>Close</button></div>`;$('dlg').dataset.signin=1;if(!$('dlg').open)$('dlg').showModal()}
       else if($('dlg').dataset.signin){delete $('dlg').dataset.signin;$('dlg').close()}
       if(cloud&&!was){$('cloud').textContent='Signed in. Syncing…';if(a.repo)share();else firstRepo()}

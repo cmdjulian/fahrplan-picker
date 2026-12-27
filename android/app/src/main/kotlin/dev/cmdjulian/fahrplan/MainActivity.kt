@@ -10,6 +10,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -293,11 +294,15 @@ class MainActivity : Activity() {
 
     private fun openOutside(url: Uri) {
         try {
-            startActivity(Intent(Intent.ACTION_VIEW, url))
+            startActivity(Intent(Intent.ACTION_VIEW, url).setPackage(if (url.host == "github.com") browser() else null))
         } catch (_: ActivityNotFoundException) {
             // No browser installed: there is nothing to open the link with.
         }
     }
+
+    /** The GitHub app would open these pages itself, but it cannot show the ones for signing in and giving access. */
+    private fun browser(): String? = packageManager.resolveActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com")), PackageManager.MATCH_DEFAULT_ONLY)
+        ?.activityInfo?.packageName?.takeIf { it != "android" }
 
     private inner class Chooser : WebChromeClient() {
         override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
