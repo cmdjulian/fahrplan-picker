@@ -475,6 +475,7 @@ $('now').addEventListener('toggle',e=>{if(e.target.dataset?.fold)folds[e.target.
 function nowView(){
   const T=Date.now(),all=days.flatMap(d=>agenda(d.date)),open=all.filter(x=>x.t?!out(x.t.guid):true),live=open.filter(x=>x.start<=T&&x.end>T),cur=live.find(x=>!(x.t&&openEnd(x.t)))||live[0],nxt=open.find(x=>x.start>T);
   const ask=going().filter(t=>t.end<=T&&(!done[t.guid]||was(t.guid)&&!rated(t.guid).mood&&t.end>T-24*36e5)).sort((a,b)=>b.start-a.start),until=Math.min(nxt?nxt.start:Infinity,T+120*MIN),name=x=>x.t?x.t.title:x.b.label||'Break';
+  const past=every().filter(t=>t.end<=T&&(done[t.guid]||picks[t.guid]==='go')).length;
   const rest=x=>clashes(x.t||x.b).filter(o=>o.end>T),also=(x,live)=>x?open.filter(o=>o!==x&&(live?o.start<=T&&o.end>T:o.start>T&&overlap(o,x))):[];
   const box=(x,live)=>`<div class="next" style="--c:${x.t?x.t.color:GREY}"><p>${x.t?'':CUP+' '}${live?`Now, until ${clock(x.end)}`:`Next, in ${mins(x.start-T)}${x.start-T>12*36e5?`, ${new Date(x.start+zone()).toLocaleDateString('en-GB',{weekday:'long',timeZone:'UTC'})}`:''} at ${clock(x.start)}`}</p><div class="big">${esc(x.t?x.t.room:name(x))}</div>${x.t?`<h3>${esc(x.t.title)}</h3>${rest(x).length?`<p style="margin-bottom:12px">Conflicts with ${rest(x).map(o=>`“${esc(o.title||o.label||'Break')}”`).join(', ')}</p>`:''}${live?'':leaveNote(x.t,T)}<div class="row">${rest(x).length?`<button data-only="${esc(x.t.guid)}">Go only here</button>`:''}${navBtn(x.t.room)}<button data-open="${esc(x.t.guid)}">Details</button>${live?been(x.t):''}</div>`:''}</div>`;
   const {p,idf}=profile(),fit=t=>t.tags.reduce((s,k)=>s+(p[k]||0)*idf(k),0),busy=cur&&!(cur.t&&out(cur.t.guid));
@@ -482,8 +483,9 @@ function nowView(){
   const shown=new Set([cur,nxt,...(cur?also(cur,1):[]),...also(nxt)]),dayEnd=nxt?midnight(new Date(nxt.start+zone()-6*36e5).toISOString().slice(0,10))+30*36e5:0,rest2=nxt?all.filter(x=>x.start>=nxt.start&&x.start<dayEnd&&!shown.has(x)):[];
   $('now').innerHTML=`${cur?[cur,...also(cur,1)].map(x=>box(x,1)).join(''):''}${nxt?[nxt,...also(nxt)].map(x=>box(x)).join(''):cur?'':'<div class="empty"><h2>Nothing planned</h2><p style="margin:12px 0 18px">Pick talks or look at your recommendations.</p><button class="main" data-view="recommendations">See recommendations</button></div>'}
   ${rest2.length?`<h2 class="sub">After that</h2>${rest2.map(x=>line(x.t||x.b)).join('')}`:''}
-  ${ask.length?`<details data-fold="ask" ${folds.ask?'open':''}><summary>How was it? (${ask.length})</summary>${ask.map(t=>`<div class="item" style="--c:${t.color}"><div class="time">${t.at}</div><div><h3>${esc(t.title)}</h3><p class="dim">${esc(t.room)}</p></div><div class="row ask">${moods(t)}<button data-sheet="${esc(t.guid)}">More</button></div></div>`).join('')}<button data-view="ratings" style="margin-top:12px">All my ratings</button></details>`:''}
-  ${ideas.length?`<details data-fold="ideas" ${folds.ideas?'open':''}><summary>Also starting soon (${ideas.length})</summary>${ideas.map(({t,ok})=>`<div class="item" style="--c:${t.color}"><div class="time">${t.at}</div><div><h3>${esc(t.title)}</h3><p>${esc(t.n?.short||'')}</p><p class="why">${ok?'Fits your plan':'Overlaps your plan'}${picks[t.guid]==='later'?', on your Watch later list':''}</p><p class="dim">${esc(t.room)}</p></div><div class="row"><button data-fill="${esc(t.guid)}">${ok?'Go here':'Go here instead'}</button></div></div>`).join('')}</details>`:''}`;
+  ${ask.length?`<details data-fold="ask" ${folds.ask?'open':''}><summary>How was it? (${ask.length})</summary>${ask.map(t=>`<div class="item" style="--c:${t.color}"><div class="time">${t.at}</div><div><h3>${esc(t.title)}</h3><p class="dim">${esc(t.room)}</p></div><div class="row ask">${moods(t)}<button data-sheet="${esc(t.guid)}">More</button></div></div>`).join('')}</details>`:''}
+  ${ideas.length?`<details data-fold="ideas" ${folds.ideas?'open':''}><summary>Also starting soon (${ideas.length})</summary>${ideas.map(({t,ok})=>`<div class="item" style="--c:${t.color}"><div class="time">${t.at}</div><div><h3>${esc(t.title)}</h3><p>${esc(t.n?.short||'')}</p><p class="why">${ok?'Fits your plan':'Overlaps your plan'}${picks[t.guid]==='later'?', on your Watch later list':''}</p><p class="dim">${esc(t.room)}</p></div><div class="row"><button data-fill="${esc(t.guid)}">${ok?'Go here':'Go here instead'}</button></div></div>`).join('')}</details>`:''}
+  ${past?`<button class="line" data-view="ratings" style="display:flex;gap:12px;align-items:center;margin-top:22px;padding:16px 0;border-top-width:2px"><span class="thumb up">${face('up')}</span><span><b>My past talks and ratings</b><small>${past} so far</small></span></button>`:''}`;
 }
 setInterval(()=>{if(view==='now'&&talks.length&&!document.hidden&&!$('now').contains(document.activeElement))render()},30000);
 function pickView(){
@@ -693,7 +695,7 @@ addEventListener('phone-saved',e=>toast(e.detail?'Your data is saved.':'The file
 let view='pick',lastView='';
 const VIEWS=['now','workshops','shuffle','conflicts','pick','calendar','recommendations','plan','settings','search','ratings'];
 const views={workshops:shopView,now:nowView,shuffle:shuffleView,conflicts:conflictView,pick:pickView,calendar:calView,recommendations:recView,plan:planView,search:searchView,ratings:ratingsView,settings:()=>{}};
-const parent={shuffle:'calendar',recommendations:'calendar',plan:'settings',ratings:'settings'};
+const parent={shuffle:'calendar',recommendations:'calendar',plan:'settings',ratings:'now'};
 function render(){
   // New data that arrives during a swipe is drawn when the finger is up.
   if(drag?.lock){drag.late=true;return}
