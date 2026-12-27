@@ -144,10 +144,10 @@ details{border-top:2px solid #21401f;margin-top:22px}summary{font:400 28px/1 "Je
 .ev.past:not(.go){opacity:.6}.ev.go.past{background:color-mix(in srgb,var(--c) 38%,#001300);color:var(--ink)}.nl{position:absolute;left:0;right:0;height:3px;background:#fff;pointer-events:none}.ev{display:flex!important;flex-direction:column;justify-content:center}.ev small{flex:none}.ev span{flex:0 1 auto;min-height:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--l);overflow:hidden}
 #cnav i{font-style:normal;background:#ea6f82;color:#0b140b;border-radius:9px;padding:0 6px;margin-left:5px}
 #dayplan{display:none}
-/* The header shrinks in steps, see fitHeader: first Search and Settings become icons, then the tabs, and up to 820 px the tabs move to the bottom. */
+/* The header shrinks in steps, see fitHeader: all words become icons at once, then the title goes, and up to 820 px the tabs move to the bottom. */
 @media(min-width:821px){header{flex-wrap:nowrap;gap:12px 20px}h1{white-space:nowrap;flex:none}#tabs{flex-wrap:nowrap}header button{flex:none;white-space:nowrap}
-  .s1 #find span,.s1 #gear span,.s2 #tabs span{display:none}.s1 #find svg,.s1 #gear svg,.s2 #tabs button svg{display:block;width:24px;height:24px;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.s1 #find,.s1 #gear{padding:0;width:46px}.s1 #find{margin-right:-10px}
-  .s3 h1{display:none}.s2 #tabs button{padding:0 14px;display:flex;align-items:center;gap:6px}
+  .icons #find span,.icons #gear span,.icons #tabs span{display:none}.icons #find svg,.icons #gear svg,.icons #tabs button svg{display:block;width:24px;height:24px;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.icons #find,.icons #gear{padding:0;width:46px}.icons #find{margin-right:-10px}
+  .bare h1{display:none}.icons #tabs button{padding:0 14px;display:flex;align-items:center;gap:6px}
   .board{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:8px}.board .next{padding:24px 26px;margin:0 0 16px}.board .next .big{font-size:58px;margin:2px 0 8px}.board .next h3{font-size:32px;margin-bottom:10px}.board .next p{font-size:16px}.board .next+.next .big{font-size:42px}.board .next+.next h3{font-size:27px}
   .board .rest>:first-child{margin-top:0}.board .item{grid-template-columns:62px minmax(0,1fr);gap:6px 14px}.board .item .row{grid-column:2}.board .item .time{font-size:27px}.board .item h3{font-size:24px}
   .sets{columns:2;column-gap:22px}.sets>*{break-inside:avoid}
@@ -794,7 +794,7 @@ function render(){
   if(!$('finder').hidden)found(1);
 }
 // Tries the header with all words first, then with fewer. Widths differ with the font and the number of tabs, so it is measured.
-function fitHeader(){const h=document.querySelector('body>header'),t=$('tabs');for(const c of small.matches?['']:['','s1','s1 s2','s1 s2 s3']){h.className=c;if(h.scrollWidth<=h.clientWidth&&t.scrollWidth<=t.clientWidth)break}}
+function fitHeader(){const h=document.querySelector('body>header'),t=$('tabs');for(const c of small.matches?['']:['','icons','icons bare']){h.className=c;if(h.scrollWidth<=h.clientWidth&&t.scrollWidth<=t.clientWidth)break}}
 addEventListener('resize',fitHeader);document.fonts?.ready.then(fitHeader);
 let headed='';
 function route(){const h=location.hash.slice(1);const T=Date.now(),on=talks.length&&T>=talks[0].start-2*36e5&&T<=talks.at(-1).end&&going().length;view=VIEWS.includes(h)?h:on?'now':'pick';if(talks.length)render()}
