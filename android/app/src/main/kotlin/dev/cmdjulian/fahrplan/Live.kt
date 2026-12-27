@@ -56,7 +56,7 @@ object Live {
             .setOngoing(true).setOnlyAlertOnce(true)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setCategory(Notification.CATEGORY_EVENT)
-            // No running countdown: it would redraw the lock screen every second and drain the battery.
+            // The system counts down in minutes. A chronometer would redraw the lock screen every second and drain the battery.
             .setWhen(target).setShowWhen(true)
             .setContentIntent(Reminders.openNow(context))
         if (heading == null && shown.talk && shown.attended.isEmpty()) {
@@ -65,8 +65,8 @@ object Live {
         }
         if (Build.VERSION.SDK_INT >= 36) {
             note.extras.putBoolean("android.requestPromotedOngoing", true)
-            // The chip shows a fixed time, so nothing has to be redrawn.
-            note.setShortCriticalText(if (target - now > HOUR) place.take(10) else Reminders.time(target))
+            // Without a text the chip shows the minutes left. Far away (only in a preview) the room says more.
+            if (target - now > HOUR) note.setShortCriticalText(place.take(10))
         }
         return note.build()
     }

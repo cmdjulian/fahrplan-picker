@@ -99,7 +99,7 @@ dialog::backdrop{background:#000b}dialog h3{font-size:32px;margin-bottom:8px}dia
 .pickfile input{position:absolute;opacity:0;width:1px;height:1px}.pickfile:focus-within{outline:3px solid #fff}.pickfile{position:relative}
 @media(max-width:720px){button{padding-inline:11px}header .row,.head .row{gap:6px}header .row button{font-size:15px;padding-inline:9px}#detail{grid-template-columns:minmax(0,1fr)}.item{grid-template-columns:62px minmax(0,1fr)}.item .row{grid-column:2}.item .time{font-size:27px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-#tabs{flex:1}#tabs svg,#gear svg{display:none}main{padding-bottom:80px}
+#glow{display:none}#tabs{flex:1}#tabs svg,#gear svg{display:none}main{padding-bottom:80px}
 .set{font-size:28px;margin:26px 0 10px}#settings p{max-width:75ch;margin:6px 0}
 #newer{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:4px max(16px,calc(50vw - 620px)) 8px;padding:10px 14px;border-radius:14px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--hot);flex:none}#newer span{flex:1 1 180px}
 .opts{background:var(--panel);border-radius:14px;overflow:hidden;margin:8px 0;max-width:640px}
@@ -124,9 +124,13 @@ details{border-top:2px solid #21401f;margin-top:22px}summary{font:400 28px/1 "Je
   #tabs button,#tabs button[aria-current=true]{position:relative;border:0;border-radius:0;height:56px;padding:0;background:none;color:var(--ink);margin:0}
   #gear{border:0;padding:0;width:44px;margin-right:-8px}#gear[aria-current=true]{background:none;color:var(--hot)}
   #tabs svg,#gear svg{display:block;width:27px;height:27px;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
-  #tabs [aria-current=true] .b{fill:currentColor}#tabs button[aria-current=true]{color:#001300}#tabs [aria-current=true] .k{stroke:var(--hot)}#tabs button:active svg{transform:scale(.86)}
-  #tabs::before{content:"";position:absolute;top:8px;left:0;width:calc(100%/var(--t));height:40px;clip-path:inset(0 calc(50% - 32px) round 20px);transform:translateX(calc(var(--p)*100%));background:var(--hot);opacity:var(--o,1);transition:transform .22s cubic-bezier(.3,1.3,.5,1)}#tabs.live::before{transition:none}#tabs.live button[aria-current=true]{color:var(--ink)}
-  #tabs i{position:absolute;left:calc(50% + 4px);top:6px;margin:0!important;font:700 12px/18px "Atkinson Hyperlegible",sans-serif;min-width:18px;box-sizing:border-box;padding:0 5px!important;box-shadow:0 0 0 2px var(--bg)}
+  #tabs button:active svg{transform:scale(.86)}#tabs button{-webkit-tap-highlight-color:transparent}
+  /* The highlight is a window onto a second, dark set of icons. Both move by transform only, so nothing changes colour on its own and nothing flickers. */
+  #glow{display:block;position:absolute;z-index:1;top:8px;left:0;width:calc(100%/var(--t));height:40px;clip-path:inset(0 calc(50% - 32px) round 20px);background:var(--hot);color:#001300;pointer-events:none;opacity:var(--o,1);transform:translateX(calc(var(--p)*100%))}
+  #glow div{display:grid;grid-auto-flow:column;grid-auto-columns:100%;height:100%;transform:translateX(calc(var(--p)*-100%))}
+  #glow,#glow div{will-change:transform;transition:transform .22s cubic-bezier(.2,.7,.2,1),opacity .15s}#tabs.live #glow,#tabs.live #glow div{transition:none}
+  #glow .b{fill:currentColor}#glow .k{stroke:var(--hot)}
+  #tabs i{position:absolute;z-index:2;left:calc(50% + 4px);top:6px;margin:0!important;font:700 12px/18px "Atkinson Hyperlegible",sans-serif;min-width:18px;box-sizing:border-box;padding:0 5px!important;box-shadow:0 0 0 2px var(--bg)}
   /* Like a native app: the bars stay put and every tab scrolls on its own. */
   html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column}header{flex:none}
   main{flex:1;min-height:0;position:relative;overflow:hidden;padding:0;margin-bottom:57px}
@@ -147,7 +151,7 @@ details{border-top:2px solid #21401f;margin-top:22px}summary{font:400 28px/1 "Je
 }
 </style></head><body>
 <header><h1 id="title">40C3 talk picker</h1>
-<nav class="row" id="tabs" aria-label="Views"><button title="Today" aria-label="Today" data-view="now"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="b" d="M3 10.5 12 3l9 7.500V21h-6.500v-6.500h-5V21H3z"/></svg><span>Today</span></button><button title="Calendar" aria-label="Calendar" data-view="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="b" x="3" y="5" width="18" height="16" rx="3"/><path class="k" d="M3.500 10h17"/><path d="M8 2.500V6M16 2.500V6"/></svg><span>Calendar</span></button><button title="Pick talks" aria-label="Pick talks" data-view="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="b" x="3" y="3" width="18" height="18" rx="5"/><path class="k" d="M12 8v8M8 12h8"/></svg><span>Pick talks</span></button><button title="Workshops" aria-label="Workshops" data-view="workshops"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="b" d="M14.700 6.300a1 1 0 0 0 0 1.400l1.600 1.600a1 1 0 0 0 1.400 0l3.770-3.770a6 6 0 0 1-7.940 7.940l-6.910 6.910a2.120 2.120 0 0 1-3-3l6.910-6.910a6 6 0 0 1 7.940-7.940l-3.760 3.760z"/></svg><span>Workshops</span></button><button title="Conflicts" aria-label="Conflicts" data-view="conflicts" id="cnav" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="b" d="M13.500 2.500 4.500 13.500H11l-1 8 9.500-11.500H13z"/></svg><span>Conflicts</span><i></i></button></nav><button data-view="settings" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle class="b" cx="15" cy="7" r="3"/><circle class="b" cx="9" cy="17" r="3"/></svg><span>Settings</span></button></header>
+<nav class="row" id="tabs" aria-label="Views"><button title="Today" aria-label="Today" data-view="now"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="b" d="M3 10.5 12 3l9 7.500V21h-6.500v-6.500h-5V21H3z"/></svg><span>Today</span></button><button title="Calendar" aria-label="Calendar" data-view="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="b" x="3" y="5" width="18" height="16" rx="3"/><path class="k" d="M3.500 10h17"/><path d="M8 2.500V6M16 2.500V6"/></svg><span>Calendar</span></button><button title="Pick talks" aria-label="Pick talks" data-view="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="b" x="3" y="3" width="18" height="18" rx="5"/><path class="k" d="M12 8v8M8 12h8"/></svg><span>Pick talks</span></button><button title="Workshops" aria-label="Workshops" data-view="workshops"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="b" d="M14.700 6.300a1 1 0 0 0 0 1.400l1.600 1.600a1 1 0 0 0 1.400 0l3.770-3.770a6 6 0 0 1-7.940 7.940l-6.910 6.910a2.120 2.120 0 0 1-3-3l6.910-6.910a6 6 0 0 1 7.940-7.940l-3.760 3.760z"/></svg><span>Workshops</span></button><button title="Conflicts" aria-label="Conflicts" data-view="conflicts" id="cnav" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="b" d="M13.500 2.500 4.500 13.500H11l-1 8 9.500-11.500H13z"/></svg><span>Conflicts</span><i></i></button><div id="glow" aria-hidden="true"><div></div></div></nav><button data-view="settings" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle class="b" cx="15" cy="7" r="3"/><circle class="b" cx="9" cy="17" r="3"/></svg><span>Settings</span></button></header>
 <div id="newer" role="status" hidden></div>
 <main>
 <section id="pick" hidden>
@@ -614,7 +618,10 @@ function go(v){if(v==='recommendations')recDay=null;if(location.hash!=='#'+v)his
 let drag=null;
 const tabs=()=>[...document.querySelectorAll('#tabs button')].filter(b=>!b.hidden).map(b=>b.dataset.view);
 // The highlight in the tab bar moves along with the finger.
-function pill(part=0){const l=tabs(),i=l.indexOf(parent[view]||view),t=$('tabs').style;t.setProperty('--t',l.length);t.setProperty('--o',i<0?0:1);if(i>=0)t.setProperty('--p',i+part);$('tabs').classList.toggle('live',!!drag&&!drag.busy)}
+let glowing='';
+function pill(part=0){const l=tabs(),i=l.indexOf(parent[view]||view),t=$('tabs').style;
+  if(glowing!==l.join()){glowing=l.join();$('glow').firstChild.innerHTML=l.map(v=>document.querySelector(`#tabs [data-view=${v}] svg`).outerHTML).join('')}
+  t.setProperty('--t',l.length);t.setProperty('--o',i<0?0:1);if(i>=0)t.setProperty('--p',i+part);$('tabs').classList.toggle('live',!!drag&&!drag.busy)}
 function unpage(){const d=drag;drag=null;if(!d?.lock)return;$(view).style.cssText='';if(d.el){d.el.style.cssText='';d.el.hidden=d.to!==view}}
 function beside(to){
   if(drag.el){drag.el.hidden=true;drag.el.style.cssText=''}
@@ -821,7 +828,7 @@ async function connect(){
   $('latest').hidden=!remote.fresh;
   await pull();showNews();check();share();
   document.addEventListener('visibilitychange',async()=>{if(!document.hidden){await pull();check();share()}else if(shareTimer)share()});
-  addEventListener('online',share);setInterval(()=>{if(!document.hidden)share()},self.Phone?5*60e3:60e3);
+  addEventListener('online',share);setInterval(()=>{if(!document.hidden)share()},60e3);
 }
 async function pull(){
   let r;try{r=await remote.get()}catch{return sync(false)}
