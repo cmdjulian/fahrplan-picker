@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>40C3 talk picker</title>
+<meta name="claude:search" content="Interactive conference schedule picker for the 40C3 main stages. Swipe through carousels of simultaneous talks with short German summaries and an assessment of each talk, choose what to attend or watch later, then get recommendations for the next day. Dark green model-kit look with coloured cards. Also: Fahrplan, congress planner, session chooser.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{color-scheme:dark;--bg:#001300;--panel:#0c260f;--line:#3f6a43;--ink:#ebedf0;--dim:#b4c6b5;--hot:#ffbc40;--c:#9fa4e8}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.time{font-family:"Jersey 10","Hack",monospace;font-weight:400;line-height:1;margin:0;text-wrap:balance}
+h1{font-size:36px}h2{font-size:clamp(34px,6vw,52px)}
+p{margin:0}a{color:var(--hot)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;padding:9px 16px;border:2px solid var(--line);border-radius:8px;font-weight:700;line-height:1.2;color:var(--ink);text-decoration:none}.btn:hover{border-color:var(--ink)}
+.pin{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.card a.nav,.next a.btn{color:#0b140b;border-color:#0b140b}.card a.nav{display:inline-flex;align-items:center;gap:5px;min-height:32px;margin:-6px -6px -6px 0;padding:0 9px;border:2px solid;border-radius:16px;font-weight:700;text-decoration:none}
+.where{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:0 0 14px}.where b{font:400 28px/1 "Jersey 10",monospace}
+button{font:700 16px/1.2 "Atkinson Hyperlegible",system-ui,sans-serif;min-height:44px;padding:9px 16px;border:2px solid var(--line);border-radius:8px;background:none;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}
+button[aria-pressed=true],button[aria-current=true],.main{background:var(--hot);border-color:var(--hot);color:#001300}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+header,main{padding-inline:max(16px,calc(50vw - 620px))}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-block:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.scroll{display:flex;gap:6px;overflow-x:auto;padding:4px 3px 10px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.scroll button{flex:none}
+#rounds button{padding:6px 11px;font-size:15px}
+#rounds .done{border-color:var(--hot);color:var(--hot)}
+#rounds .done[aria-current=true]{color:#001300}
+.head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end;margin:18px 0 8px}
+.dim{color:var(--dim)}
+/* the sprue: a model-kit runner that holds the talk cards */
+#deck{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1*max(16px,50vw - 620px));padding:0 max(16px,calc(50vw - 620px)) 18px;scroll-padding-inline:max(16px,calc(50vw - 620px));scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.slot{flex:0 0 min(330px,82vw);scroll-snap-align:start;position:relative;padding-top:42px;display:flex}
+.slot::before{content:"";position:absolute;top:12px;left:0;right:-20px;height:12px;background:linear-gradient(#6b9a6e,#3f6a43);border-radius:6px}
+.slot::after{content:"";position:absolute;top:22px;left:44px;width:14px;height:22px;background:#3f6a43;box-shadow:calc(min(330px,82vw) - 102px) 0 #3f6a43}
+.card{flex:1;display:flex;flex-direction:column;gap:12px;background:var(--c);color:#0b140b;border-radius:14px;padding:16px;cursor:pointer;transition:transform .25s;z-index:1}
+.card h3{font-size:29px;overflow-wrap:anywhere}
+.card .top{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.card .sum{font-size:17px;line-height:1.4;flex:1}
+.card .who{font-size:15px}
+.card button{border-color:#0b140b;color:#0b140b;flex:1;padding-inline:8px}
+.card button[aria-pressed=true]{background:#0b140b;color:#fff}
+.card :focus-visible,.card:focus-visible{outline-color:#fff}
+.sel .card{box-shadow:0 0 0 4px var(--ink)}
+.go .card{transform:translateY(10px) rotate(-1.2deg);box-shadow:0 0 0 5px var(--hot)}
+.tier{display:inline-block;background:#0b140b;color:#fff;border-radius:6px;padding:4px 10px;font-weight:700;font-size:15px}
+.tier.t0{background:#fff;color:#0b140b;font-size:18px}
+.tier.t3{background:#d5dfd5;color:#0b140b}
+#detail{background:var(--panel);border-radius:14px;padding:clamp(18px,3vw,32px);margin:14px 0;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px 40px}
+#detail h3{font-size:34px;margin-bottom:10px}
+#detail .txt{font-size:17px;max-width:66ch}
+.meter{display:grid;grid-template-columns:92px 1fr 32px;gap:10px;align-items:center;margin:6px 0}
+.meter i{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--hot) var(--v),#2b4a2e var(--v))}
+.item{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:6px 18px;align-items:start;padding:18px 0;border-top:2px solid #21401f}
+.item .time{font-size:32px;color:var(--c)}
+.item h3{font-size:27px;margin-bottom:4px}
+.item .why{color:var(--hot)}
+.bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:4px 32px;margin:14px 0 22px}
+.empty{background:var(--panel);border-radius:14px;padding:32px;margin:18px 0}
+#toast{position:fixed;inset:auto 16px 16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:#0b140b;border-radius:10px;padding:10px 16px;display:flex;gap:14px;align-items:center;z-index:9}
+#toast button{border-color:#0b140b;color:#0b140b;flex:none}#toast span{min-width:0;overflow-wrap:anywhere}
+button,.btn,.line b{overflow-wrap:anywhere}
+#cal{overflow:auto;max-height:82vh;border-radius:14px;background:var(--panel);scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.grid{display:grid;grid-template-columns:56px repeat(var(--n),minmax(148px,1fr));min-width:max-content}
+.grid>b{position:sticky;top:0;z-index:4;background:#17381a;padding:10px 8px;font-size:15px}
+.grid>b:first-child,.hours{position:sticky;left:0;z-index:3;background:#17381a}.grid>b:first-child{z-index:5}
+.hours,.col{height:var(--h);position:relative}
+.hours span{position:absolute;right:7px;font-size:14px;transform:translateY(-50%)}
+.col{border-left:1px solid #21401f;background:repeating-linear-gradient(#0000 0 calc(var(--hr) - 1px),#28492b calc(var(--hr) - 1px) var(--hr));background-position-y:var(--off)}
+.col.me{background-color:#133016}
+.ev{position:absolute;left:3px;right:3px;min-height:0;padding:4px 7px;border:0;border-radius:7px;text-align:left;font-size:14px;line-height:1.2;overflow:hidden;display:block;background:color-mix(in srgb,var(--c) 26%,#001300);color:var(--ink)}
+.ev small{display:block;font-size:13px;font-weight:400}
+.ev.later{box-shadow:inset 0 0 0 3px var(--c)}
+.ev.go{background:var(--c);color:#0b140b;box-shadow:inset 0 0 0 3px var(--hot),0 0 0 2px #001300}
+.me .ev.go{box-shadow:none}
+.ev.break{background:var(--ink);color:#0b140b}
+.ev.free{background:none;border:2px dashed var(--line);color:var(--dim)}
+.key{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 12px}.key span::before{content:"";display:inline-block;width:18px;height:14px;border-radius:4px;margin-right:7px;vertical-align:-1px;background:var(--k);box-shadow:var(--s,none)}
+.next{background:var(--c);color:#0b140b;border-radius:14px;padding:clamp(20px,4vw,40px);margin:14px 0 26px}
+.next .big{font:400 clamp(44px,11vw,92px)/.95 "Jersey 10",monospace;margin:6px 0 12px;overflow-wrap:anywhere}
+.next h3{font-size:clamp(28px,5vw,40px);margin-bottom:12px}.next button{border-color:#0b140b;color:#0b140b}.next p{font-size:18px}
+h2.sub{font-size:36px;margin:28px 0 12px}
+.swap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:18px;margin:18px 0}
+.swap>div{background:var(--panel);border-radius:14px;padding:20px}.swap li{margin:8px 0}.swap ul{margin:8px 0 0;padding-left:20px}
+#cnav:not([aria-current=true]){border-color:#ea6f82;color:#ff9dab}
+.duel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:18px;margin:18px 0}
+.side{display:flex;flex-direction:column;gap:12px;background:var(--panel);border-radius:14px;padding:14px;box-shadow:inset 0 0 0 2px var(--line)}
+.side.best{box-shadow:inset 0 0 0 4px var(--hot)}.side .card{flex:none;cursor:default}.side .card h3{font-size:27px}.side .end{margin-top:auto;display:grid;gap:10px}
+.side .main{min-height:54px;font-size:18px}.prog{height:12px;border-radius:6px;margin-top:12px;background:linear-gradient(90deg,var(--hot) var(--v),#2b4a2e var(--v))}
+.ev.hit{outline:3px dashed #fff;outline-offset:-5px}
+.swap li button{min-height:36px;padding:4px 10px;font-size:15px;margin-left:6px}
+label.f{display:grid;gap:5px;flex:1 1 130px}input[type=time],input[type=text],select{box-sizing:border-box;font:16px/1.2 inherit;font-family:inherit;min-height:44px;padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+dialog{background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:22px;width:min(560px,calc(100vw - 32px));max-height:86vh;overflow:auto}
+dialog::backdrop{background:#000b}dialog h3{font-size:32px;margin-bottom:8px}dialog p,dialog .row{margin-top:12px}
+.pickfile input{position:absolute;opacity:0;width:1px;height:1px}.pickfile:focus-within{outline:3px solid #fff}.pickfile{position:relative}
+@media(max-width:720px){button{padding-inline:11px}header .row,.head .row{gap:6px}header .row button{font-size:15px;padding-inline:9px}#detail{grid-template-columns:minmax(0,1fr)}.item{grid-template-columns:62px minmax(0,1fr)}.item .row{grid-column:2}.item .time{font-size:27px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+#tabs{flex:1}#tabs svg,#gear svg{display:none}main{padding-bottom:80px}
+.set{font-size:28px;margin:26px 0 10px}#settings p{max-width:75ch;margin:6px 0}
+#newer{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:4px max(16px,calc(50vw - 620px)) 8px;padding:10px 14px;border-radius:14px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--hot);flex:none}#newer span{flex:1 1 180px}
+.opts{background:var(--panel);border-radius:14px;overflow:hidden;margin:8px 0;max-width:640px}
+.opts>*{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;min-height:54px;box-sizing:border-box;padding:8px 16px;border:0;border-radius:0;text-align:left;font:400 16px/1.3 "Atkinson Hyperlegible",system-ui,sans-serif;cursor:pointer}
+.opts>*+*{border-top:1px solid #21401f}.opts>[aria-pressed=true]{background:none;color:var(--ink)}.opts select{width:auto;flex:none}.opts>:has(select:disabled){opacity:.45}
+.opts>:not(:has(select))::after{content:"›";font-size:24px;line-height:1;color:var(--dim)}
+.opts>*,.opts>:hover{border-color:#21401f!important}.opts>[hidden]:first-child+*{border-top:0}.opts small{margin-left:auto;color:var(--dim);font-size:15px;overflow-wrap:anywhere;text-align:right}.opts:not(:has(>:not([hidden]))){display:none}
+.opts>[aria-pressed]::after{content:""!important;flex:none;width:50px;height:30px;border-radius:15px;background:radial-gradient(circle at 15px 50%,#fff 11px,#0000 12px) #47604a;transition:background-color .15s}
+.opts>[aria-pressed=true]::after{background:radial-gradient(circle at 35px 50%,#001300 11px,#0000 12px) var(--hot)}
+.line{display:grid;grid-template-columns:58px minmax(0,1fr);gap:0 12px;width:100%;padding:10px 0;border:0;border-top:1px solid #21401f;border-radius:0;text-align:left;font-weight:400}
+.line .time{font-size:25px;color:var(--c)}.line b{display:block;line-height:1.3}.line small{font-size:15px;color:var(--dim)}.line em{font-style:normal;color:#ff9dab}.line.off b{font-weight:400;color:var(--dim)}
+details{border-top:2px solid #21401f;margin-top:22px}summary{font:400 28px/1 "Jersey 10",monospace;padding:14px 0;cursor:pointer}
+.alts{display:grid;gap:6px;margin-top:8px}.alts button{border:0;border-left:8px solid var(--c);background:#001300;text-align:left;font-weight:400;font-size:15px;padding:8px 12px}
+.steps{margin:14px 0 0;padding-left:22px}.steps li{margin:0 0 16px}.steps .btn{margin-top:8px}
+.menu{display:grid;gap:10px;margin-top:14px}.menu button{text-align:left}
+.ev.past:not(.go){opacity:.6}.ev.go.past{background:color-mix(in srgb,var(--c) 38%,#001300);color:var(--ink)}.nl{position:absolute;left:0;right:0;height:3px;background:#fff;pointer-events:none}.ev{display:flex!important;flex-direction:column;justify-content:center}.ev small{flex:none}.ev span{flex:0 1 auto;min-height:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--l);overflow:hidden}
+#cnav i{font-style:normal;background:#ea6f82;color:#0b140b;border-radius:9px;padding:0 6px;margin-left:5px}
+#dayplan{display:none}
+@media(max-width:720px){
+  .mo,#left,#right,.bars,.wide,#tabs span,#gear span{display:none}#dayplan{display:block}
+  header{padding-block:10px 6px;flex-wrap:nowrap}h1{font-size:30px}h2{font-size:32px}
+  #tabs{position:fixed;inset:auto 0 0;z-index:8;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;background:var(--bg);border-top:1px solid #21401f}
+  #tabs button,#tabs button[aria-current=true]{position:relative;border:0;border-radius:0;height:56px;padding:0;background:none;color:var(--ink);margin:0}
+  #gear{border:0;padding:0;width:44px;margin-right:-8px}#gear[aria-current=true]{background:none;color:var(--hot)}
+  #tabs svg,#gear svg{display:block;width:27px;height:27px;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+  #tabs [aria-current=true] .b{fill:currentColor}#tabs button[aria-current=true]{color:#001300}#tabs [aria-current=true] .k{stroke:var(--hot)}#tabs button:active svg{transform:scale(.86)}
+  #tabs::before{content:"";position:absolute;top:8px;left:0;width:calc(100%/var(--t));height:40px;clip-path:inset(0 calc(50% - 32px) round 20px);transform:translateX(calc(var(--p)*100%));background:var(--hot);opacity:var(--o,1);transition:transform .22s cubic-bezier(.3,1.3,.5,1)}#tabs.live::before{transition:none}#tabs.live button[aria-current=true]{color:var(--ink)}
+  #tabs i{position:absolute;left:calc(50% + 4px);top:6px;margin:0!important;font:700 12px/18px "Atkinson Hyperlegible",sans-serif;min-width:18px;box-sizing:border-box;padding:0 5px!important;box-shadow:0 0 0 2px var(--bg)}
+  /* Like a native app: the bars stay put and every tab scrolls on its own. */
+  html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column}header{flex:none}
+  main{flex:1;min-height:0;position:relative;overflow:hidden;padding:0;margin-bottom:57px}
+  main>section{position:absolute;inset:0;overflow:hidden auto;padding:0 16px 24px;box-sizing:border-box;touch-action:pan-y;overscroll-behavior:contain;background:var(--bg)}
+  #status:not([hidden]){padding:16px}
+  #toast{bottom:68px;width:auto}
+  .days{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;overflow:visible;padding:4px 0 8px}.days button{padding:6px 2px;font-size:15px}
+  .head{margin:8px 0;align-items:center}.next{padding:18px;margin:8px 0 14px}.next .big{font-size:48px}
+  #pick .head .row{display:grid;grid-template-columns:repeat(3,1fr);width:100%}#pick .head button{padding-inline:4px;font-size:15px}
+  .slot{padding-top:34px}
+  #calendar{touch-action:pan-y}#calendar .days{position:sticky;top:0;z-index:7;background:var(--bg);margin-inline:-16px;padding-inline:16px}.grid>b:first-child,.hours{left:auto}
+  #cal{overflow:visible;max-height:none;border-radius:0;margin-inline:-16px}
+  .grid{grid-template-columns:44px repeat(var(--r),25px) minmax(0,1fr);min-width:0}
+  .grid>b{top:56px;font-size:14px;padding:8px 6px;display:flex;align-items:end;line-height:1}
+  .grid>b.lane{writing-mode:vertical-rl;transform:rotate(180deg);padding:6px 0;align-items:center;justify-content:start;height:84px;box-sizing:border-box;overflow:hidden}
+  .hours span{right:4px;font-size:13px}.lane .ev{left:2px;right:2px;padding:0;border-radius:5px}.lane .ev.go{box-shadow:inset 0 0 0 3px var(--hot)}
+  .key{font-size:14px;gap:4px 14px;margin-bottom:8px}
+}
+</style></head><body>
+<header><h1 id="title">40C3 talk picker</h1>
+<nav class="row" id="tabs" aria-label="Views"><button title="Today" aria-label="Today" data-view="now"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="b" d="M3 10.5 12 3l9 7.500V21h-6.500v-6.500h-5V21H3z"/></svg><span>Today</span></button><button title="Calendar" aria-label="Calendar" data-view="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="b" x="3" y="5" width="18" height="16" rx="3"/><path class="k" d="M3.500 10h17"/><path d="M8 2.500V6M16 2.500V6"/></svg><span>Calendar</span></button><button title="Pick talks" aria-label="Pick talks" data-view="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="b" x="3" y="3" width="18" height="18" rx="5"/><path class="k" d="M12 8v8M8 12h8"/></svg><span>Pick talks</span></button><button title="Workshops" aria-label="Workshops" data-view="workshops"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="b" d="M14.700 6.300a1 1 0 0 0 0 1.400l1.600 1.600a1 1 0 0 0 1.400 0l3.770-3.770a6 6 0 0 1-7.940 7.940l-6.910 6.910a2.120 2.120 0 0 1-3-3l6.910-6.910a6 6 0 0 1 7.940-7.940l-3.760 3.760z"/></svg><span>Workshops</span></button><button title="Conflicts" aria-label="Conflicts" data-view="conflicts" id="cnav" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="b" d="M13.500 2.500 4.500 13.500H11l-1 8 9.500-11.500H13z"/></svg><span>Conflicts</span><i></i></button></nav><button data-view="settings" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle class="b" cx="15" cy="7" r="3"/><circle class="b" cx="9" cy="17" r="3"/></svg><span>Settings</span></button></header>
+<div id="newer" role="status" hidden></div>
+<main>
+<section id="pick" hidden>
+  <div class="scroll days" id="days" aria-label="Day"></div>
+  <div class="scroll" id="rounds" aria-label="Rounds of simultaneous talks"></div>
+  <div class="head"><div><h2 id="rtitle"></h2><p class="dim" id="rsub"></p></div>
+    <div class="row"><button id="left" aria-label="Previous talk">←</button><button id="right" aria-label="Next talk">→</button><button id="none">Nothing for me</button><button id="pause">Take a break</button><button id="next" class="main">Next round</button></div></div>
+  <div id="deck" tabindex="0" aria-label="Simultaneous talks"></div>
+  <article id="detail" aria-live="polite"></article>
+</section>
+<section id="now" hidden></section>
+<section id="calendar" hidden></section>
+<section id="workshops" hidden></section>
+<section id="shuffle" hidden></section>
+<section id="conflicts" hidden></section>
+<section id="recommendations" hidden></section>
+<section id="plan" hidden></section>
+<section id="settings" hidden>
+  <h2>Settings</h2>
+  <div class="opts" style="margin-top:14px"><button data-view="plan">My whole plan as a list</button></div>
+  <div id="phone" hidden><h3 class="set">On this phone</h3><div class="opts"><button id="allow" hidden>Allow notifications</button><button id="remind" aria-pressed="true">Talk reminders</button><label>Remind me before a talk<select id="lead"><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><button id="live" aria-pressed="true">Next talk on the lock screen</button><button id="preview">Preview the lock screen</button><button id="widget">Add the widget</button></div></div>
+  <h3 class="set">Sync</h3>
+  <p id="sync" class="dim">Your picks are saved in this browser.</p>
+  <p id="cloud" class="dim" role="status"></p>
+  <div class="opts"><button id="repo" hidden>Repository<small></small></button></div>
+  <div class="opts" id="account" hidden><button id="signin">Sign in with GitHub</button><button id="ghapp">GitHub App</button><button id="signout">Sign out of GitHub</button></div>
+  <div class="opts"><button id="version" hidden>Version<small></small></button></div>
+  <h3 class="set">Schedule</h3>
+  <div class="opts"><button id="latest" hidden>Check for a new schedule</button><button id="changes" hidden>Show the last changes</button><label class="pickfile">Load a new schedule JSON<input type="file" id="file" accept=".json,application/json"></label><button id="reset" hidden>Back to the built-in schedule</button></div>
+  <p id="info" class="dim"></p>
+  <p id="checked" class="dim"></p>
+  <p class="dim">The ratings are Claude's prediction from title, abstract and speaker, made before the talks took place. For days 2 to 4 they are based on title and teaser only.</p>
+</section>
+<p id="status" role="status">Loading the schedule…</p>
+</main>
+
+<dialog id="dlg" aria-label="Details"></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('fp-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('fp-'+k,JSON.stringify(v));return true}catch{return false}},del(k){try{localStorage.removeItem('fp-'+k)}catch{}}};
+const COLORS={'Hardware':'#c892d6','Chaos Community Creations':'#7eae83','Art, Culture and Beauty':'#ffbc40','Ethics, Society and Politics':'#ea6f82','Science':'#15ada3','Security and Hacking':'#9fa4e8','Entertainment':'#b69d93'};
+const NAMES={ai:'AI',dprk:'North Korea',osint:'OSINT',bio:'biology',dev:'software development',infra:'infrastructure',lowlevel:'low-level tech',antifa:'anti-fascism',crypto:'cryptography',war:'war and conflict',locks:'locks',game:'game shows',mobile:'phones',fun:'fun and quirky',networks:'networks'};
+const nm=t=>NAMES[t]||t;
+// Talks without a rating (new ones in an updated JSON) get their topics from keywords.
+const WORDS={ai:/\b(ai|ki|llms?|gpt|machine learning|sprachmodelle?)\b/i,exploits:/exploit|vulnerab|sicherheitslücke|\brce\b|0-?day/i,reversing:/revers/i,hardware:/hardware|chip|fpga|firmware|circuit/i,wireless:/wi-?fi|wlan|bluetooth|radio|\brf\b|gsm|5g/i,privacy:/privacy|datenschutz|gdpr|dsgvo/i,crypto:/crypto|krypto|encrypt|verschlüssel/i,policy:/\beu\b|gesetz|\blaw|regulat|politik/i,surveillance:/surveil|überwach|spyware/i,art:/\bart\b|kunst|artist/i,science:/science|wissenschaft|physi|research/i,community:/community|hackspace|hackerspace/i,maker:/\bdiy\b|build your own|basteln|selbst bauen/i,opensource:/open.?source/i,medicine:/medic|medizin|health/i,space:/satellit|space|rocket|rakete/i,game:/quiz|game ?show/i,climate:/climate|klima/i,mobility:/\btrain|bahn|\bauto|\bcar\b|vehicle/i};
+const BYTRACK={'Hardware':['hardware'],'Security and Hacking':['security'],'Science':['science'],'Art, Culture and Beauty':['art'],'Ethics, Society and Politics':['society','policy'],'Chaos Community Creations':['community'],'Entertainment':['fun']};
+const TIERS=['Blockbuster','Strong','Solid','Niche'];
+let notes=new Map(),talks=[],days=[],base=null,picks=store.get('picks',{}),skipped=store.get('skipped',{}),pos=store.get('pos',{}),breaks=store.get('breaks',{}),done=store.get('done',{}),accepted=store.get('accepted',{}),saved=JSON.stringify([picks,skipped,breaks,done,accepted]),recDay=null,undo=null,timer;
+
+function parse(json){
+  const c=json?.schedule?.conference; if(!Array.isArray(c?.days)) throw Error('This is not a Fahrplan JSON: schedule.conference.days is missing.');
+  const col={...COLORS}; for(const t of c.tracks||[]) if(/^#[0-9a-f]{6}$/i.test(t.color)) col[t.name]??=t.color;
+  let rows=c.days.flatMap(d=>Object.entries(d.rooms||{}).flatMap(([room,l])=>l.map(e=>({e,room,day:d.date}))));
+  // The full congress feed has dozens of rooms. Keep the stages we know, if there are any.
+  let cut=0; if(base&&new Set(rows.map(r=>r.room)).size>12){const g=new Set(base.map(t=>t.guid)),known=new Set(rows.filter(r=>g.has(r.e.guid)).map(r=>r.room));if(known.size){const n=rows.length;rows=rows.filter(r=>known.has(r.room));cut=n-rows.length}}
+  const list=rows.map(({e,room,day})=>{
+    const [h,m]=String(e.duration).split(':').map(Number),start=Date.parse(e.date),text=e.title+' '+(e.abstract||''),n=notes.get(e.guid)||notes.get(e.id)||null;
+    const abs=String(e.abstract||'').replace(/\[([^\]]*)\]\([^)]*\)+/g,'$1').replace(/[*_`#>]+/g,'').replace(/\s+/g,' ').trim();
+    const tags=n?.tags||[...new Set([...(BYTRACK[e.track]||[]),...Object.keys(WORDS).filter(k=>WORDS[k].test(text))])];
+    const s=n?n.buzz+n.quality:6;
+    return {iso:e.date,guid:String(e.guid||e.id),id:e.id,day,room,start,end:start+((h||0)*60+(m||0))*6e4,at:String(e.date).slice(11,16),mins:(h||0)*60+(m||0),title:e.title,who:(e.persons||[]).map(p=>p.public_name||p.name).filter(Boolean).join(', '),lang:e.language,track:e.track||'',color:col[e.track]||'#9fa4e8',type:e.type,url:/^https:\/\//.test(e.url)?e.url:'',norec:!!e.do_not_record,abs,n,tags,score:s,
+      tier:!n?-1:n.buzz===5&&n.quality>=4?0:s>=8?1:s>=6?2:3};
+  }).filter(t=>t.start&&t.title).sort((a,b)=>a.start-b.start||a.room.localeCompare(b.room));
+  if(!list.length) throw Error('No talks found in this file.');
+  return {list,cut,title:c.title,version:json.schedule.version};
+}
+function use(p){
+  talks=p.list; days=[...new Set(talks.map(t=>t.day))].map(date=>{
+    const rounds=[]; for(const t of talks.filter(t=>t.day===date)){const r=rounds.at(-1); if(r&&t.start-r[0].start<=25*6e4) r.push(t); else rounds.push([t])}
+    return {date,rounds}});
+  if(!days.some(d=>d.date===pos.day)) pos={day:days[0].date,round:0};
+  $('title').textContent=(/40th|40C3/.test(p.title)?'40C3':p.title||'Fahrplan')+' talk picker';
+  $('info').textContent=`${talks.length} talks, schedule version ${String(p.version).slice(0,60)}${p.cut?`. Main stages only: ${p.cut} events in other rooms are hidden`:''}.`;
+}
+const get=g=>talks.find(t=>t.guid===g), day=()=>days.find(d=>d.date===pos.day), overlap=(a,b)=>a!==b&&a.start<b.end&&b.start<a.end;
+const dname=(d,long)=>new Date(d+'T12:00').toLocaleDateString('en-GB',{weekday:long?'long':'short',day:'numeric',month:long?'long':'short'});
+const going=d=>talks.filter(t=>picks[t.guid]==='go'&&(!d||t.day===d)), rkey=r=>r[0].guid;
+let at=store.get('at',0),remote=null,sending=Promise.resolve();
+// "plan" repeats the talks and breaks ahead in plain form, so a phone app can schedule its notifications from it.
+const state=()=>({picks,skipped,breaks,done,accepted,at,plan:days.flatMap(d=>agenda(d.date)).map(x=>({kind:x.t?'talk':'break',start:new Date(x.start).toISOString(),end:new Date(x.end).toISOString(),title:x.t?x.t.title:x.b.label||'Break',room:x.t?x.t.room:'',color:x.t?x.t.color:'#ebedf0',guid:x.t?.guid||'',attended:x.t?done[x.t.guid]||'':'',conflict:clashes(x.t||x.b).length>0}))});
+const agenda=d=>[...going(d).map(t=>({start:t.start,end:t.end,t})),...breaksOn(d).map((b,i)=>({start:b.start,end:b.end,b,i}))].sort((a,b)=>a.start-b.start);
+const save=()=>{store.set('pos',pos);const now=JSON.stringify([picks,skipped,breaks,done,accepted]);if(now===saved)return;saved=now;at=Date.now();keep();push();shareSoon()};
+const keep=()=>{store.set('picks',picks);store.set('skipped',skipped);store.set('breaks',breaks);store.set('done',done);store.set('accepted',accepted);store.set('at',at)};
+const push=()=>{if(remote){const b=state();sending=sending.then(()=>remote.put(b)).then(()=>{stored=true;sync(true)},()=>{stored=false;sync(false)})}};
+const sync=ok=>{$('sync').textContent=ok?remote.ok:'Saved in this browser. The shared copy could not be updated, it will be retried with your next change.'};
+const adopt=r=>{picks=r.picks||{};skipped=r.skipped||{};breaks=r.breaks||{};done=r.done||{};accepted=r.accepted||{};at=r.at||0;saved=JSON.stringify([picks,skipped,breaks,done,accepted]);keep()};
+// Sync with GitHub. Every pick, break and attended talk is compared with the last synced copy, so changes made on two devices are combined.
+let cloud=null,stored=true,sharing=false,again=false,shareTimer=0;
+const flat=s=>{const o={};for(const k of ['picks','skipped','done','accepted'])for(const [g,v] of Object.entries(s?.[k]||{}))o[k+'|'+g]=v;
+  for(const [d,l] of Object.entries(s?.breaks||{}))for(const b of l)o['breaks|'+d+'|'+JSON.stringify([b.start,b.end,b.label||''])]=b;return o};
+const canon=s=>JSON.stringify(Object.entries(flat(s)).map(([k,v])=>k.startsWith('breaks|')?k:k+'='+v).sort());
+function weave(b,l,r){
+  const B=flat(b),L=flat(l),R=flat(r),o={picks:{},skipped:{},breaks:{},done:{},accepted:{}},eq=(x,y)=>x===y||(x&&y&&typeof x==='object'&&typeof y==='object');
+  for(const k of new Set([...Object.keys(L),...Object.keys(R)])){
+    const x=L[k],y=R[k],z=B[k],v=eq(x,y)?x:eq(x,z)?y:eq(y,z)?x:x===undefined?y:y===undefined?x:(l.at||0)>=(r.at||0)?x:y;
+    if(v===undefined)continue;const i=k.indexOf('|'),kind=k.slice(0,i),key=k.slice(i+1);
+    if(kind==='breaks')(o.breaks[key.slice(0,key.indexOf('|'))]??=[]).push(v);else o[kind][key]=v}
+  Object.values(o.breaks).forEach(x=>x.sort((a,b)=>a.start-b.start));return o;
+}
+// The repository is a setting: anyone can use their own.
+const REPO=/^[\w.-]+\/[\w.-]+$/;
+function repoRow(){$('repo').hidden=!cloud;$('repo').querySelector('small').textContent=cloud?.repo||'Choose'}
+async function useRepo(name){
+  const c=cloud;if(!c||!REPO.test(name))return toast('Write it as owner/name, for example octocat/my-picks.');
+  // Let a running sync finish first, so nothing of the old repository is mixed into the new one.
+  cloud=null;while(sharing)await new Promise(r=>setTimeout(r,100));
+  try{await c.setRepo(name);c.repo=name;$('cloud').textContent='Syncing…'}catch(e){toast(e?.message||'That did not work.')}
+  cloud=c;repoRow();share();
+}
+let repoRound=0;
+async function repoDialog(){
+  const dlg=$('dlg'),c=cloud,show=h=>{dlg.innerHTML=`<h3>Sync repository</h3>${h}`;if(!dlg.open)dlg.showModal()},note='<p class="dim">Your plan is stored there as picks.json. If the repository already holds one, both are combined.</p>',fresh='<p><a href="https://github.com/new?name=fahrplan-sync&amp;visibility=private" target="_blank" rel="noopener">Create a private repository on GitHub</a></p>';
+  if(!c.repos)return show(`<p><label class="f">Repository<input type="text" id="reponame" placeholder="owner/name" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(c.repo)}"></label></p>${note}${fresh}<div class="row"><button id="reposave" class="main">Save</button><button data-close>Close</button></div>`);
+  // Setting up: the list is looked up again while the window is open, so a repository shows up as soon as the app may use it.
+  let known=null,round=++repoRound;
+  const link=(u,t)=>`<a class="btn" href="${u}" target="_blank" rel="noopener">${t}</a>`,paint=l=>show(`${l.length?`<p>Tap the one to use.</p><div class="menu">${l.map(r=>`<button data-repo="${esc(r.name)}" ${r.write?'':'disabled'} aria-current="${r.name===c.repo}">${esc(r.name)}${r.private?'':'<br><small>Public: everyone can see your plan</small>'}</button>`).join('')}</div><p style="margin-top:20px"><b>Use another one</b></p>`:'<p>Your plan is kept in a repository of your own. This takes two steps:</p>'}
+  <ol class="steps"><li>Create an empty private repository.<br>${link('https://github.com/new?name=my-congress-plan&amp;visibility=private','Create repository')}</li><li>Allow the app to use it: choose <b>Only select repositories</b> and pick it.<br>${link(`https://github.com/apps/${esc(c.slug)}/installations/new`,'Give access')}</li></ol>
+  <p class="dim" role="status">Then come back here. The repository appears by itself.</p>${l.length?note:''}<div class="row"><button data-close>Close</button></div>`);
+  show('<p>Looking for your repositories…</p><div class="row"><button data-close>Close</button></div>');
+  while(dlg.open&&round===repoRound){
+    if(!document.hidden)try{
+      const l=await c.repos(),names=JSON.stringify(l);if(!dlg.open||round!==repoRound)return;
+      const fresh=known&&l.filter(r=>r.write&&r.private&&!known.some(k=>k.name===r.name));
+      if(fresh?.length===1){dlg.close();toast(`Using ${fresh[0].name}.`);return useRepo(fresh[0].name)}
+      if(!known||names!==JSON.stringify(known))paint(l);known=l;
+    }catch(e){if(!known&&dlg.open&&round===repoRound)show(`<p>${esc(e.message)}</p><p class="dim">Trying again…</p><div class="row"><button data-close>Close</button></div>`)}
+    await new Promise(r=>setTimeout(r,4000));
+  }
+}
+const shareSoon=()=>{if(cloud){clearTimeout(shareTimer);shareTimer=setTimeout(share,1500)}};
+async function share(){
+  clearTimeout(shareTimer);shareTimer=0;if(!cloud)return;if(!cloud.repo){$('cloud').textContent='Choose a repository to sync your picks with.';return}if(sharing){again=true;return}sharing=true;
+  try{
+    let ok=false;
+    for(let i=0;i<5&&!ok;i++){
+      const q=await cloud.get();
+      // Another tab or the phone's background sync may have saved something newer.
+      await sending;const r=await remote.get();if(r&&(r.at||0)>at){adopt(r);route()}
+      const mine=state(),m=weave(q.state?q.base:null,mine,q.state),c=canon(m);
+      if(c!==canon(mine)){adopt({...m,at:Math.max(Date.now(),at+1,(q.state?.at||0)+1)});$('toast').hidden=true;undo=null;route();push()}
+      await sending;if(!stored)throw Error('The picks could not be saved on this device.');
+      const full=state();if(canon(full)!==c)continue;
+      if(q.state&&canon(q.state)===c){if(!q.base||canon(q.base)!==c)await cloud.base(q.state);ok=true}
+      else ok=await cloud.put(full,q.tag);
+    }
+    if(!ok)throw Error('Something else is changing the picks right now.');
+    if(cloud)$('cloud').textContent='Synced with GitHub at '+clock(Date.now())+'.';
+  }catch(e){if(cloud)$('cloud').textContent='Not synced with GitHub yet, it will be tried again. '+(e?.message||'')}
+  finally{sharing=false;if(again){again=false;shareSoon()}}
+}
+const tier=t=>t.tier<0?'<span class="tier t3">Not rated yet</span>':`<span class="tier t${t.tier}">${TIERS[t.tier]}</span>`;
+// Places c3nav knows, checked on 27 December 2026. Workshop rooms it does not know lead to the area they are in.
+const NAV='https://40c3.c3nav.de/l/',PLACES={access:'access',distribute:'distribute',fork:'fork',inspect:'inspect',modify:'modify',c3lounge:'c3lounge','Sendezentrum Bühne':'sendezentrum','Sendezentrum Workshop-Tisch':'sendezentrum',Hexenhaus:'haecksen','Workshop Room 1 + 2':'bitsundbaeume-aboutfreedom','Workshop Room 1':'bitsundbaeume-aboutfreedom','Workshop Room 2':'bitsundbaeume-aboutfreedom','Speakers’ Corner':'bitsundbaeume-aboutfreedom','Wikipaka-Workshopraum':'wikipaka','House of Tea workshop space':'hot',Maus:'c3kidspace',Elefant:'c3kidspace',Einhorn:'c3kidspace','CDC Square':'cdc','CDC Circle':'cdc','Digital Freedom Room':'rdf'};
+const PIN='<svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.500s7-6.200 7-11.500a7 7 0 0 0-14 0c0 5.300 7 11.500 7 11.500z"/><circle cx="12" cy="10" r="2.500"/></svg>';
+const place40=r=>Object.hasOwn(PLACES,r)&&$('title').textContent.startsWith('40C3')?NAV+PLACES[r]+'/':'';
+const navPill=r=>place40(r)?`<a class="nav" href="${place40(r)}" target="_blank" rel="noopener" aria-label="Find ${esc(r)} in c3nav">${PIN}${esc(r)}</a>`:`<span>${esc(r||'')}</span>`;
+const navBtn=r=>place40(r)?`<a class="btn" href="${place40(r)}" target="_blank" rel="noopener">${PIN}Open in c3nav</a>`:'';
+const where=t=>`<div class="where"><b>${esc(t.room)}</b><span>${esc(`${dname(t.day).split(' ')[0]} ${t.at} to ${clock(t.end)}`)}</span>${navBtn(t.room)}</div>`;
+const lang=t=>({de:'German',en:'English'})[t.lang]||t.lang||'';
+
+function toast(msg,back,decide){clearTimeout(timer);undo=back;$('toast').innerHTML=`<span>${esc(msg)}</span>${decide?'<button data-view="conflicts">Choose now</button>':''}${back?'<button id="undo">Undo</button>':''}`;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,7000)}
+// Everything planned that overlaps x: other "I'll go" talks and breaks.
+const xkey=x=>x.guid||'b'+x.start,pair=(a,b)=>[xkey(a),xkey(b)].sort().join('|');
+const clashes=x=>[...going(),...Object.values(breaks).flat()].filter(o=>o!==x&&done[o.guid]!=='no'&&done[x.guid]!=='no'&&overlap(o,x)&&!accepted[pair(o,x)]), shared=(a,b)=>Math.round((Math.min(a.end,b.end)-Math.max(a.start,b.start))/6e4);
+// Groups of planned entries that overlap each other, in time order.
+function clashGroups(){
+  const left=new Set([...going(),...Object.values(breaks).flat()].filter(x=>clashes(x).length).sort((a,b)=>a.start-b.start)),out=[];
+  while(left.size){const g=[left.values().next().value];left.delete(g[0]);for(let i=0;i<g.length;i++)for(const o of clashes(g[i]))if(left.delete(o))g.push(o);out.push(g.sort((a,b)=>a.start-b.start))}
+  return out;
+}
+const clashCount=()=>clashGroups().length;
+// The user decided for one: the overlapping talks go to "Watch later", an overlapping break is removed.
+function only(key){
+  const before=snap(),x=get(key)||Object.values(breaks).flat().find(b=>'b'+b.start===key); if(!x) return;
+  const hit=clashes(x); if(x.guid) picks[x.guid]='go';
+  hit.forEach(o=>{if(o.guid)picks[o.guid]='later'}); breaks=Object.fromEntries(Object.entries(breaks).map(([d,l])=>[d,l.filter(b=>!hit.includes(b))]));
+  save();render();toast(`Going with ${x.title||x.label||'Break'}.${hit.length?` Changed: ${hit.map(o=>o.title||o.label||'Break').join(', ')}.`:''}`,before);
+}
+function choose(g,kind){
+  const t=get(g),before=snap(); if(!t) return;
+  if(picks[g]===kind) delete picks[g]; else{
+    picks[g]=kind;
+    if(kind==='go'){const m=clashes(t).map(x=>`${x.title||x.label||'Break'} (${shared(x,t)} min)`); if(m.length) toast(`Overlaps ${m.join(', ')}. Both stay in your plan.`,before,1)}
+  }
+  save();render();
+}
+const snap=()=>({picks:{...picks},skipped:{...skipped},breaks:{...breaks},done:{...done},accepted:{...accepted}});
+const breaksOn=d=>breaks[d]||[], MIN=6e4;
+// Times are shown in the congress's own time zone, taken from the schedule's dates.
+const zone=()=>{const m=/([+-])(\d\d):(\d\d)$/.exec(talks[0].iso);return m?(m[1]==='-'?-1:1)*(+m[2]*60+ +m[3])*MIN:0};
+const clock=ms=>new Date(ms+zone()).toISOString().slice(11,16), midnight=d=>Date.parse(d+'T00:00:00Z')-zone();
+function addBreak(d,start,end,label='Break'){
+  const b={start,end,label},before=snap(),hit=going(d).filter(t=>overlap(t,b));
+  breaks={...breaks,[d]:[...breaksOn(d),b].sort((x,y)=>x.start-y.start)};
+  save();toast(`${label} from ${clock(start)} to ${clock(end)} added.${hit.length?` It overlaps ${hit.map(t=>t.title).join(', ')}.`:''}`,before,hit.length);
+}
+function gaps(d){
+  const l=talks.filter(t=>t.day===d),busy=[...going(d),...breaksOn(d)].sort((a,b)=>a.start-b.start),out=[];let at=l[0].start;
+  for(const b of [...busy,{start:Math.max(...l.map(t=>t.end))}]){if(b.start-at>=30*MIN)out.push({start:at,end:b.start});at=Math.max(at,b.end||0)}
+  return out;
+}
+const small=matchMedia('(max-width:720px)');small.addEventListener('change',()=>talks.length&&render());
+const dtab=d=>{const [a,b,...c]=dname(d).split(' ');return `${esc(a)} ${esc(b)}<span class="mo"> ${esc(c.join(' '))}</span>`};
+const line=x=>{const t=x.guid&&x,on=!t||picks[t.guid]==='go',s=t&&(done[t.guid]==='yes'?'Attended':done[t.guid]==='no'?'Missed':on?'':'Watch later'),tag=t?'button':'div';
+  return `<${tag} class="line ${on?'':'off'}" ${t?`data-open="${esc(t.guid)}"`:''} style="--c:${t?t.color:'var(--ink)'}"><span class="time">${clock(x.start)}</span><span><b>${esc(x.title||x.label||'Break')}</b><small>${esc([x.room,'until '+clock(x.end),s].filter(Boolean).join(', '))}${on&&clashes(x).length?' <em>Conflict</em>':''}</small></span></${tag}>`};
+const tools='<button data-view="shuffle" class="main">Shuffle my day</button><button data-sug="1">Suggest talks</button><button id="lunch">Find time for lunch</button><button id="addbreak">Add a break</button>';
+function calView(){
+  const d=day(),l=talks.filter(t=>t.day===d.date),rooms=[...new Set(l.map(t=>t.room))].sort(),h0=Math.floor((Math.min(...l.map(t=>t.start),...breaksOn(d.date).map(b=>b.start))-midnight(d.date))/36e5)*36e5+midnight(d.date),end=Math.max(...l.map(t=>t.end)),PX=small.matches?1.7:1.9,T=Date.now(),
+    lane=x=>{const m=[...going(d.date),...breaksOn(d.date)].sort((a,b)=>a.start-b.start||a.end-b.end),ends=[],at=new Map();m.forEach(q=>{let i=ends.findIndex(e=>e<=q.start);if(i<0)i=ends.length;ends[i]=q.end;at.set(q,i)});const near=m.filter(q=>q===x||overlap(q,x)),n=Math.max(...near.map(q=>at.get(q)))+1;return n>1?`;left:calc(${at.get(x)/n*100}% + 3px);right:calc(${(1-(at.get(x)+1)/n)*100}% + 3px)`:''},
+    box=t=>`top:${((t.start-h0)/MIN*PX).toFixed(1)}px;height:${((t.end-t.start)/MIN*PX-3).toFixed(1)}px`,
+    ev=(t,c='',mine)=>`<button class="ev ${picks[t.guid]||''} ${mine&&clashes(t).length?'hit':''} ${t.end<T?'past':''}" aria-label="${esc(t.title+', '+t.at+', '+t.room)}" data-open="${esc(t.guid)}" style="--c:${t.color};${box(t)}${mine?lane(t):''}" title="${esc(t.title)}">${small.matches&&!mine?'':`<span style="--l:${Math.max(1,Math.floor(((t.end-t.start)/MIN*PX-28)/17))}">${esc(t.title)}</span><small>${done[t.guid]==='yes'?'Attended, ':done[t.guid]==='no'?'Missed, ':''}${t.at}${c}</small>`}</button>`,
+    nl=T>h0&&T<end?`<i class="nl" style="top:${((T-h0)/MIN*PX).toFixed(1)}px"></i>`:'',
+    me=`<div class="col me">${nl}${going(d.date).map(t=>ev(t,', '+esc(t.room),1)).join('')}${breaksOn(d.date).map((b,i)=>`<button class="ev break ${clashes(b).length?'hit':''}" data-break="${i}" style="${box(b)}${lane(b)}">${esc(b.label||'Break')}<small>${clock(b.start)} to ${clock(b.end)}</small></button>`).join('')}${gaps(d.date).map(g=>`<button class="ev free" data-free="${g.start}" data-end="${g.end}" style="${box(g)}">Free<small>${clock(g.start)}, ${Math.round((g.end-g.start)/MIN)} min</small></button>`).join('')}</div>`,
+    lanes=rooms.map(q=>`<div class="col lane">${small.matches?'':nl}${l.filter(t=>t.room===q).map(t=>ev(t)).join('')}${small.matches?nl:''}</div>`).join(''),heads=rooms.map(q=>`<b class="lane">${esc(q)}</b>`).join('');
+  const old=$('cal'),x=old?.dataset.d===d.date?[old.scrollLeft,old.scrollTop]:null,hours=[];for(let h=h0;h<=end;h+=36e5)hours.push(h);
+  $('calendar').innerHTML=`<div class="scroll days">${days.map(q=>`<button data-calday="${esc(q.date)}" aria-current="${q===d}">${dtab(q.date)}</button>`).join('')}</div>
+  <div class="head"><div><h2>${small.matches?esc(dname(d.date,1).split(' ')[0]):esc(dname(d.date,1))}</h2><p class="dim wide">Tap a talk for details. Tap free time to turn it into a break. Dashed outlines mark conflicts.</p></div><button id="dayplan" class="main">Plan this day</button><div class="row wide">${tools}</div></div>
+  <div class="key"><span style="--k:#9fa4e8;--s:inset 0 0 0 3px var(--hot)">I'll go</span><span style="--k:#2b2d45;--s:inset 0 0 0 3px #9fa4e8">Watch later</span><span style="--k:#2b2d45">Not picked</span></div>
+  <div id="cal" data-d="${esc(d.date)}" tabindex="0" aria-label="Calendar"><div class="grid" style="--n:${rooms.length+1};--r:${rooms.length};--h:${((end-h0)/MIN+15)*PX}px;--hr:${60*PX}px;--off:0px"><b></b>${small.matches?heads+'<b>My day</b>':'<b>My day</b>'+heads}
+  <div class="hours">${hours.map(h=>h===h0?'':`<span style="top:${(h-h0)/MIN*PX}px">${clock(h)}</span>`).join('')}${nl}</div>${small.matches?lanes+me:me+lanes}</div></div>`;
+  const c=$('cal');if(x)[c.scrollLeft,c.scrollTop]=x;
+}
+function lunch(){
+  const d=day().date,m=midnight(d),from=m+11.5*36e5,to=m+15.5*36e5,has=breaksOn(d).find(b=>b.start>=from&&b.start<to);
+  if(has) return toast(`You already have a break at ${clock(has.start)}.`);
+  const g=gaps(d).map(g=>({start:Math.max(g.start,from),end:Math.min(g.end,to)})).filter(g=>g.end-g.start>=30*MIN).sort((a,b)=>(b.end-b.start)-(a.end-a.start))[0];
+  if(g){addBreak(d,g.start,Math.min(g.end,g.start+60*MIN),'Lunch');return render()}
+  shuf={i:0};go('shuffle');toast('No free half hour around noon. Here are ways to make room.');
+}
+function open(g){
+  const t=get(g);if(!t)return;const other=talks.filter(o=>o.day===t.day&&overlap(o,t));
+  $('dlg').innerHTML=`<h3>${esc(t.title)}</h3>${where(t)}<p class="dim">${esc([lang(t),t.who,t.norec?'not recorded':''].filter(Boolean).join(', '))}</p><p>${tier(t)}</p><p>${esc(t.n?.short||'')}</p><p lang="${esc(t.lang)}">${esc(t.n?.long||t.abs)}</p>${t.n?.why?`<p class="dim">${esc(t.n.why)}</p>`:''}<div class="row">${acts(t)}<button data-close>Close</button></div>${other.length?`<p><b>At the same time</b></p><div class="alts">${other.map(o=>`<button data-alt="${esc(o.guid)}" style="--c:${o.color}">${esc(o.title)}<br><span class="dim">${esc([o.at,o.room,{go:"I'll go",later:'Watch later'}[picks[o.guid]]].filter(Boolean).join(', '))}</span></button>`).join('')}</div>`:''}`;
+  $('dlg').scrollTop=0;
+  if(!$('dlg').open)$('dlg').showModal();
+}
+function breakForm(i,start,len){
+  const b=breaksOn(day().date)[i],t0=b?.start??start??midnight(day().date)+12*36e5,n=b?(b.end-b.start)/MIN:len||45,name=b?.label||(new Date(t0+zone()).getUTCHours()<15?'Lunch':'Break');
+  const lens=[...new Set([15,30,45,60,90,120,n])].sort((x,y)=>x-y),names=[...new Set(['Lunch','Dinner','Break','Meet friends','Hang out',name])];
+  $('dlg').innerHTML=`<h3>${b?'Change this break':'Add a break'}</h3><div class="row"><label class="f">Starts at<input type="time" id="bstart" step="300" value="${clock(t0)}"></label><label class="f">Length<select id="blen">${lens.map(x=>`<option value="${x}" ${x===n?'selected':''}>${x} min</option>`).join('')}</select></label><label class="f">What for<select id="bname">${names.map(x=>`<option ${x===name?'selected':''}>${esc(x)}</option>`).join('')}</select></label></div>
+  <div class="row"><button id="bsave" class="main" data-i="${i}">Save</button>${b?`<button data-unbreak="${i}">Remove break</button>`:''}<button data-close>Close</button></div>`;
+  $('dlg').showModal();
+}
+
+// Shuffle: every sensible combination of the talks wanted on a day (picked or on "Watch later"), best first.
+let shuf={mode:'fav',i:0};
+function options(d,mode,meal){
+  const T=Date.now(),want=talks.filter(t=>t.day===d&&picks[t.guid]),fixed=want.filter(t=>picks[t.guid]==='go'&&(done[t.guid]==='yes'||t.start<=T)),br=breaksOn(d);
+  const pool=want.filter(t=>t.start>T&&!done[t.guid]&&![...fixed,...br].some(x=>overlap(x,t))).sort((a,b)=>a.end-b.end);
+  const like=t=>(picks[t.guid]==='go'?6:2)+(t.norec?1.5:0)+t.score/10,w=t=>(mode==='most'?10+like(t)/10:like(t))+(shuf.pin?.[t.guid]?1000:0);
+  const m=midnight(d),lunches=[];
+  if(meal&&!br.some(b=>b.start>=m+11.5*36e5&&b.start<m+15*36e5)) for(let q=0;q<=39;q++){const b={start:m+11.5*36e5+q*5*MIN,label:'Lunch'};b.end=b.start+45*MIN;if(b.start>T&&!fixed.some(t=>overlap(t,b)))lunches.push(b)}
+  const found=new Map();
+  for(const b of lunches.length?lunches:[null]){
+    const p=b?pool.filter(t=>!overlap(t,b)):pool,best=[[{v:0,l:[]}]];
+    p.forEach((t,i)=>{let j=i;while(j>0&&p[j-1].end>t.start)j--;best.push([...best[i],...best[j].map(o=>({v:o.v+w(t),l:[...o.l,t]}))].sort((x,y)=>y.v-x.v).slice(0,40))});
+    for(const o of best.at(-1)){const k=o.l.map(t=>t.guid).join(),v=o.v-(b?Math.abs(b.start-m-12.5*36e5)/36e5*.05:0);if(!(found.get(k)?.v>=v))found.set(k,{...o,v,meal:b})}
+  }
+  const out=[];for(const o of [...found.values()].sort((a,b)=>b.v-a.v)){if(out.length>=8)break;if(!out.some(x=>o.l.every(t=>x.l.includes(t))))out.push(o)}
+  return {out,pool,fixed,noMeal:meal&&!lunches.length};
+}
+function shuffleView(){
+  const d=day(),meal=shuf.meal!==false,{out,pool,fixed}=options(d.date,shuf.mode,meal),el=$('shuffle');
+  const top=`<div class="scroll days">${days.map(q=>`<button data-shday="${esc(q.date)}" aria-current="${q===d}">${dtab(q.date)}</button>`).join('')}</div>`;
+  if(!pool.length||!out.length){el.innerHTML=top+'<div class="empty"><h2>Nothing to shuffle</h2><p style="margin:12px 0 18px">Pick talks or put them on "Watch later" for this day first. Talks that already started stay as they are.</p><button class="main" data-view="recommendations">See recommendations</button></div>';return}
+  shuf.i%=out.length;const o=out[shuf.i],cur=pool.filter(t=>picks[t.guid]==='go'),add=o.l.filter(t=>!cur.includes(t)),drop=cur.filter(t=>!o.l.includes(t)),miss=pool.filter(t=>!o.l.includes(t)&&!drop.includes(t));
+  const pin=t=>`<button data-pin="${esc(t.guid)}">Must have</button>`,pinned=pool.filter(t=>shuf.pin?.[t.guid]);
+  const total=o.l.length+fixed.length,was=cur.length+fixed.length,li=t=>`${t.at} ${esc(t.title)}`,why=t=>{const x=[...o.l,...fixed].find(q=>overlap(q,t));return x?`overlaps ${esc(x.title)}`:o.meal&&overlap(o.meal,t)?'overlaps lunch':'overlaps a break'};
+  const rows=[...o.l,...fixed].map(t=>({at:t.start,h:`<div class="item" style="--c:${t.color}"><div class="time">${t.at}</div><div><h3>${esc(t.title)}</h3><p class="dim">${esc(t.room)}, until ${clock(t.end)}</p></div><div>${add.includes(t)?'<span class="tier t0">New</span>':''}</div></div>`}));
+  for(const b of [...breaksOn(d.date),...(o.meal?[o.meal]:[])]) rows.push({at:b.start,h:`<div class="item" style="--c:var(--ink)"><div class="time">${clock(b.start)}</div><div><h3>${esc(b.label||'Break')}</h3><p class="dim">Until ${clock(b.end)}</p></div><div>${b===o.meal?'<span class="tier t0">New</span>':''}</div></div>`});
+  el.innerHTML=top+`<div class="head"><div><h2>${total} talks${o.meal||breaksOn(d.date).length?' and a break':''}</h2><p class="dim">Option ${shuf.i+1} of ${out.length}. Your plan now has ${was} ${was===1?'talk':'talks'}.</p></div><div class="row"><button id="again" ${out.length<2?'disabled':''}>Shuffle</button><button id="apply" class="main" ${add.length||drop.length||o.meal?'':'disabled'}>Use this plan</button></div></div>
+  <div class="row"><button data-mode="fav" aria-pressed="${shuf.mode!=='most'}">Favourites first</button><button data-mode="most" aria-pressed="${shuf.mode==='most'}">Most talks</button><button id="meals" aria-pressed="${meal}">Keep 45 min for lunch</button></div>
+  ${pinned.length?`<div class="row" style="margin-top:10px"><span>Must have:</span>${pinned.map(t=>`<button data-pin="${esc(t.guid)}" aria-pressed="true">${esc(t.title.slice(0,40))} ×</button>`).join('')}</div>`:''}
+  <div class="swap"><div><h3 style="font-size:28px">What changes</h3>${add.length||drop.length||o.meal?`<ul>${add.map(t=>`<li>Add ${li(t)}</li>`).join('')}${drop.map(t=>`<li>Drop ${li(t)}. ${t.norec?'<b>Not recorded, so you would miss it.</b>':'It is recorded, so it moves to Watch later.'}${pin(t)}</li>`).join('')}${o.meal?`<li>Lunch from ${clock(o.meal.start)} to ${clock(o.meal.end)}</li>`:''}</ul>`:'<p>Nothing. This is your current plan.</p>'}</div>
+  <div><h3 style="font-size:28px">Still on Watch later</h3>${miss.length?`<ul>${miss.map(t=>`<li>${li(t)} (${why(t)}${t.norec?', <b>not recorded</b>':''})${pin(t)}</li>`).join('')}</ul>`:'<p>Everything else fits.</p>'}</div></div>${rows.sort((a,b)=>a.at-b.at).map(x=>x.h).join('')}`;
+  shuf.now={d:d.date,o,pool};
+}
+function apply(){
+  const {d,o,pool}=shuf.now,before=snap(); pool.forEach(t=>picks[t.guid]=o.l.includes(t)?'go':'later');
+  if(o.meal) breaks={...breaks,[d]:[...breaksOn(d),o.meal].sort((a,b)=>a.start-b.start)};
+  shuf.i=0;save();go('calendar');toast('Your day is updated.',before);
+}
+
+// Conflicts: one at a time, every way to solve it, best suggestion first.
+let cpos=0,ctotal=0;
+function solutions(g){
+  const {p,idf}=profile(),fit=t=>t.guid?t.tags.reduce((q,k)=>q+(p[k]||0)*idf(k),0):0,top=Math.max(1,...g.map(fit)),val=x=>x.guid?x.score+(x.norec?4:0)+2*fit(x)/top:9,sets=[];
+  (function walk(i,cur){if(i===g.length){if(g.every(x=>cur.includes(x)||cur.some(c=>clashes(x).includes(c))))sets.push(cur);return}
+    if(!cur.some(c=>clashes(g[i]).includes(c)))walk(i+1,[...cur,g[i]]);walk(i+1,cur)})(0,[]);
+  return sets.map(l=>({l,v:l.reduce((q,x)=>q+val(x),0)})).sort((a,b)=>b.v-a.v).slice(0,4).map(x=>x.l);
+}
+function because(l,rest){
+  const lost=rest.filter(x=>!l.includes(x)),rare=l.find(x=>x.norec); if(rare&&!lost.some(x=>x.norec)) return `“${rare.title}” is not recorded, the rest is.`;
+  if(l.length>lost.length) return `You see ${l.length} instead of ${lost.length}.`;
+  const best=q=>Math.min(...q.filter(x=>x.guid&&x.tier>=0).map(x=>x.tier),9); if(best(l)<best(lost)) return `Rated higher: ${TIERS[best(l)]}.`;
+  return 'Closest to your other picks and ratings.';
+}
+function conflictView(){
+  const gs=clashGroups(),el=$('conflicts');ctotal=Math.max(ctotal,gs.length);
+  if(!gs.length){
+    const bare=days.filter(d=>going(d.date).length&&!breaksOn(d.date).some(b=>b.start>=midnight(d.date)+11.5*36e5&&b.start<midnight(d.date)+15.5*36e5));ctotal=0;
+    el.innerHTML=`<div class="empty"><h2>No conflicts left</h2><p style="margin:12px 0 18px">Every talk in your plan has its own time.${bare.length?` You still have no lunch on ${bare.map(d=>dname(d.date,1).split(' ')[0]).join(', ')}.`:''}</p><div class="row">${bare.map(d=>`<button data-eat="${esc(d.date)}">Find lunch on ${esc(dname(d.date,1).split(' ')[0])}</button>`).join('')}<button class="main" data-view="calendar">Open the calendar</button></div></div>`;return}
+  cpos%=gs.length;const g=gs[cpos],opts=solutions(g),nm=x=>x.title||x.label||'Break',worst=Math.max(...g.flatMap(x=>clashes(x).map(o=>shared(x,o)))),d=days.find(q=>q.date===g[0].day)||days.findLast(q=>midnight(q.date)<=g[0].start);
+  const card=x=>`<div class="card" style="--c:${x.guid?x.color:'#ebedf0'}"><div class="top"><b>${clock(x.start)} to ${clock(x.end)}</b>${navPill(x.room)}</div><h3>${esc(nm(x))}</h3>${x.guid?`<p>${esc(x.n?.short||x.abs.slice(0,140))}</p><p class="who">${esc(x.who)}</p><div>${tier(x)}${x.norec?' <b>Not recorded</b>':''}</div><div class="row"><button data-open="${esc(x.guid)}">Details</button></div>`:''}</div>`;
+  el.innerHTML=`<div class="head"><div><h2>Where do you want to go?</h2><p class="dim">${esc(dname(d.date,1))}, ${clock(g[0].start)} to ${clock(Math.max(...g.map(x=>x.end)))}. ${gs.length} ${gs.length===1?'conflict':'conflicts'} left.</p></div>${gs.length>1?'<button id="cskip">Decide later</button>':''}</div>
+  <div class="prog" style="--v:${Math.round((ctotal-gs.length)/ctotal*100)}%"></div>
+  <div class="duel">${opts.map((l,i)=>`<div class="side ${i?'':'best'}">${i?'':`<p><b>My suggestion.</b> ${esc(because(l,g))}</p>`}${l.map(card).join('')}<div class="end"><p class="dim">${g.filter(x=>!l.includes(x)).map(x=>x.guid?`“${esc(x.title)}” goes to Watch later${x.norec?' but is <b>not recorded</b>':''}.`:`${esc(nm(x))} is removed.`).join(' ')}</p><button class="main" data-solve="${i}">Take ${l.length>1?'these':'this'}</button></div></div>`).join('')}</div>
+  <div class="row"><button id="keepall">Keep ${g.length>2?'all':'both'}, I'll leave early or come late</button><span class="dim">They overlap by up to ${worst} min.</span></div>`;
+  el.now={g,opts};
+}
+function solve(i){
+  const {g,opts}=$('conflicts').now,before=snap();
+  if(i<0){accepted={...accepted};g.forEach(x=>clashes(x).forEach(o=>accepted[pair(x,o)]=1));save();render();return toast('Both stay in your plan.',before)}
+  const l=opts[i],lost=g.filter(x=>!l.includes(x));lost.forEach(x=>{if(x.guid)picks[x.guid]='later'});
+  breaks=Object.fromEntries(Object.entries(breaks).map(([d,q])=>[d,q.filter(b=>!lost.includes(b))]));save();render();toTop();toast(`Going to ${l.map(x=>x.title||x.label||'Break').join(' and ')}.`,before);
+}
+
+// Now: where to be, what to confirm and what else is on.
+const mins=ms=>{const n=Math.max(0,Math.ceil(ms/MIN));return n<60?`${n} min`:n<1440?`${Math.floor(n/60)} h${n%60?` ${n%60} min`:''}`:`${Math.floor(n/1440)} ${n<2880?'day':'days'}`};
+const folds={ask:false,ideas:false};
+$('now').addEventListener('toggle',e=>{if(e.target.dataset?.fold)folds[e.target.dataset.fold]=e.target.open},true);
+function nowView(){
+  const T=Date.now(),all=days.flatMap(d=>agenda(d.date)),open=all.filter(x=>x.t?done[x.t.guid]!=='no':true),cur=open.find(x=>x.start<=T&&x.end>T),nxt=open.find(x=>x.start>T);
+  const ask=going().filter(t=>t.end<=T&&!done[t.guid]),until=Math.min(nxt?nxt.start:Infinity,T+120*MIN),name=x=>x.t?x.t.title:x.b.label||'Break';
+  const rest=x=>clashes(x.t||x.b).filter(o=>o.end>T),also=(x,live)=>x?open.filter(o=>o!==x&&(live?o.start<=T&&o.end>T:o.start>T&&overlap(o,x))):[];
+  const box=(x,live)=>`<div class="next" style="--c:${x.t?x.t.color:'var(--ink)'}"><p>${live?`Now, until ${clock(x.end)}`:`Next, in ${mins(x.start-T)}${x.start-T>12*36e5?`, ${new Date(x.start+zone()).toLocaleDateString('en-GB',{weekday:'long',timeZone:'UTC'})}`:''} at ${clock(x.start)}`}</p><div class="big">${esc(x.t?x.t.room:name(x))}</div>${x.t?`<h3>${esc(x.t.title)}</h3>${rest(x).length?`<p style="margin-bottom:12px">Conflicts with ${rest(x).map(o=>`“${esc(o.title||o.label||'Break')}”`).join(', ')}</p>`:''}<div class="row">${rest(x).length?`<button data-only="${esc(x.t.guid)}">Go only here</button>`:''}${navBtn(x.t.room)}<button data-open="${esc(x.t.guid)}">Details</button>${live?been(x.t):''}</div>`:''}</div>`;
+  const {p,idf}=profile(),fit=t=>t.tags.reduce((s,k)=>s+(p[k]||0)*idf(k),0),busy=cur&&!(cur.t&&done[cur.t.guid]==='no');
+  const ideas=talks.filter(t=>picks[t.guid]!=='go'&&!done[t.guid]&&t.start>=T-10*MIN&&t.start<=T+90*MIN).map(t=>({t,ok:!all.some(x=>overlap(x.t||x.b,t)),s:(picks[t.guid]==='later'?1e6:0)+fit(t)})).sort((a,b)=>b.ok-a.ok||b.s-a.s).slice(0,4);
+  const shown=new Set([cur,nxt,...(cur?also(cur,1):[]),...also(nxt)]),dayEnd=nxt?midnight(new Date(nxt.start+zone()-6*36e5).toISOString().slice(0,10))+30*36e5:0,rest2=nxt?all.filter(x=>x.start>=nxt.start&&x.start<dayEnd&&!shown.has(x)):[];
+  $('now').innerHTML=`${cur?[cur,...also(cur,1)].map(x=>box(x,1)).join(''):''}${nxt?[nxt,...also(nxt)].map(x=>box(x)).join(''):cur?'':'<div class="empty"><h2>Nothing planned</h2><p style="margin:12px 0 18px">Pick talks or look at your recommendations.</p><button class="main" data-view="recommendations">See recommendations</button></div>'}
+  ${rest2.length?`<h2 class="sub">After that</h2>${rest2.map(x=>line(x.t||x.b)).join('')}`:''}
+  ${ask.length?`<details data-fold="ask" ${folds.ask?'open':''}><summary>Were you there? (${ask.length})</summary>${ask.map(t=>`<div class="item" style="--c:${t.color}"><div class="time">${t.at}</div><div><h3>${esc(t.title)}</h3><p class="dim">${esc(t.room)}</p></div><div class="row">${been(t)}</div></div>`).join('')}</details>`:''}
+  ${ideas.length?`<details data-fold="ideas" ${folds.ideas?'open':''}><summary>Also starting soon (${ideas.length})</summary>${ideas.map(({t,ok})=>`<div class="item" style="--c:${t.color}"><div class="time">${t.at}</div><div><h3>${esc(t.title)}</h3><p>${esc(t.n?.short||'')}</p><p class="why">${ok?'Fits your plan':'Overlaps your plan'}${picks[t.guid]==='later'?', on your Watch later list':''}</p><p class="dim">${esc(t.room)}</p></div><div class="row"><button data-fill="${esc(t.guid)}">${ok?'Go here':'Go here instead'}</button></div></div>`).join('')}</details>`:''}`;
+}
+setInterval(()=>{if(view==='now'&&talks.length&&!document.hidden&&!$('now').contains(document.activeElement))render()},30000);
+function pickView(){
+  const d=day(),r=d.rounds[pos.round=Math.min(pos.round,d.rounds.length-1)],last=pos.round===d.rounds.length-1;
+  $('days').innerHTML=days.map(x=>`<button data-day="${esc(x.date)}" aria-current="${x===d}">${dtab(x.date)}</button>`).join('');
+  $('rounds').innerHTML=d.rounds.map((x,i)=>`<button data-round="${i}" class="${skipped[rkey(x)]||x.some(t=>picks[t.guid])?'done':''}" aria-current="${i===pos.round}">${x[0].at}</button>`).join('');
+  $('rtitle').textContent=r.length>1?`${r[0].at}: ${r.length} talks at once`:`${r[0].at}: one talk`;
+  $('rsub').textContent=`Round ${pos.round+1} of ${d.rounds.length}, ${dname(d.date,1)}`;
+  if(!r.some(t=>t.guid===pos.cur)) pos.cur=(r.find(t=>picks[t.guid]==='go')||r[0]).guid;
+  $('next').textContent=last?'Show recommendations':'Next round';
+  const x=$('deck').scrollLeft,same=$('deck').dataset.r===rkey(r),f=document.activeElement?.closest?.('#deck [data-act]'),key=f&&[f.dataset.g,f.dataset.act];
+  $('deck').innerHTML=r.map(t=>`<div class="slot ${picks[t.guid]==='go'?'go':''} ${t.guid===pos.cur?'sel':''}" data-slot="${esc(t.guid)}" style="--c:${t.color}"><div class="card">
+    <div class="top"><b>${t.at}, ${t.mins} min</b>${navPill(t.room)}</div>
+    <h3>${esc(t.title)}</h3><p class="sum" lang="${t.n?'de':esc(t.lang)}">${esc(t.n?.short||t.abs.slice(0,150)+(t.abs.length>150?'…':''))}</p>
+    <p class="who">${esc(t.who)}</p><div>${tier(t)}${t.norec?' <b>Not recorded</b>':''}</div>
+    <div class="row">${acts(t,1)}</div></div></div>`).join('');
+  $('deck').dataset.r=rkey(r);
+  if(same) $('deck').scrollLeft=x; else show('auto');
+  if(key) [...$('deck').querySelectorAll('[data-act]')].find(b=>b.dataset.g===key[0]&&b.dataset.act===key[1])?.focus({preventScroll:true});
+  detail();
+}
+const acts=(t,card)=>`<button data-act="go" data-g="${esc(t.guid)}" aria-pressed="${picks[t.guid]==='go'}">I'll go</button><button data-act="later" data-g="${esc(t.guid)}" aria-pressed="${picks[t.guid]==='later'}">Watch later</button>${!card&&t.start<=Date.now()?been(t):''}`;
+const been=t=>`<button data-been="yes" data-g="${esc(t.guid)}" aria-pressed="${done[t.guid]==='yes'}">I was there</button><button data-been="no" data-g="${esc(t.guid)}" aria-pressed="${done[t.guid]==='no'}">Missed it</button>`;
+function mark(g,v){
+  const t=get(g),before=snap(); if(!t) return;
+  if(done[g]===v){delete done[g];save();return render()}
+  if(v==='yes'){if(picks[g]!=='go')choose(g,'go');done[g]='yes';save();render();return}
+  done[g]='no';picks[g]='later';save();render();toast(t.norec?'Marked as missed. This talk is not recorded.':'Marked as missed. It is in "Watch later" now.',before);
+}
+const meter=(l,v)=>`<div class="meter"><span>${l}</span><i style="--v:${v*20}%"></i><b>${v}/5</b></div>`;
+function detail(){
+  const t=get(pos.cur); if(!t) return;
+  document.querySelectorAll('.slot').forEach(s=>s.classList.toggle('sel',s.dataset.slot===t.guid));
+  $('detail').innerHTML=`<div><h3>${esc(t.title)}</h3>${where(t)}<p class="txt" lang="${esc(t.lang)}">${esc(t.n?.long||t.abs||'No abstract available.')}</p></div>
+  <div><p style="margin-bottom:10px">${t.n?`${tier(t)}</p>${meter('Buzz',t.n.buzz)}${meter('Quality',t.n.quality)}<p style="margin-top:10px">${esc(t.n.why||'')}</p>`:'Not rated yet: this talk is new in the schedule.</p>'}
+  <p class="dim" style="margin-top:12px">${esc([lang(t),t.track,t.norec?'not recorded':''].filter(Boolean).join(', '))}</p>${t.url?`<p><a href="${esc(t.url)}" target="_blank" rel="noopener">Full description</a></p>`:''}</div>`;
+}
+function show(b='smooth'){const s=[...document.querySelectorAll('.slot')].find(s=>s.dataset.slot===pos.cur),d=$('deck');if(s)d.scrollTo({left:s.offsetLeft-d.firstElementChild.offsetLeft,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':b})}
+function step(n){const r=day().rounds[pos.round],i=r.findIndex(t=>t.guid===pos.cur)+n;if(r[i]){pos.cur=r[i].guid;detail();show();save()}}
+function goRound(i){pos.round=i;pos.cur=null;save();render()}
+
+// Recommendations: topic match with the picks (rare topics count more) plus the predicted rating.
+function profile(){
+  const df={},p={};talks.forEach(t=>t.tags.forEach(k=>df[k]=(df[k]||0)+1));
+  const idf=k=>Math.log(1+talks.length/(df[k]||1));
+  for(const t of talks){const w=done[t.guid]==='yes'?2.5:picks[t.guid]==='go'?2:picks[t.guid]==='later'?1.2:0;if(w)t.tags.forEach(k=>p[k]=(p[k]||0)+w*idf(k)/Math.sqrt(t.tags.length))}
+  return {p,idf};
+}
+function recommend(date){
+  const {p,idf}=profile(),mine=going(date),norm=Math.hypot(...Object.values(p))||1;
+  const all=talks.filter(t=>t.day===date).map(t=>{
+    const v=t.tags.map(idf),fit=t.tags.reduce((s,k,i)=>s+(p[k]||0)*v[i],0)/(norm*(Math.hypot(...v)||1));
+    const why=t.tags.filter(k=>p[k]).sort((a,b)=>p[b]-p[a]).slice(0,2);
+    const like=talks.filter(o=>picks[o.guid]&&o!==t&&o.day!==date).map(o=>({o,s:o.tags.filter(k=>t.tags.includes(k)).reduce((s,k)=>s+idf(k),0)})).sort((a,b)=>b.s-a.s)[0];
+    return {t,fit,why,like:like?.s>0?like.o:null,s:.65*Math.min(1,fit*1.4)+.35*(t.score-3)/7};
+  }).sort((a,b)=>b.s-a.s);
+  // Picks and breaks already made are fixed; the rest is filled in around them, best match first.
+  const plan=extra=>{const out=all.filter(x=>mine.includes(x.t)),block=[...breaksOn(date),...extra];
+    for(const x of all) if(!out.includes(x)&&x.fit>.12&&x.s>.38&&out.length<9&&!out.some(o=>overlap(o.t,x.t))&&!block.some(b=>overlap(b,x.t))) out.push(x); return out};
+  const m=midnight(date),noon=b=>b.start>=m+11.5*36e5&&b.start<m+15*36e5; let out=plan([]),meal=null;
+  if(!breaksOn(date).some(noon)){let best=-1;for(let q=0;q<=8;q++){const b={start:m+(12+q/4)*36e5,end:m+(12.75+q/4)*36e5};if(mine.some(t=>overlap(t,b)))continue;const o=plan([b]),v=o.reduce((n,x)=>n+x.s,0);if(v>best){best=v;out=o;meal=b}}}
+  out.forEach(x=>x.alt=all.find(a=>!out.includes(a)&&overlap(a.t,x.t)&&a.fit>.12));
+  return {list:out.sort((a,b)=>a.t.start-b.t.start),meal};
+}
+function recView(){
+  const el=$('recommendations'),n=talks.filter(t=>picks[t.guid]).length;
+  if(!n){el.innerHTML='<div class="empty"><h2>Pick a few talks first</h2><p style="margin:12px 0 18px">Choose at least three or four talks from the first day. Your recommendations are built from their topics.</p><button class="main" data-view="pick">Pick talks</button></div>';return}
+  const i=days.findIndex(d=>d.date===pos.day); if(!days.some(d=>d.date===recDay)) recDay=days[Math.min(i+1,days.length-1)].date;
+  const {p}=profile(),top=Object.entries(p).sort((a,b)=>b[1]-a[1]).slice(0,6),{list:rec,meal}=recommend(recDay);
+  const pause=(b,fresh)=>({at:b.start,html:`<div class="item" style="--c:var(--ink)"><div class="time">${clock(b.start)}</div><div><h3>${fresh?'Lunch':esc(b.label||'Break')}</h3><p class="dim">Until ${clock(b.end)}${fresh?', placed where you miss the least':''}</p></div><div class="row">${fresh?`<button data-meal="${b.start}" data-end="${b.end}">Keep free</button>`:''}</div></div>`});
+  el.innerHTML=`<div class="scroll days">${days.map(d=>`<button data-rec="${esc(d.date)}" aria-current="${d.date===recDay}">${dtab(d.date)}</button>`).join('')}</div>
+  <div class="head"><div><h2>Your ${esc(dname(recDay,1).split(' ')[0])}</h2><p class="dim">Based on ${n} ${n===1?'pick':'picks'}. The suggestions fit around what you already planned.</p></div></div>
+  <div class="bars">${top.map(([k,v])=>`<div class="meter" style="grid-template-columns:minmax(0,1fr) 1fr"><span>${esc(nm(k))}</span><i style="--v:${Math.round(v/top[0][1]*100)}%"></i></div>`).join('')}</div>
+  ${(rec.length?[...rec.map(x=>({at:x.t.start,html:item(x.t,`<p class="why">${x.like?`Because you picked “${esc(x.like.title)}”`:`Matches your interest in ${esc(x.why.map(nm).join(' and '))}`}</p>`,x.alt?`<p class="dim">At the same time: ${esc(x.alt.t.title)} (${x.alt.t.at}, ${esc(x.alt.t.room)})</p>`:'')})),...breaksOn(recDay).map(b=>pause(b)),...(meal?[pause(meal,1)]:[])].sort((a,b)=>a.at-b.at).map(x=>x.html):[]).join('')||'<div class="empty"><p>No good match on this day yet. Pick a few more talks or try another day.</p></div>'}`;
+}
+const item=(t,a='',b='')=>`<div class="item" style="--c:${t.color}"><div class="time">${t.at}</div><div><h3>${esc(t.title)}</h3><p>${esc(t.n?.short||t.abs.slice(0,150))}</p>${a}<p class="dim">${esc([t.room,t.mins+' min',lang(t),t.tier>=0?TIERS[t.tier]:'',t.norec?'not recorded':''].filter(Boolean).join(', '))}</p>${b}</div><div class="row">${acts(t)}${navBtn(t.room)}</div></div>`;
+// Workshops are only for browsing: they never count as talks, so they stay out of picks, conflicts and recommendations.
+let shops=[],shopDay=null,shopFree=false,shopAsked=0,shopNote='';
+function readShops(json){
+  const pal=Object.values(COLORS),rooms=[],l=json.schedule.conference.days.flatMap(d=>Object.entries(d.rooms||{}).flatMap(([room,x])=>x.filter(e=>/workshop/i.test(`${e.type} ${room}`)).map(e=>{
+    const [h,m]=String(e.duration).split(':').map(Number),start=Date.parse(e.date),mins=(h||0)*60+(m||0);
+    return {guid:String(e.guid||e.id),id:e.id,iso:e.date,day:d.date,room,start,end:start+mins*MIN,mins,at:String(e.date).slice(11,16),title:e.title,lang:e.language,type:e.type,url:/^https:\/\//.test(e.url)?e.url:'',who:(e.persons||[]).map(p=>p.public_name||p.name).filter(Boolean).join(', '),
+      abs:String(e.abstract||e.description||'').replace(/\[([^\]]*)\]\([^)]*\)+/g,'$1').replace(/[*_`#>]+/g,'').replace(/\s+/g,' ').trim().slice(0,900)}})))
+    .filter(t=>t.start&&t.title&&!get(t.guid)).sort((a,b)=>a.start-b.start||a.room.localeCompare(b.room));
+  for(const t of l){if(!rooms.includes(t.room))rooms.push(t.room);t.color=pal[rooms.indexOf(t.room)%pal.length]}
+  return l;
+}
+const slimShops=l=>({schedule:{conference:{days:[...new Set(l.map(t=>t.day))].map(date=>({date,rooms:l.filter(t=>t.day===date).reduce((a,t)=>((a[t.room]??=[]).push({...strip(t),type:t.type||'',abstract:t.abs}),a),{})}))}}});
+function gotShops(json){const l=readShops(json);if(!l.length)throw Error('no workshops');shops=l;store.set('workshops',slimShops(l));shopNote=`Updated at ${clock(Date.now())}.`;if(view==='workshops')render()}
+function noShops(){shopAsked=0;shopNote='Could not update the workshops, showing the last copy.';if(view==='workshops')render()}
+async function askShops(){if(!remote?.shops||Date.now()-shopAsked<15*MIN)return;shopAsked=Date.now();try{const j=await remote.shops();if(j)gotShops(j)}catch{noShops()}}
+function shopView(){
+  const T=Date.now(),ds=[...new Set(shops.map(t=>t.day))].sort();
+  if(!ds.length){$('workshops').innerHTML='<div class="empty"><h2>No workshops yet</h2><p>They are loaded as soon as there is a connection.</p></div>';return}
+  const now=ds.find(d=>T>midnight(d)+6*36e5&&T<midnight(d)+30*36e5);if(!ds.includes(shopDay))shopDay=now||(ds.includes(pos.day)?pos.day:ds[0]);
+  const mine=days.flatMap(d=>agenda(d.date)),hit=t=>mine.find(x=>!(x.t&&done[x.t.guid]==='no')&&overlap(x,t)),all=shops.filter(t=>t.day===shopDay&&(!shopFree||!hit(t))),past=all.filter(t=>t.end<=T),next=all.filter(t=>t.end>T);
+  const row=t=>{const h=hit(t);return `<button class="line" data-shop="${esc(t.guid)}" style="--c:${t.color}"><span class="time">${t.at}</span><span><b>${esc(t.title)}</b><small>${esc([t.room,'until '+clock(t.end),lang(t)].filter(Boolean).join(', '))}${t.start<=T&&t.end>T?' <strong>Running now</strong>':''}${h?`<br><em>During ${esc(h.t?h.t.title:h.b.label||'Break')}</em>`:''}</small></span></button>`};
+  $('workshops').innerHTML=`<div class="scroll days">${ds.map(d=>`<button data-shopday="${esc(d)}" aria-current="${d===shopDay}">${dtab(d)}</button>`).join('')}</div>
+  <div class="head"><div><h2>Workshops</h2><p class="dim">${next.length} ${past.length?'still to come':'on this day'}. ${esc(shopNote)}</p></div><button id="shopfree" aria-pressed="${shopFree}">Fits my plan</button></div>
+  ${next.map(row).join('')||'<div class="empty"><p>Nothing left here. Try another day or turn off the filter.</p></div>'}
+  ${past.length?`<details data-fold="shops" ${folds.shops?'open':''}><summary>Already over (${past.length})</summary>${past.map(row).join('')}</details>`:''}`;
+}
+$('workshops').addEventListener('toggle',e=>{if(e.target.dataset?.fold)folds.shops=e.target.open},true);
+function openShop(g){
+  const t=shops.find(x=>x.guid===g);if(!t)return;
+  $('dlg').innerHTML=`<h3>${esc(t.title)}</h3>${where(t)}<p class="dim">${esc([lang(t),t.who].filter(Boolean).join(', '))}</p><p lang="${esc(t.lang)}">${esc(t.abs||'No description available.')}${t.abs.length>=900?'…':''}</p><div class="row">${t.url?`<a href="${esc(t.url)}" target="_blank" rel="noopener">Open in the congress hub</a>`:''}<button data-close>Close</button></div>`;
+  $('dlg').scrollTop=0;$('dlg').showModal();
+}
+function planView(){
+  const n=clashCount(),html=days.map(d=>{const l=[...talks.filter(t=>t.day===d.date&&picks[t.guid]),...breaksOn(d.date)].sort((a,b)=>a.start-b.start);return l.length?`<h2 class="sub">${esc(dname(d.date,1))}</h2>${l.map(line).join('')}`:''}).join('');
+  $('plan').innerHTML=!html?'<div class="empty"><h2>Your plan is empty</h2><p style="margin:12px 0 18px">Everything you pick shows up here in order.</p><button class="main" data-view="pick">Pick talks</button></div>':
+  `<div class="head"><div><h2>My plan</h2><p class="dim">${n?`${n} ${n===1?'conflict':'conflicts'} to decide.`:'No open conflicts.'}</p></div><div class="row">${n?'<button data-view="conflicts" class="main">Solve conflicts</button>':''}<button id="copy">Copy as text</button><button id="clear">Clear all picks</button></div></div>${html}`;
+}
+const planText=()=>days.map(d=>{const l=[...talks.filter(t=>t.day===d.date&&picks[t.guid]),...breaksOn(d.date)].sort((a,b)=>a.start-b.start);return l.length?dname(d.date,1)+'\n'+l.map(t=>t.title?`${picks[t.guid]==='go'?'GO   ':'LATER'} ${t.at} ${t.room}: ${t.title} [${t.id}]`:`BREAK ${clock(t.start)} to ${clock(t.end)}: ${t.label||'Break'}`).join('\n'):''}).filter(Boolean).join('\n\n');
+let view='pick',lastView='';
+const views={workshops:shopView,now:nowView,shuffle:shuffleView,conflicts:conflictView,pick:pickView,calendar:calView,recommendations:recView,plan:planView,settings:()=>{}};
+const parent={shuffle:'calendar',recommendations:'calendar',plan:'settings'};
+function render(){
+  // New data that arrives during a swipe is drawn when the finger is up.
+  if(drag?.lock){drag.late=true;return}
+  const came=lastView!==view;lastView=view;
+  for(const v of ['now','workshops','shuffle','conflicts','pick','calendar','recommendations','plan','settings']) $(v).hidden=v!==view;
+  document.querySelectorAll('header [data-view]').forEach(b=>{b.setAttribute('aria-current',b.dataset.view===(parent[view]||view));if(b.id==='cnav'){const n=clashCount();b.querySelector('i').textContent=n;b.setAttribute('aria-label',`Conflicts, ${n} open`);b.hidden=!n&&view!=='conflicts'}});
+  pill();
+  views[view]();if(came&&view==='workshops')askShops();
+  if(came&&small.matches)place(view);
+}
+function route(){const h=location.hash.slice(1);const T=Date.now(),on=talks.length&&T>=talks[0].start-2*36e5&&T<=talks.at(-1).end&&going().length;view=['now','workshops','shuffle','conflicts','pick','calendar','recommendations','plan','settings'].includes(h)?h:on?'now':'pick';if(talks.length)render()}
+function suggest(){go('recommendations');recDay=pos.day;render()}
+// On a phone every tab keeps its scroll position. The calendar opens at the current time.
+const spots={};
+$('now').parentElement.addEventListener('scroll',e=>{if(e.target.parentElement?.tagName==='MAIN'&&!e.target.hidden)spots[e.target.id]=e.target.scrollTop},{capture:true,passive:true});
+function toTop(){scrollTo(0,0);$(view).scrollTop=0}
+function place(v){const el=$(v),n=v==='calendar'&&el.querySelector('.nl');el.scrollTop=n?el.scrollTop+n.getBoundingClientRect().top-el.getBoundingClientRect().top-el.clientHeight/2:spots[v]||0}
+function go(v){if(v==='recommendations')recDay=null;if(location.hash!=='#'+v)history.pushState(null,'','#'+v);scrollTo(0,0);if(v===view||!tabs().includes(v))spots[v]=0;if(v===view)toTop();route()}
+// On a phone the tabs follow the finger: the neighbouring view is drawn next to the current one while swiping.
+let drag=null;
+const tabs=()=>[...document.querySelectorAll('#tabs button')].filter(b=>!b.hidden).map(b=>b.dataset.view);
+// The highlight in the tab bar moves along with the finger.
+function pill(part=0){const l=tabs(),i=l.indexOf(parent[view]||view),t=$('tabs').style;t.setProperty('--t',l.length);t.setProperty('--o',i<0?0:1);if(i>=0)t.setProperty('--p',i+part);$('tabs').classList.toggle('live',!!drag&&!drag.busy)}
+function unpage(){const d=drag;drag=null;if(!d?.lock)return;$(view).style.cssText='';if(d.el){d.el.style.cssText='';d.el.hidden=d.to!==view}}
+function beside(to){
+  if(drag.el){drag.el.hidden=true;drag.el.style.cssText=''}
+  drag.to=to;const el=drag.el=to?$(to):null;if(!el)return;
+  el.style.transform=`translateX(${drag.dir*innerWidth}px)`;el.hidden=false;views[to]();place(to);
+}
+const slide=x=>{const w=innerWidth;$(view).style.transform=`translateX(${x}px)`;if(drag.el)drag.el.style.transform=`translateX(${x+(drag.dir*w)}px)`};
+{const m=document.querySelector('main'),on=(t,f)=>m.addEventListener(t,f,{passive:true});
+on('touchstart',e=>{if(drag?.busy)return;if(drag)unpage();if(!small.matches||e.touches.length>1||!talks.length||!tabs().includes(view))return;const t=e.touches[0];drag={x:t.clientX,y:t.clientY,at:Date.now(),box:e.target.closest('#deck,.scroll')}});
+on('touchmove',e=>{
+  if(!drag||drag.busy)return;const dx=e.touches[0].clientX-drag.x,dy=e.touches[0].clientY-drag.y;
+  if(!drag.lock){
+    if(Math.max(Math.abs(dx),Math.abs(dy))<10)return;const b=drag.box;
+    if(Math.abs(dy)>=Math.abs(dx)||(b&&(dx<0?b.scrollLeft+b.clientWidth<b.scrollWidth-4:b.scrollLeft>4))){drag=null;return}
+    drag.lock=true}
+  const dir=dx<0?1:-1,l=tabs(),to=l[l.indexOf(view)+dir]||null;if(dir!==drag.dir){drag.dir=dir;beside(to)}
+  drag.dx=dx;slide(to?dx:dx/4);pill(to?-dx/innerWidth:0)});
+const end=(stop,x)=>{
+  if(!drag||drag.busy)return;if(!drag.lock){drag=null;return}
+  // The last position may only arrive with the end of the touch.
+  if(x!==undefined&&Math.sign(x-drag.x)===-drag.dir)drag.dx=x-drag.x;
+  const {dx,to,at,dir}=drag,yes=!stop&&to&&(Math.abs(dx)>innerWidth*.3||(Math.abs(dx)>40&&Date.now()-at<300));drag.busy=true;const mine=drag;
+  for(const el of [$(view),drag.el])if(el)el.style.transition='transform .2s ease-out';slide(yes?-dir*innerWidth:0);pill(yes?dir:0);
+  setTimeout(()=>{if(drag!==mine)return;unpage();if(yes)go(to);else if(mine.late)render()},matchMedia('(prefers-reduced-motion:reduce)').matches?0:210)};
+on('touchend',e=>end(false,e.changedTouches[0].clientX));on('touchcancel',()=>end(true));
+// At the first and last card the deck lets the swipe through to the tabs.
+const edge=()=>{const d=$('deck'),a=d.scrollLeft<=4,z=d.scrollLeft+d.clientWidth>=d.scrollWidth-4;d.style.touchAction=a&&z?'pan-y':a?'pan-y pan-right':z?'pan-y pan-left':'pan-x pan-y'};
+$('deck').addEventListener('scroll',edge,{passive:true});new MutationObserver(edge).observe($('deck'),{childList:true})}
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button'),s=e.target.closest('.slot');
+  if(!b){if(s){pos.cur=s.dataset.slot;save();detail()}return}
+  const d=b.dataset;
+  if(b.closest('#dlg')){
+    if(d.alt){open(d.alt);return}
+    if(d.view||d.sug||b.id==='lunch'||b.id==='addbreak'){$('dlg').close();if(d.view)go(d.view);else if(d.sug)suggest();else if(b.id==='lunch')lunch();else breakForm(-1);return}
+    if(d.repo||b.id==='reposave'){const n=d.repo||$('reponame').value.trim();if(!REPO.test(n)){toast('Write it as owner/name, for example octocat/my-picks.');return}$('dlg').close();useRepo(n);return}
+    if(b.id==='appsave'){const id=$('appid').value.trim(),slug=$('appslug').value.trim();if(!/^[\w.-]{8,40}$/.test(id)||!/^[\w-]*$/.test(slug)){toast('That is not a valid client ID or app name.');return}$('dlg').close();app.setApp(id,slug);return}
+    if(b.id==='opengh'){app.openSignIn();return}
+    if(b.id==='newsok'||b.id==='newsclash'||d.peek){store.set('news',{...store.get('news',{}),seen:true});$('dlg').close();if(d.peek)open(d.peek);if(b.id==='newsclash')go('conflicts');return}
+if(d.act)choose(d.g,d.act);if(d.unbreak!==undefined){const before=snap(),q=day().date;breaks={...breaks,[q]:breaksOn(q).filter((_,i)=>i!==+d.unbreak)};save();render();toast('Break removed.',before)}
+    if(d.been)mark(d.g,d.been);
+    if(b.id==='bsave'){const q=day().date,[h,m]=($('bstart').value||'').split(':').map(Number);if(!Number.isFinite(h))return;
+      if(d.i>=0)breaks={...breaks,[q]:breaksOn(q).filter((_,i)=>i!==+d.i)};
+      const st=midnight(q)+((h<6?h+24:h)*60+m)*MIN;addBreak(q,st,st+$('blen').value*MIN,$('bname').value);render()}
+    $('dlg').close();return}
+  if(d.been){mark(d.g,d.been);return}
+  if(d.only){only(d.only);return}
+  if(d.solve){solve(+d.solve);return}
+  if(b.id==='keepall'){solve(-1);return}
+  if(b.id==='cskip'){cpos++;render();return}
+  if(d.eat){pos.day=d.eat;pos.round=0;pos.cur=null;save();view='calendar';location.hash='calendar';lunch();return}
+  if(d.fill){only(d.fill);return}
+  if(d.pin){shuf={...shuf,i:0,pin:{...shuf.pin,[d.pin]:!shuf.pin?.[d.pin]}};render();return}
+  if(d.mode){shuf={...shuf,mode:d.mode,i:0};render();return}
+  if(d.shday){pos.day=d.shday;pos.round=0;pos.cur=null;shuf.i=0;save();render();return}
+  if(b.id==='again'){shuf.i++;render();return}
+  if(b.id==='meals'){shuf={...shuf,meal:shuf.meal===false,i:0};render();return}
+  if(b.id==='apply'){apply();return}
+  if(d.act){if(s)pos.cur=d.g;choose(d.g,d.act)}
+  else if(d.view) go(d.view);
+  else if(d.open) open(d.open);
+  else if(d.calday){pos.day=d.calday;pos.round=0;pos.cur=null;save();render()}
+  else if(d.free)breakForm(-1,+d.free,Math.min(60,Math.floor((+d.end-d.free)/MIN)))
+  else if(d.break) breakForm(+d.break);
+  else if(b.id==='addbreak') breakForm(-1);
+  else if(d.sug) suggest();
+  else if(d.shop) openShop(d.shop);
+  else if(d.shopday){shopDay=d.shopday;render();toTop()}
+  else if(b.id==='shopfree'){shopFree=!shopFree;render()}
+  else if(b.id==='dayplan'){$('dlg').innerHTML=`<h3>Plan ${esc(dname(day().date,1).split(' ')[0])}</h3><div class="menu">${tools}<button data-close>Close</button></div>`;$('dlg').showModal()}
+  else if(d.meal){addBreak(recDay,+d.meal,+d.end,'Lunch');render()}
+  else if(b.id==='lunch') lunch();
+  else if(b.id==='pause'){const r=day().rounds,q=r[pos.round];skipped[rkey(q)]=1;addBreak(day().date,q[0].start,q[0].start+45*MIN);pos.round<r.length-1?goRound(pos.round+1):go('recommendations')}
+  else if(d.day){pos.day=d.day;goRound(0)}
+  else if(d.round) goRound(+d.round);
+  else if(d.rec){recDay=d.rec;render()}
+  else if(b.id==='left') step(-1); else if(b.id==='right') step(1);
+  else if(b.id==='next'||b.id==='none'){
+    const r=day().rounds; if(b.id==='none'){r[pos.round].forEach(t=>delete picks[t.guid]);skipped[rkey(r[pos.round])]=1;save()}
+    pos.round<r.length-1?goRound(pos.round+1):go('recommendations')}
+  else if(b.id==='undo'){({picks,skipped,breaks,done,accepted}=undo);$('toast').hidden=true;save();render()}
+  else if(b.id==='clear'){const old=snap();picks={};skipped={};breaks={};done={};accepted={};save();render();toast('All picks and breaks cleared.',old)}
+  else if(b.id==='copy'){try{await navigator.clipboard.writeText(planText());toast('Plan copied.')}catch{toast('Your browser blocked copying.')}}
+  else if(b.id==='latest'){toast('Checking for a new schedule…');check(true)}
+  else if(b.id==='changes'){const n=store.get('news',null);if(n){store.set('news',{...n,seen:false});showNews()}}
+  else if(b.id==='allow') Phone.ask();
+  else if(b.id==='signin'){b.disabled=true;$('cloud').textContent='Asking GitHub for a code…';app.signIn()}
+  else if(b.id==='repo') repoDialog();
+  else if(b.id==='updatenow') app.installUpdate();
+  else if(b.id==='updatelater'){store.set('laterUpdate',updateState().latest);updateRow()}
+  else if(b.id==='version'){store.del('laterUpdate');updateRow();app.checkUpdate();byUpdate=true}
+  else if(b.id==='ghapp'){const a=JSON.parse(app.account());$('dlg').innerHTML=`<h3>GitHub App</h3><p class="dim">Only needed if you run your own GitHub App for the sync. It needs device flow and "Contents: read and write". Changing it signs you out, your picks stay.</p><p><label class="f">Client ID<input type="text" id="appid" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(a.clientId)}"></label></p><p><label class="f">App name in its GitHub address<input type="text" id="appslug" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(a.slug)}"></label></p><div class="row"><button id="appsave" class="main">Save</button><button data-close>Close</button></div>`;$('dlg').showModal()}
+  else if(b.id==='signout'){app.signOut();toast('Signed out. Your picks stay on this device.')}
+  else if(b.id==='remind'){Phone.setRemind(!Phone.remind());const on=Phone.remind();b.setAttribute('aria-pressed',on);$('lead').disabled=!on;toast(on?`Reminders come ${Phone.lead()} min before each talk.`:'Reminders are off. The lock screen display and the widget keep working.')}
+  else if(b.id==='live'){Phone.setLive(!Phone.live());b.setAttribute('aria-pressed',Phone.live());toast(Phone.live()?'The next talk shows on the lock screen from an hour before it starts.':'The lock screen display is off.')}
+  else if(b.id==='preview') toast(Phone.preview()?'Lock your phone now. The preview stays for two minutes.':'Pick a talk first and allow notifications.')
+  else if(b.id==='widget'){if(!Phone.widget())toast('Hold your finger on the home screen, choose Widgets, then 40C3.')}
+  else if(b.id==='reset'){store.del('schedule');store.del('news');location.reload()}
+});
+document.addEventListener('keydown',e=>{if(view==='pick'&&!e.target.closest('input,.scroll')&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}});
+$('lead').addEventListener('change',e=>{Phone.setLead(+e.target.value);toast(`Reminders come ${e.target.value} min before.`)});
+$('file').addEventListener('change',async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  try{loadSchedule(JSON.parse(await f.text()));
+  }catch(err){toast('Could not load the file. '+err.message)}
+  e.target.value='';
+});
+// Swaps in a schedule. Picks belong to the talk, not to its time, so they stay. Returns what changed.
+function loadSchedule(json,auto){
+  const old=new Map(talks.map(t=>[t.guid,t])),p=parse(json),now=new Set(p.list.map(t=>t.guid)),gone=[...old.values()].filter(t=>!now.has(t.guid));
+  if(auto&&gone.length>talks.length/5) throw Error('The new schedule looks incomplete, so the current one stays.');
+  const place=t=>({day:t.day,at:t.at,to:clock(t.end),room:t.room}),row=(kind,t,o)=>({kind,guid:t.guid,title:t.title,mine:picks[t.guid]||'',now:kind==='gone'?null:place(t),was:o?place(o):null});
+  const news=[...gone.map(t=>row('gone',t,t)),...p.list.flatMap(t=>{const o=old.get(t.guid);return !o?[row('new',t)]:o.start!==t.start||o.end!==t.end||o.room!==t.room?[row('moved',t,o)]:o.title!==t.title?[{...row('renamed',t,o),before:o.title}]:[]})];
+  use(p);
+  // An overlap accepted for the old time has to be looked at again.
+  const moved=new Set(news.filter(x=>x.kind==='moved').map(x=>x.guid)); if(moved.size) accepted=Object.fromEntries(Object.entries(accepted).filter(([k])=>!k.split('|').some(g=>moved.has(g))));
+  const slim={schedule:{version:p.version,conference:{title:p.title,days:days.map(d=>({date:d.date,rooms:talks.filter(t=>t.day===d.date).map(strip).reduce((a,x)=>((a[x.room]??=[]).push(x),a),{})}))}}};
+  const kept=store.set('schedule',slim);$('reset').hidden=false;save();render();if(remote)push();
+  if(news.length){
+    // Changes from an earlier update that were not read yet stay on the list.
+    const prev=store.get('news',null),unread=prev&&!prev.seen?prev.list.filter(x=>!news.some(y=>y.guid===x.guid)):[];
+    store.set('news',{version:String(p.version),seen:false,list:[...unread,...news]});showNews();
+  }
+  else if(!auto) toast('The schedule is up to date.');
+  if(!kept) toast('The new schedule could not be saved, so it is loaded again next time.');
+}
+function showNews(){
+  const n=store.get('news',null);$('changes').hidden=!n; if(!n||n.seen||$('dlg').open) return;
+  const label={gone:'Cancelled',new:'New',moved:'Moved',renamed:'New title'},pl=q=>`${esc(dname(q.day))}, ${esc(q.at)} to ${esc(q.to)}, ${esc(q.room)}`;
+  const line=x=>`<li style="margin:12px 0"><b>${label[x.kind]}: ${esc(x.title)}</b><br>${x.kind==='moved'?`<s class="dim">${pl(x.was)}</s><br>${pl(x.now)}`:x.kind==='renamed'?`Was “${esc(x.before)}”`:x.kind==='gone'?`<s class="dim">${pl(x.was)}</s>`:pl(x.now)}${x.kind==='new'?`<br><button data-peek="${esc(x.guid)}" style="margin-top:6px">Details</button>`:''}</li>`;
+  const mine=n.list.filter(x=>x.mine),rest=n.list.filter(x=>!x.mine),c=clashCount(),ul=l=>`<ul style="padding-left:20px;margin:6px 0">${l.map(line).join('')}</ul>`;
+  $('dlg').innerHTML=`<h3>The schedule has changed</h3><p class="dim">Version ${esc(n.version.slice(0,40))}. Your picks are kept.</p>
+  ${mine.length?`<p><b>Your talks</b></p>${ul(mine)}`:'<p>None of your talks are affected.</p>'}${rest.length?`<details ${mine.length?'':'open'}><summary style="cursor:pointer;padding:10px 0"><b>Other changes (${rest.length})</b></summary>${ul(rest)}</details>`:''}
+  <div class="row"><button id="newsok" class="main">Got it</button>${mine.length&&c?`<button id="newsclash">Solve conflicts (${c})</button>`:''}</div>`;
+  $('dlg').showModal();
+}
+// Looks for a new schedule whenever the app is opened, at most every five minutes.
+let checked=0,byHand=false;
+async function check(hand){
+  if(!remote?.fresh||!hand&&Date.now()-checked<5*MIN) return; checked=Date.now();byHand=!!hand;
+  try{const json=await remote.fresh();if(json)arrived(json)}catch(e){missed(e)}
+}
+function arrived(json){try{loadSchedule(json,true);if(byHand&&store.get('news',null)?.seen!==false)toast('The schedule is up to date.');$('checked').textContent=`Schedule last checked at ${clock(Date.now())}.`}catch(e){missed(e)}}
+function missed(e){checked=0;if(byHand)toast('Could not update the schedule. '+(e?.message||'Check your connection.'))}
+const strip=t=>({id:t.id,guid:t.guid,date:t.iso,duration:`${Math.floor(t.mins/60)}:${t.mins%60}`,title:t.title,language:t.lang,track:t.track,type:t.type,url:t.url,do_not_record:t.norec,abstract:t.abs.slice(0,900),persons:t.who?[{public_name:t.who}]:[],room:t.room});
+// What the app around the page can do. On the phone that is the Phone object, on the Mac a few local requests.
+let app=null;
+async function desktop(){
+  const get=async()=>{const r=await fetch('app');if(!r.ok||!/json/.test(r.headers.get('content-type')))return null;return r.json()};
+  let last=await get().catch(()=>null);if(!last?.desktop)return null;
+  const post=async b=>{const r=await fetch('app',{method:'POST',body:JSON.stringify(b)});if(!r.ok)throw Error('The app did not answer.');return r.json()};
+  const look=async()=>{const q=await get().catch(()=>null);if(!q)return;const a=JSON.stringify(q.account)!==JSON.stringify(last.account),u=JSON.stringify(q.update)!==JSON.stringify(last.update);last=q;if(a)dispatchEvent(new Event('phone-account'));if(u)dispatchEvent(new Event('phone-update'))};
+  setInterval(look,1000);const run=op=>(...a)=>{post({op,a:a.map(String)}).then(look,e=>toast(e.message))};
+  // Links open in the browser and not in the app's own window.
+  document.addEventListener('click',e=>{const a=e.target.closest('a[href^="https://"]');if(a){e.preventDefault();run('open')(a.href)}});
+  return {account:()=>JSON.stringify(last.account),signIn:run('signIn'),signOut:run('signOut'),openSignIn:run('openSignIn'),setApp:run('setApp'),update:()=>JSON.stringify(last.update),checkUpdate:run('checkUpdate'),installUpdate:run('installUpdate'),
+    cloud:(op,body,tag)=>post({op:'cloud',a:[op,body,tag]})};
+}
+let byUpdate=false;
+const updateState=()=>{try{return JSON.parse(app.update())}catch{return {}}};
+function updateRow(){
+  const u=app?.update?updateState():null,b=$('newer');$('version').hidden=!u;if(!u){b.hidden=true;return}
+  $('version').querySelector('small').textContent=u.state==='checking'?'Checking…':u.latest?`${u.version}, ${u.latest} is available`:u.version;
+  b.hidden=!u.latest||(store.get('laterUpdate','')===u.latest&&u.state==='idle'&&!u.error);
+  if(byUpdate&&u.state==='idle'){byUpdate=false;if(!u.latest)toast(u.error||'You have the latest version.')}
+  const busy=u.state==='loading'||u.state==='ready';
+  b.innerHTML=`<span><b>${busy?`Updating to ${esc(u.latest)}`:`Version ${esc(u.latest)} is available`}</b>${u.state==='loading'?` ${u.percent} %`:u.state==='ready'?' Installing…':u.error?` ${esc(u.error)}`:''}</span>${busy?'':'<button id="updatenow" class="main">Update</button><button id="updatelater">Later</button>'}`;
+}
+async function connect(){
+  app=self.Phone||(['localhost','127.0.0.1'].includes(location.hostname)?await desktop():null);
+  if(self.Phone){
+    $('phone').hidden=false;$('lead').value=Phone.lead();$('live').setAttribute('aria-pressed',Phone.live());$('remind').setAttribute('aria-pressed',Phone.remind());$('lead').disabled=!Phone.remind();
+    remote={ok:'Your picks are saved on this phone.',get:async()=>JSON.parse(Phone.load()||'null'),put:async b=>{if(!Phone.save(JSON.stringify(b)))throw Error('save')},fresh:async()=>{Phone.latest();return null},shops:async()=>{Phone.workshops();return null}};
+    addEventListener('phone-workshops',async()=>{try{gotShops(await(await fetch('workshops-latest.json')).json())}catch{noShops()}});addEventListener('phone-workshops-offline',noShops);
+    const allowed=()=>{$('allow').hidden=Phone.allowed()};allowed();
+    addEventListener('phone-sync',async()=>{await pull();allowed();check();share()});
+    addEventListener('phone-schedule',async()=>{try{arrived(await(await fetch('latest.json')).json())}catch(e){missed(e)}});
+    addEventListener('phone-offline',()=>missed());
+  }
+  if(!self.Phone&&['localhost','127.0.0.1'].includes(location.hostname)) remote={ok:'Your picks are saved in this browser and in picks.json.',
+    get:async()=>{const r=await fetch('picks.json');return r.ok?r.json():null},
+    put:async b=>{const r=await fetch('picks.json',{method:'PUT',body:JSON.stringify(b)});if(!r.ok)throw Error(r.status)},
+    fresh:async()=>{const r=await fetch('latest.json');if(!r.ok)throw Error('The schedule server did not answer.');return r.json()},
+    shops:async()=>{const r=await fetch('workshops-latest.json');if(!r.ok)throw Error();return r.json()}};
+  if(app){
+    const calls=new Map;let last=0;
+    const call=!self.Phone?async(op,body='',tag='')=>{const q=await app.cloud(op,body,tag);if(q.error)throw Error(q.error);return q}:(op,body='',tag='')=>new Promise((ok,no)=>{const id=++last,t=setTimeout(()=>{calls.delete(id);no(Error('No answer.'))},90e3);calls.set(id,q=>{clearTimeout(t);q.error?no(Error(q.error)):ok(q)});Phone.cloud(id,op,body,tag)});
+    addEventListener('phone-cloud',e=>{const f=calls.get(e.detail.id);calls.delete(e.detail.id);f?.(e.detail)});
+    // Nothing is preset: after signing in, everyone chooses a repository of their own.
+    const firstRepo=()=>{share();if(!$('dlg').open)repoDialog()};
+    const account=()=>{
+      const a=JSON.parse(app.account()),was=!!cloud;$('account').hidden=false;$('signin').hidden=a.signedIn||!a.ready;$('signin').disabled=false;$('signout').hidden=!a.signedIn;
+      cloud=a.signedIn?{repo:a.repo,slug:a.slug,repos:async()=>(await call('repos')).list,setRepo:n=>call('repo',n),get:()=>call('get'),put:async(s,tag)=>(await call('put',JSON.stringify(s),tag||'')).saved,base:s=>call('base',JSON.stringify(s))}:null;repoRow();
+      if(a.code&&!a.signedIn){$('dlg').innerHTML=`<h3>Sign in with GitHub</h3><p>Enter this code on GitHub. It is copied when you open the page, so you can paste it.</p><p style="font:700 40px/1.1 monospace;letter-spacing:.06em">${esc(a.code)}</p><div class="row"><button id="opengh" class="main">Copy code and open GitHub</button><button data-close>Close</button></div>`;$('dlg').dataset.signin=1;if(!$('dlg').open)$('dlg').showModal()}
+      else if($('dlg').dataset.signin){delete $('dlg').dataset.signin;$('dlg').close()}
+      if(cloud&&!was){$('cloud').textContent='Signed in. Syncing…';if(a.repo)share();else firstRepo()}
+      else if(!cloud)$('cloud').textContent=a.error||'Sign in to sync your picks with your other devices.';
+    };
+    await pull();addEventListener('phone-account',account);account();
+    addEventListener('phone-update',updateRow);updateRow();app.checkUpdate();
+  }
+  if(remote&&!app){
+    const ask=async(u,o)=>{const r=await fetch(u,o);if(!r.ok&&r.status!==409)throw Error(r.status===502?'GitHub did not answer. Check your connection and "gh auth status".':'Error '+r.status);return r};
+    const q=await fetch('sync-config').then(r=>r.ok?r.json():null).catch(()=>null);
+    if(q)cloud={repo:q.repo,setRepo:async repo=>{const r=await fetch('sync-config',{method:'PUT',body:JSON.stringify({repo})});if(!r.ok)throw Error(r.status===404?'There is no such repository, or your gh login cannot write to it.':'GitHub did not answer.');if(!(await r.json()).private)toast('This repository is public: everyone can see your plan.')},get:async()=>(await ask('sync')).json(),put:async(state,tag)=>(await ask('sync',{method:'PUT',body:JSON.stringify({state,tag})})).ok,base:state=>ask('sync-base',{method:'PUT',body:JSON.stringify({state})})};
+  }
+  if(!remote&&self.claude?.use){
+    const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]),id=user&&await user.id();
+    if(db&&id){const doc=db.doc('data/users/'+id+'/state');remote={ok:'Your picks are saved to your account, so every device you open this page on shows them.',
+      get:async()=>{const q=await doc.get();if(q.exists)return JSON.parse(JSON.stringify(q.data()));if(q.metadata?.fromCache)throw Error('offline');return null},put:b=>doc.set(b)}}
+  }
+  // Published as an artifact, the page brings a copy of the picks; it is only used when nothing newer is saved.
+  if(!self.Phone&&!['localhost','127.0.0.1'].includes(location.hostname)) try{const q=await fetch('picks.json'),seed=q.ok?await q.json():null;if(seed&&seed.at>at){adopt(seed);route()}}catch{}
+  repoRow();
+  if(!remote) return;
+  $('latest').hidden=!remote.fresh;
+  await pull();showNews();check();share();
+  document.addEventListener('visibilitychange',async()=>{if(!document.hidden){await pull();check();share()}else if(shareTimer)share()});
+  addEventListener('online',share);setInterval(()=>{if(!document.hidden)share()},60e3);
+}
+async function pull(){
+  let r;try{r=await remote.get()}catch{return sync(false)}
+  if(r&&(r.at||0)>at){adopt(r);route();sync(true)} else if(Object.keys(picks).length||Object.keys(skipped).length||Object.keys(breaks).length){if(!at){at=Date.now();keep()}push()} else sync(true);
+}
+// The Android back button closes an open window, then leads to Today, then leaves the app. In the browser, going back closes the window too.
+self.pickerBack=()=>{if($('dlg').open)$('dlg').close();else if(view!=='now')go(parent[view]||'now');else return false;return true};
+addEventListener('hashchange',()=>{if($('dlg').open)$('dlg').close();route()});
+(async()=>{
+  try{
+    const load=async u=>{const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);return r.json()};
+    const [s,n]=await Promise.all([load('schedule.json'),load('notes.json')]);
+    n.forEach(x=>notes.set(x.id,x)); let p=parse(s); base=p.list; base.forEach(t=>t.n&&notes.set(t.guid,t.n));
+    const own=store.get('schedule',null),ownShops=store.get('workshops',null); if(own) try{p=parse(own);$('reset').hidden=false}catch{store.del('schedule')}
+    use(p);const now=Date.now(),today=days.find(d=>now>midnight(d.date)+6*36e5&&now<midnight(d.date)+30*36e5);if(today&&pos.day!==today.date){pos.day=today.date;pos.round=0;pos.cur=null}
+    try{shops=readShops(ownShops||await load('workshops.json'))}catch{}
+    $('status').hidden=true;route();
+    await connect();
+  }catch(err){$('status').textContent='The schedule could not be loaded ('+err.message+'). If you opened this file directly, start a local server first: python3 serve.py'}
+})();
+}
+</script></body></html>

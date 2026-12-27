@@ -1,0 +1,139 @@
+package dev.cmdjulian.fahrplan
+
+import com.sun.net.httpserver.HttpExchange
+import com.sun.net.httpserver.HttpServer
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.URI
+import java.util.concurrent.Executors
+import kotlin.concurrent.thread
+
+/** Serves the page on this computer only, keeps the picks in a file and does what the page cannot do itself. */
+class Server(private val home: File) {
+    private val picks = File(home, "picks.json")
+    private val settings = FileSettings(File(home, "settings.json"))
+    private val defaults = System.getProperty("fahrplan.defaults")?.let { File(it).readText() } ?: resource("sync.json")!!.decodeToString()
+    private val gitHub: GitHub
+    private val updates: Updates
+    private val feeds = mapOf(
+        "latest.json" to Feed("https://cfp.cccv.de/40c3/schedule/export/schedule.json"),
+        "workshops-latest.json" to Feed("https://api.events.ccc.de/congress/2026/schedule.json"),
+    )
+    val address = "http://127.0.0.1:$PORT/"
+
+    init {
+        home.mkdirs()
+        privately(home, "rwx------")
+        gitHub = GitHub(home, settings, "Mac") { defaults }
+        val source = JSONObject(defaults).optString("updates").ifEmpty { Updates.SOURCE }
+        updates = Updates(Server::class.java.getResource("/version")!!.readText().trim(), "dmg", source)
+        HttpServer.create(InetSocketAddress(InetAddress.getByName("127.0.0.1"), PORT), 0).apply {
+            executor = Executors.newFixedThreadPool(8) { Thread(it).apply { isDaemon = true } }
+            createContext("/") { exchange -> exchange.use { runCatching { handle(it) }.onFailure { e -> runCatching { exchange.send(500, e.javaClass.simpleName) } } } }
+            start()
+        }
+        gitHub.pollSignIn()
+    }
+
+    private fun handle(exchange: HttpExchange) {
+        val headers = exchange.requestHeaders
+        val path = exchange.requestURI.path.trimStart('/').ifEmpty { "index.html" }
+        // Other sites open in a browser must neither read nor change anything here.
+        if (headers.getFirst("Host") != HOST) return exchange.send(403)
+        if (exchange.requestMethod != "GET" && headers.getFirst("Origin") != "http://$HOST") return exchange.send(403)
+        when (exchange.requestMethod to path) {
+            "GET" to "picks.json" -> synchronized(this) { if (picks.exists()) exchange.json(picks.readText()) else exchange.send(404) }
+            "PUT" to "picks.json" -> exchange.send(if (save(exchange.body())) 204 else 400)
+            "GET" to "app" -> exchange.json(JSONObject().put("desktop", true).put("account", gitHub.account()).put("update", updates.json()).toString())
+            "POST" to "app" -> JSONObject(exchange.body()).let { exchange.json(run(it.getString("op"), it.optJSONArray("a") ?: JSONArray()).toString()) }
+            else -> {
+                if (exchange.requestMethod != "GET") return exchange.send(405)
+                val feed = feeds[path]
+                val body = if (feed != null) feed.read() else resource(path)
+                if (body == null) exchange.send(if (feed != null) 502 else 404) else exchange.send(200, body, TYPES[path.substringAfterLast('.')] ?: "application/octet-stream")
+            }
+        }
+    }
+
+    private fun save(text: String): Boolean = synchronized(this) {
+        if (runCatching { JSONObject(text).getJSONObject("picks") }.isFailure) return false
+        // Every earlier version is kept, so picks can always be restored.
+        if (picks.exists()) picks.copyTo(File(home, "history/picks-${System.currentTimeMillis()}.json"), overwrite = true)
+        File(home, "history").listFiles()?.sortedByDescending { it.name }?.drop(500)?.forEach { it.delete() }
+        replace(picks, text)
+        true
+    }
+
+    private fun run(op: String, a: JSONArray): JSONObject {
+        when (op) {
+            "cloud" -> return gitHub.answer(a.getString(0), a.optString(1), a.optString(2))
+            "signIn" -> gitHub.startSignIn()
+            "signOut" -> gitHub.signOut()
+            "setApp" -> gitHub.setApp(a.getString(0), a.getString(1))
+            "openSignIn" -> gitHub.pendingCode()?.let { (code, page) ->
+                ProcessBuilder("/usr/bin/pbcopy").start().outputStream.use { it.write(code.toByteArray()) }
+                browse(page)
+            }
+            "open" -> browse(a.getString(0))
+            "checkUpdate" -> thread { updates.check() }
+            "installUpdate" -> thread { Updater(updates, home).run() }
+            else -> error("Unknown request.")
+        }
+        return JSONObject()
+    }
+
+    private fun browse(url: String) {
+        val uri = URI(url)
+        require(uri.scheme == "https")
+        ProcessBuilder("/usr/bin/open", uri.toASCIIString()).start()
+    }
+
+    /** A schedule from the internet, kept for two minutes. */
+    private class Feed(private val url: String) {
+        private var at = 0L
+        private var body: ByteArray? = null
+
+        @Synchronized
+        fun read(): ByteArray? {
+            if (System.currentTimeMillis() - at < 120_000) return body
+            val connection = (URI(url).toURL().openConnection() as HttpURLConnection).apply {
+                connectTimeout = 10_000
+                readTimeout = 30_000
+            }
+            body = runCatching {
+                check(connection.responseCode == 200)
+                connection.inputStream.use { it.readBytes() }.also { JSONObject(it.decodeToString()).getJSONObject("schedule") }
+            }.getOrNull()
+            at = if (body == null) 0 else System.currentTimeMillis()
+            connection.disconnect()
+            return body
+        }
+    }
+
+    companion object {
+        /** Fixed, because the web view keeps its data per address. */
+        const val PORT = 8047
+        private const val HOST = "127.0.0.1:$PORT"
+        private val TYPES = mapOf("html" to "text/html; charset=utf-8", "css" to "text/css", "json" to "application/json", "woff2" to "font/woff2")
+        private val NAMES = Regex("[a-z0-9-]+\\.[a-z0-9]+|fonts/[a-z0-9]+\\.[a-z0-9]+")
+
+        private fun resource(path: String): ByteArray? = if (NAMES.matches(path)) Server::class.java.getResource("/web/$path")?.readBytes() else null
+
+        private fun HttpExchange.body() = requestBody.readNBytes(2_000_000).decodeToString()
+
+        private fun HttpExchange.json(text: String) = send(200, text.toByteArray(), TYPES.getValue("json"))
+
+        private fun HttpExchange.send(status: Int, text: String = "") = send(status, text.toByteArray(), "text/plain")
+
+        private fun HttpExchange.send(status: Int, body: ByteArray, type: String) {
+            responseHeaders.set("Content-Type", type)
+            responseHeaders.set("Cache-Control", "no-store")
+            sendResponseHeaders(status, if (body.isEmpty()) -1 else body.size.toLong())
+            if (body.isNotEmpty()) responseBody.write(body)
+        }
+    }
+}

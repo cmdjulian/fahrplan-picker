@@ -1,0 +1,316 @@
+package dev.cmdjulian.fahrplan
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.app.NotificationManager
+import android.appwidget.AppWidgetManager
+import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.ComponentName
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import android.view.WindowInsets
+import android.webkit.JavascriptInterface
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import java.io.File
+import kotlin.concurrent.thread
+
+/** Shows the picker that is bundled with the app, so it also works without internet. */
+class MainActivity : Activity() {
+    private lateinit var web: WebView
+    private lateinit var store: Store
+    private lateinit var github: GitHub
+    private lateinit var updates: Updates
+    private val tellAccount: () -> Unit = { event("phone-account") }
+    private val tellPicks: () -> Unit = { changed() }
+    private var chosenFile: ValueCallback<Array<Uri>>? = null
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        store = Store(this)
+        github = gitHub(this)
+        updates = updates(this)
+        Installer.onResult = ::updateFailed
+        GitHub.onAccount = tellAccount
+        GitHub.onPicks = tellPicks
+        Reminders.channels(this)
+        Reminders.schedule(this)
+        ScheduleCheck.plan(this)
+        web = WebView(this).apply {
+            setBackgroundColor(getColor(R.color.ground))
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.allowFileAccess = false
+            settings.allowContentAccess = false
+            addJavascriptInterface(Phone(), "Phone")
+            webViewClient = Client()
+            webChromeClient = Chooser()
+        }
+        val frame = android.widget.FrameLayout(this).apply {
+            setBackgroundColor(getColor(R.color.ground))
+            addView(web)
+            if (Build.VERSION.SDK_INT >= 30) {
+                setOnApplyWindowInsetsListener { view, insets ->
+                    val edge = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime())
+                    view.setPadding(edge.left, edge.top, edge.right, edge.bottom)
+                    WindowInsets.CONSUMED
+                }
+            }
+        }
+        setContentView(frame)
+        web.loadUrl(HOME + (intent.getStringExtra("view")?.let { "#$it" } ?: ""))
+        if (Build.VERSION.SDK_INT >= 33 && savedInstanceState == null) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.getStringExtra("view") == "now") web.evaluateJavascript("location.hash='now'", null)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        web.onResume()
+        GitHub.visible = true
+        github.pollSignIn()
+        changed()
+        thread {
+            if (store.syncWithLaptop()) {
+                Reminders.schedule(this)
+                changed()
+            }
+        }
+    }
+
+    override fun onPause() {
+        GitHub.visible = false
+        web.onPause()
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        // A new screen may already have taken over before the old one is gone.
+        if (GitHub.onAccount === tellAccount) {
+            GitHub.onAccount = {}
+            GitHub.onPicks = {}
+        }
+        super.onDestroy()
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        changed()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        // The page closes an open window or goes back to its first view.
+        web.evaluateJavascript("!!self.pickerBack && pickerBack()") { closed ->
+            if (closed != "true") moveTaskToBack(true)
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        chosenFile?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data))
+        chosenFile = null
+    }
+
+    private fun changed() = event("phone-sync")
+
+    private fun updateFailed(message: String?) {
+        updates.failed(message)
+        event("phone-update")
+    }
+
+    private fun event(name: String) = runOnUiThread { web.evaluateJavascript("dispatchEvent(new Event('$name'))", null) }
+
+    /** What the page can ask the phone to do. Only the bundled page is ever loaded into this WebView. */
+    private inner class Phone {
+        @JavascriptInterface
+        fun load(): String = store.read().orEmpty()
+
+        @JavascriptInterface
+        fun save(state: String): Boolean {
+            if (!store.write(state)) return false
+            Reminders.schedule(this@MainActivity)
+            thread { if (store.syncWithLaptop()) changed() }
+            return true
+        }
+
+        @JavascriptInterface
+        fun account(): String = github.account().toString()
+
+        @JavascriptInterface
+        fun signIn() = github.startSignIn()
+
+        @JavascriptInterface
+        fun setApp(id: String, name: String) = github.setApp(id, name)
+
+        @JavascriptInterface
+        fun signOut() = github.signOut()
+
+        @JavascriptInterface
+        fun openSignIn() {
+            val (code, page) = github.pendingCode() ?: return
+            runOnUiThread {
+                getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("GitHub code", code))
+                openOutside(Uri.parse(page))
+            }
+        }
+
+        /** Answers with a "phone-cloud" event that carries the same id. */
+        @JavascriptInterface
+        fun cloud(id: Int, op: String, body: String, tag: String) {
+            thread {
+                val answer = github.answer(op, body, tag).put("id", id)
+                runOnUiThread { web.evaluateJavascript("dispatchEvent(new CustomEvent('phone-cloud',{detail:$answer}))", null) }
+            }
+        }
+
+        @JavascriptInterface
+        fun lead(): Int = store.lead
+
+        @JavascriptInterface
+        fun setLead(minutes: Int) {
+            store.lead = minutes.coerceIn(1, 120)
+            Reminders.schedule(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun allowed(): Boolean = getSystemService(NotificationManager::class.java).areNotificationsEnabled()
+
+        @JavascriptInterface
+        fun ask() = startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+
+        @JavascriptInterface
+        fun remind(): Boolean = store.remind
+
+        @JavascriptInterface
+        fun setRemind(on: Boolean) {
+            store.remind = on
+            if (!on) Reminders.clear(this@MainActivity)
+            Reminders.schedule(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun live(): Boolean = store.live
+
+        @JavascriptInterface
+        fun setLive(on: Boolean) {
+            store.live = on
+            Reminders.schedule(this@MainActivity)
+        }
+
+        /** Shows the lock screen display for two minutes, whatever the time is. */
+        @JavascriptInterface
+        fun preview(): Boolean {
+            if (!allowed() || store.entries().none { it.end > System.currentTimeMillis() }) return false
+            store.previewUntil = System.currentTimeMillis() + 2 * 60_000
+            Reminders.schedule(this@MainActivity)
+            return true
+        }
+
+        @JavascriptInterface
+        fun widget(): Boolean {
+            val manager = getSystemService(AppWidgetManager::class.java)
+            return manager.isRequestPinAppWidgetSupported && manager.requestPinAppWidget(ComponentName(this@MainActivity, NextWidget::class.java), null, null)
+        }
+
+        @JavascriptInterface
+        fun update(): String = updates.json().toString()
+
+        @JavascriptInterface
+        fun checkUpdate() {
+            thread {
+                updates.check()
+                event("phone-update")
+            }
+        }
+
+        @JavascriptInterface
+        fun installUpdate() {
+            if (!Installer.allowed(this@MainActivity)) return
+            thread {
+                val apk = File(cacheDir, "update.apk")
+                if (updates.download(apk) { event("phone-update") }) {
+                    runCatching { Installer.install(this@MainActivity, apk) }.onFailure { updateFailed("Android could not install the update.") }
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun workshops() {
+            thread { event(if (ScheduleCheck.downloadWorkshops(this@MainActivity)) "phone-workshops" else "phone-workshops-offline") }
+        }
+
+        @JavascriptInterface
+        fun latest() {
+            thread {
+                val ok = ScheduleCheck.download(this@MainActivity)
+                if (ok) {
+                    store.seenVersion = ScheduleCheck.version(this@MainActivity).orEmpty()
+                    getSystemService(NotificationManager::class.java).cancel("schedule", 3)
+                }
+                event(if (ok) "phone-schedule" else "phone-offline")
+            }
+        }
+    }
+
+    private inner class Client : WebViewClient() {
+        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+            if (request.url.host != HOST) return null
+            val path = request.url.path.orEmpty().trimStart('/').ifEmpty { "index.html" }
+            val body = runCatching { if (path == ScheduleCheck.FILE || path == ScheduleCheck.WORKSHOPS) File(cacheDir, path).inputStream() else assets.open(path) }.getOrNull()
+                ?: return WebResourceResponse("text/plain", "utf-8", 404, "Not found", emptyMap(), null)
+            val type = when (path.substringAfterLast('.')) {
+                "html" -> "text/html"
+                "css" -> "text/css"
+                "json" -> "application/json"
+                "woff2" -> "font/woff2"
+                else -> "application/octet-stream"
+            }
+            return WebResourceResponse(type, "utf-8", body)
+        }
+
+        override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+            if (request.url.host == HOST) return false
+            if (request.url.scheme == "https") openOutside(request.url)
+            return true
+        }
+    }
+
+    private fun openOutside(url: Uri) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, url))
+        } catch (_: ActivityNotFoundException) {
+            // No browser installed: there is nothing to open the link with.
+        }
+    }
+
+    private inner class Chooser : WebChromeClient() {
+        override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
+            chosenFile?.onReceiveValue(null)
+            chosenFile = callback
+            @Suppress("DEPRECATION")
+            startActivityForResult(Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), 2)
+            return true
+        }
+    }
+
+    private companion object {
+        const val HOST = "appassets.androidplatform.net"
+        const val HOME = "https://$HOST/index.html"
+    }
+}

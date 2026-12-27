@@ -1,0 +1,205 @@
+2576|4|3|community|Der offizielle Startschuss: alles Wichtige für vier Tage Congress.|Eröffnung des 40C3 unter dem Motto „Model Citizens“ mit tomate und LJ. Es gibt die wichtigsten Infos zum Congress und den gemeinsamen Einstieg in vier Tage Ideen, Hacks, Party und Community.|Kein Fachvortrag, aber für die Stimmung ein Pflichttermin. Parallel läuft im Hauptprogramm nichts.
+3737|3|3|ai,art,society|KI-Agenten als digitale Söldner: Was passiert, wenn alle nur noch Bots verhandeln lassen?|AI agents are built to serve one master and treat everyone else as an obstacle. Based on their interactive performance "All Inclusive AI Hell Cruise", the artists ask what an economy of negotiating agents does to us, and why "alignment" may not be the way out.|Fresh angle on agents, but it is art and theory. Don't expect technical depth.
+3362|3|3|ai,work,society|Was Betriebsräte gegen schlecht geplante KI-Einführung im Job tun können.|KI wird vielen Entwickler:innen als Allheilmittel und Sparfantasie auf den Tisch gelegt. Der Vortrag zeigt den neuen IT-Arbeitsalltag und erklärt, warum Betriebsräte bei schlecht geplanten Umbrüchen zu Recht im Weg stehen und was sie konkret tun können.|Sehr nützlich, wenn KI in deiner Firma gerade Thema ist. Sonst eher speziell.
+3011|5|4|dprk,osint,security,work|Fake-Startup als Falle: elf mutmaßliche nordkoreanische IT-Fakes beim Arbeiten beobachtet.|Kae built "Daybreak Technologies", a fake seed-stage startup, to lure suspected North Korean IT workers. Eleven operatives were onboarded into monitored infrastructure. The talk covers the whole arc: how they find jobs, apply, and refer each other into positions.|Original first-hand research with a great story. It won't be recorded, so this is your only chance.
+3955|4|4|journalism,activism,privacy|Acht Jahre DDoSecrets: Leaks veröffentlichen trotz Razzien und Drohungen.|Emma Best looks back at eight years, 100 countries and 500 releases of Distributed Denial of Secrets: police emails, extremist groups and other material that would otherwise be secret or censored, published despite investigations, raids and entrapment attempts.|Important project told by an insider. The abstract says little about the structure of the talk.
+3935|5|5|policy,privacy,ai|Max Schrems erklärt, wie die EU die DSGVO unter dem Label „Vereinfachung“ aushöhlt.|The EU's Digital Omnibus was sold as simplification. Max Schrems shows how it moved towards cutting privacy rights, especially around AI: the public narrative, the lobby groups, the procedural tricks, the concrete changes and what can still be done.|Schrems is one of the best speakers on this topic and a reliable room filler. Arrive early.
+3252|4|4|wireless,exploits,mobility,infra|Eigentlich wollten sie einen Zug „ausleihen“. Jetzt geht es um sicheren Bahnfunk.|After 37C3 the speakers wanted to reproduce a known attack that sends a forged movement authority to a train. It turned into three years of standards and vendor conversations. What GSM-R teaches us about securing the next generation of railway radio.|Critical infrastructure, a good story and years of work behind it. Probably more lessons than live hack.
+3434|2|3|art,education,ai|Handschrift zurückerobern: Kalligrafie-Hacking gegen die KI-Schreibwelt.|Typing, swiping and prompting push handwriting aside, and official rescue attempts often serve AI politics instead. The speakers look at examples from China and Sweden and propose calligraphy hacking and humanities maker labs as an alternative.|Charming niche topic. Not recorded, so go live if it speaks to you.
+3529|4|4|mobility,maker,community,opensource|Ein Verein in Aachen betreibt sein eigenes Bikesharing mit rund 25 Rädern.|Nach dem 36C3-Talk „Verkehrswende selber hacken“ hat esel.ac es einfach gemacht: ehrenamtliches Bikesharing mit gespendeten und bei der Polizei ersteigerten Rädern. Es geht um Aufbau, Alltag und alles, was dabei schiefgeht.|Klassischer Mitmach-Talk mit echter Betriebserfahrung. Sympathisch und lehrreich.
+3683|2|3|science,community,education|Hackspaces finanzieren Masterarbeiten mit gesellschaftlichem Nutzen.|Der Chaotische Catalysator fördert seit 2022 Masterstudierende, deren Forschung der Gesellschaft statt dem Profit dient. Der Vortrag stellt das Stipendium mehrerer Hackspaces vor und zeigt, wie Chaos-Perspektiven an die Unis kommen.|Schönes Projekt, vor allem spannend für Studierende und Hackspaces.
+2718|5|5|crypto,privacy,mobile,exploits|Was Ende-zu-Ende-Verschlüsselung bei Signal und WhatsApp nicht schützt.|"The messages are encrypted" is a smaller promise than most people think. The researchers tour the blind spots of Signal, WhatsApp and co., such as group members quietly seeing different versions of the same conversation, and explain what that means for sensitive use.|Relevant to everyone in the room and backed by several years of their own research.
+3521|4|4|art,ai,maker,fun|Wilde Meisen bedienen eine KI, indem sie Maden von Schaltern picken.|In einer Box lösen Meisen Schalter aus, an denen Maden hängen. Ein selbst trainiertes StyleGAN liefert Bilder, danach deutet ein größeres KI-System, was der Vogel „gewollt“ hat. Eine kluge und komische Studie über hineingelesene Absicht.|Skurril, handwerklich echt und mit Pointe. Geheimtipp des Tages.
+2834|2|3|climate,osint,society|Warum Umweltmessnetze Schäden oft systematisch übersehen.|Ömer Kulak introduces "Data Silence", the gap between what communities witness and what official records acknowledge. Documented cases from around the world show how monitoring systems are built in ways that produce absence, and how open satellite data can help.|Serious topic with real cases. Quiet talk without a Q&A.
+3620|4|5|identity,policy,privacy|Kurz vor dem Start: Was kann die deutsche EUDI-Wallet „d-you“ wirklich?|Anfang Januar 2027 startet mit d-you die deutsche EUDI-Wallet. Bianca Kastl ordnet Recht, Technik und Funktionsumfang ein: Ist das der Perso auf dem Handy? Ist es sicher, ist es fertig, und wie viel Kontrolle haben Bürger:innen wirklich?|Sehr kompetente Rednerin und perfektes Timing. Ideale Vorbereitung auf „Ausweis bitte!“ um 22:30 Uhr.
+3391|3|4|accessibility,dev,society|Live-Demo: So programmiert man fast ohne zu sehen.|Ein seheingeschränkter Softwareentwickler zeigt live, wie er Editor, Terminal und Browser bedient, was gut funktioniert und was nicht. Du bekommst ein Gefühl dafür, wie sich Software mit wenig visueller Interaktion anfühlt und anhört.|Viel Demo und direkt nützlich, wenn du selbst Software baust. Vermutlich unterschätzt.
+3381|4|4|locks,hardware,maker|Schlösser öffnen jenseits des Standard-Pickings: Bumping, Pick Guns, 3D-Druck.|An overview of locks and how to open them, beyond the beaten path: bumping, electric pick guns, dimple lock picking, attacks on electronic locks and the use of 3D printing. It starts with a short recap of the classic techniques.|Reliable crowd-pleaser. More overview than new research, so great for beginners.
+2819|3|5|science,math,maker,history|Mit Sextant, Mond und selbst gebautem Rechenschieber die Uhrzeit bestimmen.|How do you know your expensive ship's clock is right? Trammell Hudson calculates the time from the angle between Moon and Sun, using a special slide rule of his own design. More equations than last year, but still accessible.|Hudson is known for beautiful, deep projects. A treat if you like maths and instruments.
+3584|3|4|community,gender,society|Wie das Chaos besser mit sexualisierter Gewalt umgehen kann.|Auch in der Community gibt es sexualisierte Gewalt, und zwar mehr als Einzelfälle. Der Talk stellt das Konzept der Community Accountability vor, vergleicht es mit der aktuellen Praxis und fragt, wie alle Verantwortung übernehmen können.|Wichtiger, ernster Beitrag. Vor allem relevant, wenn du selbst in der Community aktiv bist.
+3268|3|3|community,opensource,policy|Ein Jahr Digitaler Unabhängigkeitstag: Was hat es gebracht?|Auf dem 39C3 wurde der monatliche Digitale Unabhängigkeitstag ausgerufen, und viele Gruppen machten mit. Das Team blickt zurück: Welche Formate kamen gut an, was klappte nicht und welchen Einfluss hatte die Aktion?|Guter Community-Rückblick. Am wertvollsten, wenn du selbst so etwas organisieren willst.
+3595|4|5|dprk,reversing,osint|Welche Software nutzen nordkoreanische IT-Arbeiter im Alltag? Ein seltener Einblick.|The illicit North Korean "IT worker" scheme has accidentally leaked the DPRK's everyday software into foreign telemetry. The researchers introduce "Jucheware", the little-known applications these workers actually see on their monitors.|Rare material you won't find elsewhere. A perfect companion to the 11:35 honeypot talk.
+2752|3|4|society,art,science|Was Sticker an Laternen über politische Konflikte verraten.|Jede Krise bringt eine Flut von Stickern auf die Straße, aber nicht überall dieselben. Kevin Grünstein hat dazu über sechs Jahre in Berlin geforscht und liest Aufkleber als Spuren gesellschaftlicher Verhältnisse.|Originelle Forschung über etwas, das am Congress jeder kennt. Dürfte unterhaltsam werden.
+3278|4|4|robotics,ai,hardware|Humanoide Roboter: Was ist Hype, was funktioniert wirklich?|Fast jede Maschine kann etwas besser als der Mensch, trotzdem fließen Milliarden in Roboter mit zwei Beinen. Zwei Entwickler mit fast zehn Jahren Erfahrung erzählen, warum der Mensch als Bauplan so verlockend ist und woran es in der Praxis hakt.|Ehrliche Einordnung von Leuten, die selbst bauen und Bruchstücke aufsammeln.
+3094|2|4|medicine,ai,society|Wie Verzerrungen in medizinische Modelle geraten, vom Messwert bis zum Grenzwert.|Modelle sollen medizinische Entscheidungen objektiver machen, sehen aber nur Daten statt Menschen. An echten klinischen Beispielen zeigt Julia Lenke, wie Bias entlang der ganzen Kette entsteht: bei Messung, Referenzgruppen, Zielvariablen und Grenzwerten.|Fachlich solide und konkret. Für alle, die mit Daten und Modellen arbeiten.
+2870|5|5|hardware,opensource,lowlevel|bunnie erzählt, wie er einen offenen Chip in einer geschlossenen Fabrik baute.|The Baochip-1x is a mostly open RTL microcontroller made on TSMC's 22nm process by hitchhiking on another company's tape-out. bunnie shares entertaining lessons from working with traditional chip engineers who had never met open source culture.|A hardware hacking legend with a world first and a good story. Top pick of the day.
+3507|3|4|censorship,networks,policy|Internetzensur 2026: Netze, Protokolle und jetzt auch KI-Modelle.|A survey of how access and censorship shifted this year: tighter network policies, protocol-level blocking in real time, and limits built into models. It includes insights from the Geedge Networks leak about China's Great Firewall.|Dense yearly overview by an expert. Good if you follow the topic, heavy if you don't.
+3722|2|3|community,society,education|Wie ein Verein in Fürstenberg/Havel eine Kleinstadt verändert.|Seit 2018 ist aus dem Verstehbahnhof des havel:lab e.V. ein ganzes Ökosystem offener Räume gewachsen. Daniel Domscheit-Berg erzählt, was Räume bewirken, wenn Menschen einfach loslegen, und was das Team über Kleinstädte im Osten gelernt hat.|Ermutigende Praxisgeschichte, eher ruhig als spektakulär.
+3015|3|4|science,math,education,fun|Verblüffend gut schätzen mit fast keinem Wissen: der Trick der Physiker.|How high is the highest mountain on Mars? How fast does a mouse's heart beat? Physicists throw away nearly everything they know, keep the mechanisms that matter and still land close. The talk applies this trick to everyday questions.|Fun mental workout with a skill you keep. Good break from the heavy topics.
+2813|5|5|fun,art,web,lowlevel|Verfluchte QR-Codes, die trotzdem scannen, mit toller Optik erklärt.|QR codes have plenty of quirks in how they are made, corrected and scanned. Lyra Rebane uses fancy visuals to explain how they work and how to turn them into cursed barcode art that somehow still scans.|Playful, visual and technically sharp. Likely one of the most loved talks of the day.
+2869|3|4|science,art,maker|Ein Jahr Vorbereitung für ein einziges Foto der Sonnenfinsternis.|Alle Phasen der Sonnenfinsternis im Sommer 2026 in Spanien auf einem einzigen 8x10-Zoll-Dia, mit alter Holzkamera und Python-Skripten. Felix zeigt, wie man Software und Ablauf für ein Ereignis testet, das man nicht wiederholen kann.|Schönes Nischenprojekt mit Spannungsbogen, ideal für Foto- und Bastelfans.
+3560|5|4|exploits,privacy,infra|150 Kanzleien, deren Backups offen im Netz lagen: die Geschichte dahinter.|Eine Backup-Beratung im Bekanntenkreis führt von einer Lücke zur nächsten und endet mit zwei Responsible Disclosures. Die Backups von 150 Kanzleien waren frei herunterladbar, obwohl sie unter das Anwaltsgeheimnis fallen.|Typischer CCC-Knaller: einfache Lücken, riesige Folgen. Auch ohne Vorwissen gut verständlich.
+3732|3|4|hardware,maker,community,education|Warum sinnlos schöne Elektronik gerade jetzt wichtig ist.|Building a pointless blinking gadget while the planet burns seems irresponsible. Kliment argues that we must do it anyway: about teaching electronics as self care, event badges and making people happy in terrible times.|Warm and motivating rather than technical. Kliment is a well-loved electronics teacher.
+2843|4|5|exploits,wireless,reversing,kernel|Ein einziger WLAN-Treiberfehler, viele Router: Codeausführung im Kernel per Funk.|One unchecked memcpy in MediaTek's reference WiFi driver gives an attacker kernel code execution on routers that ship it, with no password and no interaction. Exploits are confirmed on two routers from different vendors and chip generations.|Strong classic exploit talk with huge real-world reach. Expect technical depth.
+3519|5|5|journalism,policy,society|Recherche: Wie die USA Menschen in fremde Länder verschleppen und die EU mitlernt.|Seit 2025 deportieren die USA Menschen in Länder, die ihnen völlig fremd sind. Die Journalisten haben mit Betroffenen gesprochen und interne Unterlagen ausgewertet, koordiniert von Forbidden Stories. Sie zeigen auch, was die EU sich davon abschauen will.|Investigative Recherche auf höchstem Niveau. Bedrückend, aber einer der wichtigsten Talks des Tages.
+3192|4|4|ai,exploits|KI-Agenten austricksen, indem man ihnen eine erfundene Sprache beibringt.|Labs train models to refuse a fixed list of bad things, but your own agent needs to refuse other things too. Ben Herzog shows how teaching a model a newly invented language breaks through supposedly secure agent setups.|Clever idea and very topical if you deploy agents. The depth is hard to judge from the abstract.
+2680|4|5|wireless,hardware,reversing,opensource|Geheime Funktion im Billigchip: Entfernung per WLAN auf Nanosekunden genau messen.|The ESP32-C3 can timestamp WiFi packets with about 1.5 nanoseconds accuracy, but Espressif keeps that feature undocumented. The speakers reverse engineered it and opened it up for time-of-flight distance measurement.|Excellent hardware reversing on a chip many people own. You can try it at home.
+3612|2|3|art,ai,society|Ein 3D-Drucker bedient Instagram für den Künstler: Automatisierung als Gegenwehr.|Clemens Schöll had an upcycled 3D printer operate his Instagram. He explores the potential and limits of counter-automation, the cat-and-mouse game with CAPTCHAs and what counts as proof of being human online.|Witty media art with good questions. Niche, but entertaining.
+2894|3|4|science,networks|Wie vergleicht man die genauesten Uhren der Welt? Über Glasfaser.|Comparing clocks sounds easy until you look closely. Felix Schneider explains time and frequency metrology, phase-stabilised fiber links, how they work and why they are useful, including the physics and the infrastructure behind them.|Proper deep dive for physics and network fans.
+3041|3|3|art,ai,society|Performance über Genozid, politische Deutungskämpfe und die Rolle von KI.|A lecture performance between art, education and experiment. It looks at how the term genocide is contested and denied, how AI enables new forms of violence, and how good AI practice could help to raise awareness and prevent future genocides.|Heavy and politically charged. Worth it if you are open to the artistic format.
+3336|5|5|exploits,hardware,space,reversing|Die Starlink-Schüssel gehackt: Wie die Schutzmechanismen von SpaceX fielen.|Starlink's user terminal is SpaceX's first line of defence against attackers who want into its network. The speakers present the protections built into the Dish and how they defeated them.|Famous target, hard protections, real results. The blockbuster of the evening.
+2821|4|5|lowlevel,dev,opensource,security|C-Code speichersicher machen, ohne ihn neu zu schreiben: Fil-C vom Erfinder.|Is C unsafe, or just its implementations? Filip Pizlo presents Fil-C, a completely memory safe implementation of C and C++. It combines a modified clang, a concurrent garbage collector and more, and is practical for real software today.|Straight from its creator. A must for systems programmers, tough without a C background.
+2646|3|3|performance,fun,space,society|Interaktive Gerichtsshow: Elon Musk muss sich auf dem Mars verantworten.|Musk landet als erster Mensch auf dem Mars und muss vor das marsianische Einwanderungsgericht. Das Publikum spielt hochentwickelte Mikroorganismen, verhört ihn über Untertitel und entscheidet am Ende, was mit ihm passiert.|Theater zum Mitmachen und eine gute Pause vom Fachprogramm. Humor ist Geschmackssache.
+2782|4|5|medicine,science|Arzt berichtet aus einem Ebola-Behandlungszentrum im Kongo.|Christian Brodowski worked for Médecins Sans Frontières in the DR Congo from September to November 2026. With no licensed vaccine and no approved specific treatment, safety depends on a thin layer of plastic and on the discipline of hundreds of co-workers.|First-hand, very recent and gripping. One of the best talks for a look beyond tech.
+3131|4|4|history,activism,gender,maker|250 Jahre politisches Stricken: Geheimcodes, Schmuggel und Protest.|Frauen schmuggelten Nachrichten in Wollknäueln und gestricktem Code, kämpften strickend für das Wahlrecht und protestieren heute gegen Atomwaffen und Fracking. Anke Domscheit-Berg erzählt Geschichten aus Kriegen, Revolutionen und der Gegenwart.|Erfahrene Rednerin mit überraschendem Thema. Viele gute Geschichten zu erwarten.
+3954|4|4|policy,activism,infra,privacy|US-Terrorliste trifft ein linkes Tech-Kollektiv: Was heißt das für alle?|In August 2026 the US put the Italian collective Autistici/Inventati on its terrorism sanctions list. Two days later its website disappeared. The speakers review what happened next, why it matters to everyone and how to respond to sanctions on infrastructure.|Very current and worrying for anyone who runs infrastructure. Good for discussion.
+2700|3|4|bio,medicine,science|Gentherapie verständlich: Was geht heute schon, was kommt bald?|An overview of gene therapy and the tools behind it, the therapies already in clinical use and the approaches that may reach patients soon. Two case studies show current developments and challenges.|Good accessible introduction. Less exciting if you already know the field.
+2959|2|3|art,gender,society|Ein liebevoller und kritischer Blick auf Tarot in queeren und feministischen Kreisen.|Esoterik hat in der progressiven Szene einen widersprüchlichen Platz: als „Opium des Volkes“ kritisiert und trotzdem sehr präsent. Der Talk beleuchtet Geschichte und Nutzung von Tarot in feministischen und queeren Kreisen.|Eigenwilliges Nischenthema. Reizvoll, wenn du Kulturkritik magst.
+2617|5|4|ai,security,opensource|Verweigerungen aus großen offenen KI-Modellen entfernen, für echte Sicherheitsarbeit.|Commercial LLMs often refuse legitimate defence work, such as writing a WAF rule for a zero-day, while attackers have no such friction. Gabriela Bogk shows how to ablate refusals from frontier open models and run them yourself for security research.|Hot topic, practical goal and an experienced hacker on stage. Expect a full hall.
+3223|3|3|ai,society|Mit Verstorbenen chatten: KI-Avatare und das Geschäft mit der Trauer.|Anbieter lassen Hinterbliebene mit KI-Avataren von Verstorbenen sprechen. Manuel Hofmann ordnet die Digital Afterlife Industry jenseits von Hype und Skandal ein, von der südkoreanischen TV-Show 2020 bis zu ersten Beispielen aus Deutschland.|Berührendes Thema mit differenziertem Blick. Eher Diskussion als Technik.
+3460|5|5|exploits,mobile,kernel,reversing|Ein PDF genügt: iPhone-Übernahme bis in den Kernel, trotz Apples neuester Abwehr.|Bugs in Apple's PDF rendering lead to 0-click or 1-click code execution through Signal, WhatsApp, iMessage and more, even with Memory Integrity Enforcement. The same bugs also escape the iOS sandbox. New material covers building reliable exploits blind.|Top-tier exploit research with a spectacular target. Demanding, but the technical peak of the day.
+2992|5|4|surveillance,activism,society|Zehn Jahre Freundschaft mit einem Spitzel: Betroffene erzählen.|Im Januar 2026 wurde in der Interventionistischen Linken in Bremen ein Spitzel des Verfassungsschutzes enttarnt. Er hatte fast zehn Jahre lang Freund:innen ausspioniert. Paul und Maura berichten, was das mit ihnen gemacht hat und welche Methoden der Dienst nutzt.|Persönlich, politisch und selten so direkt zu hören. Dürfte lange nachwirken.
+3410|2|4|ai,society,work|Wer trainiert die Roboter? Arbeit und KI in Indien und Afrika.|Robots learn to fold laundry because someone shows them how. Using documented cases from India and selected African contexts, paige asks what workers agreed to, who captures the value and how exploitation, usefulness and local ambitions coexist.|Thoughtful and well grounded. Overshadowed by strong competition in this slot.
+3830|5|5|identity,exploits,privacy,policy|Eigene EUDI-Wallet mit fremden Ausweisen: Konten eröffnen, Kredite beantragen.|Pünktlich zum Start von „d-you“ baut Martin Tschirsich eine eigene Wallet und füllt sie mit digitalen Ausweisen ahnungsloser Menschen. Mit Angriffen auf PID, eID und ePass zeigt er, wie Identitätsmissbrauch massentauglich wird.|Bekannt für Hacks mit politischer Wirkung, etwa zur Patientenakte. Das wird Schlagzeilen machen.
+3652|3|4|crypto,privacy,networks,opensource|Raus aus dem Server-Feudalismus: Profile, die dir gehören statt dem Server.|On Mastodon, Matrix and email you choose your feudal lord and are then mostly stuck with them. The chatmail ecosystem behind apps like Delta Chat moves control of your profile from the server to cryptography on your own device.|Solid concept talk from people who ship it. Best if you care about decentralisation.
+3436|5|5|war,medicine,wireless,society|Rettungswagen zwischen Killerdrohnen: humanitäre Hilfe an der Front in der Ukraine.|Drohnen, gestörtes GPS und KI-gestützte Zielerfassung prägen den Krieg in der Ukraine. Die Hilfsorganisation CADUS berichtet, wie sie in Frontnähe mit dem Rettungswagen arbeitet und dabei wieder auf Karte und Kompass zurückgreift.|Erfahrung aus erster Hand, die sonst niemand auf eine Bühne bringt. Sehr intensiv.
+2824|3|4|reversing,networks,opensource,hardware|Das verschlossene Audio-Netzwerk Dante lernt offene Standards.|Open standards for professional audio over IP exist and work, but the most widespread system, Dante, keeps to itself. Oliver Ettlin reverse engineers it to build vendor-neutral networks with NMOS, AES67 and SMPTE ST 2110.|Great for audio, video and protocol nerds. Too special for most others.
+3775|3|3|antifa,activism,fun|Dating-App gegen rechts: Unterstützung für linke Projekte in Ostdeutschland.|Nach den ersten vier Monaten rechter Regierung in Sachsen-Anhalt zeigen Jaša Poly und Lisa Lux, was schon kaputt ist und wie sich Linke vor Ort wehren. Dazu veröffentlichen sie eine „Sugar-Wessi-Dating-App“, die Projekte und Unterstützung zusammenbringt.|Ernstes Thema mit Augenzwinkern und konkretem Aufruf.
+2663|3|4|kernel,wireless,lowlevel,opensource|WLAN-Treiber von Linux als normales Programm laufen lassen.|Can a real Linux Wi-Fi driver run outside the kernel? Edoardo Mantovani explains what a kernel module really is and presents Exsul, which loads drivers in userspace by re-implementing the kernel services they need.|Lovely systems hack with solid basics. For low-level fans who are still awake.
+3205|3|4|performance,art,society,science|Performance über digitale Zwillinge, Simulationen und Zweifel an der Realität.|Heute scheint alles simulierbar: Teilchen, Planeten, Wetter, Sprache. Arne Vogelgesang führt in 90 Minuten durch digitale Zwillinge, algorithmische Orakel, Spiele und militärische Trainingsgeräte.|Anspruchsvolles Nachtprogramm. Mit 90 Minuten nach Mitternacht brauchst du Ausdauer.
+2594|3|3|maker,repair,climate|Kleidung selbst flicken, mit wenig Werkzeug und ohne Vorkenntnisse.|Moth holes, torn trousers or a broken bag strap: most textile damage can be fixed at any skill level with minimal tools. octoprog shows how, as a small act against super fast fashion.|Practical and cosy. You can use it the next day.
+2884|3|3|game,fun|Gameshow: Unterbrich den Moderator und korrigiere ihn hemmungslos.|Endlich darfst du besserwissen: Der Moderator erzählt über nerdige Hobbys von Hacking bis Dungeons & Dragons und baut falsche Fakten ein. Wer sie erkennt, unterbricht und korrigiert ihn und tritt gegen andere Nerds an.|Lockerer Ausklang zum Mitmachen. Wird nicht aufgezeichnet.
+3950|1|3|community,education|Einführung für junge Hacker:innen am Junghacker:innentag.
+3936|4|4|surveillance,privacy,mobile,exploits|Wenn Online-Werbung Spionagesoftware ausliefert.
+3597|2|3|art,climate,ai|Warum Solarpunk-Kunst bessere Zukünfte zeigt als KI-Bilder.
+2578|4|3|community,fun|Viele kurze Vorträge quer durch alle Themen, Tag 2.
+3534|4|4|policy,networks,surveillance,wireless|Der Digital Networks Act: Mobilfunk als Radar, Provider als Mautstelle.
+3326|5|4|locks,exploits,hardware|Türen öffnen wie im Film: Lücken in dormakaba-Zutrittssystemen.
+2968|4|5|wireless,surveillance,networks,osint|Wer Mobilfunknetze weltweit zur Ortung von Menschen missbraucht.
+3704|2|3|community,society|Vom Zuschauen zum Helfen: Solidarität praktisch üben.
+3728|2|3|art,ai|Ein Orakel aus einem Sprachmodell: Kunst über Hingabe an Maschinen.
+2667|3|4|wireless,hardware,opensource,maker|Kalibrierung für Netzwerkanalysatoren günstig selbst bauen.
+3932|4|4|exploits,web,lowlevel|Die Lücke php2shell und wie sie behoben wurde.
+3725|3|4|policy,activism|Mit Verbandsklagen gegen Big Tech vor Gericht.
+2814|4|4|surveillance,policy,privacy|Was deutsche Geheimdienste nach dem neuen Gesetz dürfen.
+2607|4|4|exploits,reversing,hardware|Wie sicher ist der Amazon Kindle?
+2763|4|4|society,osint,science|Datenanalyse von WG-Gesucht: Was Mieten über WGs verraten.
+2633|3|4|hardware,lowlevel,ai,opensource|Die bewegte Geschichte eines KI-Chips: der ET-SoC-1.
+2767|4|4|repair,reversing,robotics,hardware|Saugroboter wiederbeleben, deren Server abgeschaltet wurden.
+2800|4|4|hardware,crypto,maker|AES knacken zum Preis eines Döners: Seitenkanäle mit Bastellabor.
+3594|3|4|ai,art,education|Kleine, eigenwillige Sprachmodelle von Grund auf bauen.
+3836|3|3|ai,education,society|Was Chatbots mit kritischem Denken an Unis machen.
+3216|3|4|policy,privacy|Netzpolitischer Jahresrückblick aus der Schweiz mit Schalk.
+3162|3|5|wireless,science,hardware,education|GPS-Signale selbst entschlüsseln, von Python bis zum FPGA.
+3128|3|4|crypto,censorship,privacy|Anonyme Berechtigungen gegen Internetzensur, etwa für Tor-Brücken.
+3212|4|5|reversing,wireless,hardware|Die Sicherheitsarchitektur von DJI-Drohnen auseinandergenommen.
+3234|3|4|privacy,science,ai|Hält deine Anonymisierung? So prüft man das.
+3296|3|4|space,science,maker,education|Jugendliche schicken ihr eigenes Forschungsmodul auf eine Rakete.
+3040|4|4|mobility,fun,art|Japans skurrilste Erlebniszüge, von Pikachu bis Sterneküche.
+3110|3|4|policy,activism|Strategien gegen Big Tech mit konkreten Beispielen.
+2858|3|4|hardware,opensource,security|Manipulationsschutz überwachen mit einer billigen offenen Schaltung.
+3374|3|4|privacy,crypto,policy|Was hinter Versprechen „mathematisch garantierter“ Privatsphäre steckt.
+2619|4|4|exploits,crypto,wireless,mobility|Angriffe auf Nahverkehrskarten mit Calypso-Technik.
+2580|5|4|community,policy,privacy|Das Jahr des CCC im Rückblick, 100 Minuten Klassiker.
+2809|3|4|exploits,security,ai|Warum Fuzzing trotz KI nicht tot ist.
+3107|3|4|maker,repair,accessibility,activism|Ein Rollstuhl aus Holzresten und Trotz.
+2932|3|4|science,security,mobility|Was die Luftfahrt über Mensch, Automatik und Innentäter lehrt.
+3842|2|3|art,society|Science-Fiction als Notwehr gegen stille Gewalt.
+3059|3|4|space,robotics,science|Einen Roboterarm für Satelliten in Schwerelosigkeit testen.
+3458|3|4|art,maker,history|Eine Pendeluhr aus allem Möglichen und eine neue Weltzeit.
+2714|4|4|exploits,hardware,reversing|Lücken in Laborgeräten wie Oszilloskopen.
+3459|5|4|science,journalism,society|Fake-Science 2.0: neue Undercover-Recherche zu Raubverlagen.
+3948|3|4|activism,society|Was Demokratien von den Studierenden in Serbien lernen können.
+3056|4|5|history,exploits,reversing|Der Quellcode des Morris-Wurms nach 38 Jahren wiedergefunden.
+3839|2|3|performance,art,ai,surveillance|Ein tanzender Körper wird live von Gewalterkennung bewertet.
+3145|2|4|security,web,networks|Betrügerische Domains halbautomatisch aufspüren.
+3515|3|3|hardware,opensource,maker|Elektronik aus Hamburg: Eine eigene Fabrik für Europa.
+3019|2|3|performance,art,society|Lecture Performance über koloniale Normen: Wer zählt, wer zahlt?
+2707|3|4|medicine,math,science|Medikamente mit Mathematik statt Durchschnittsmensch entwickeln.
+3306|4|4|repair,mobility,reversing,hardware|Der unu-Roller nach der Pleite: Die Community übernimmt.
+3767|4|4|security,privacy,fun,lowlevel|Wie dein Terminal dich verrät.
+2716|4|5|policy,journalism,activism,fun|Das Beste aus der Informationsfreiheit, solange es sie gibt.
+3154|4|5|exploits,hardware,crypto|Windows-PINs trotz TPM per Brute Force knacken.
+3416|4|4|reversing,wireless,hardware,education|Billige Bluetooth-Geräte reversen, Einstieg am 5-Euro-Lautsprecher.
+3793|3|4|community,history,activism|Wie in Istanbul trotz allem ein Hackspace entstand.
+3277|3|4|policy,ai|Mit dem Digital Markets Act gegen Marktmacht bei KI.
+2838|3|4|art,osint,policy|Luxemburgs Firmenregister, Abfrage für Abfrage gezeichnet.
+3311|3|5|reversing,lowlevel,security|Wo dein Decompiler dich anlügt.
+3048|3|5|wireless,hardware,reversing|Rohe Funksignale aus gewöhnlichen WLAN-Sticks holen.
+3133|4|5|reversing,web,math,fun|Ein totes Browserspiel über Math.random() rekonstruieren.
+3035|2|3|community,gender|Rückblick auf das FLINTA-Cruising in Aachen.
+2941|2|3|performance,fun,society|Gesellschaftskritisches Kabarett in der 40C3-Edition.
+3688|4|4|privacy,mobile,networks,security|281 Android-VPN-Apps im Test: Welche halten ihr Versprechen?
+3398|3|3|performance,fun,society|Theater über Hacker:innen, Spam und Kontrollverlust.
+2989|3|3|game,fun,science|Wissenschafts-Kneipenquiz zum Mitmachen.
+3960|1|3|community,education|Einführung zum Azubi-Tag.
+2897|4|4|mobility,reversing,security|Was in billigen Android-Autoradios wirklich steckt.
+3659|3|3|community,policy,activism|Civic Tech: Was Ostdeutschland von Taiwan lernen kann.
+3769|3|4|history,reversing,opensource|Software-Archäologie: Einer alten .exe auf der Spur.
+2579|4|3|community,fun|Viele kurze Vorträge quer durch alle Themen, Tag 3.
+2887|4|4|mobile,policy,security|Warum Regierungsgeheimnisse jetzt auf iPhones liegen.
+3134|3|3|privacy,policy,society|Privatsphäre ist Mittel, nicht Ziel: eine Debatte.
+3135|2|4|history,gender,art,maker|Sticken zwischen Unterdrückung und Protest.
+3588|3|4|energy,science,education|Wie funktioniert eigentlich eine Solarzelle?
+2743|2|3|community,networks|Wie und warum Matrix-Chats moderiert werden.
+3563|3|5|crypto,privacy,dev|Warum moderne sichere Messenger so schwer zu bauen sind.
+2662|4|4|exploits,hardware,surveillance|Ein FireTV-Stick wird zur Wanze.
+3069|5|4|policy,censorship,privacy|Der EU Kids Act: Ende des Internets, wie wir es kennen?
+2987|4|5|exploits,energy,infra,security|Zerstörerische Schadsoftware gegen Wind- und Solarparks.
+3427|5|5|exploits,networks,infra|Mit unter 100 Dollar über Glasfaser in die Technik des Providers.
+3074|4|4|reversing,mobility,repair,hardware|Das Batteriesystem eines Tesla selbst auslesen.
+2986|4|5|reversing,lowlevel,hardware|AMD-Zen-5-Microcode dekompiliert.
+3121|3|4|gender,policy,privacy,surveillance|Rosa Listen und die Daten queerer Menschen heute.
+3044|2|3|art,society,ai|Prometheus, Faust und Frankenstein als Technikkritik.
+3554|3|4|networks,crypto,infra|Wie das weltweite Internet-Routing abgesichert wird.
+3918|4|4|mobility,repair,privacy,reversing|Auto zerforscht: Recht auf Reparatur und Datenschutz.
+3433|3|3|history,art,society|Die Geschichte des Computers beginnt mit Musik.
+3662|3|4|climate,science,infra|Warum die Spültoilette ein Update braucht.
+3076|3|4|hardware,opensource,infra|Offene Videotechnik für Konferenzen von der FOSDEM.
+3956|3|3|community,gender,history|Die Haecksen: gestern, heute, morgen.
+2624|5|4|infra,networks,exploits|Für 5 Euro die Telefoninfrastruktur von drei Ländern.
+3147|4|4|society,surveillance,activism|Wie Jobcenter Menschen überwachen und drangsalieren.
+3828|4|4|reversing,hardware,repair,maker|Einen teuren 3D-Drucker von Formlabs befreien.
+3091|3|4|bio,science,medicine|Organe aus dem Drucker: ein Faktencheck.
+3837|3|4|math,science|Kann man die Form einer Trommel hören?
+3447|4|4|reversing,mobility,hardware,fun|Jetskis über den CAN-Bus hacken.
+2675|4|3|art,science,fun|Sechs Jahrzehnte Metal in Daten.
+3642|3|4|mobility,reversing,opensource,maker|Segeln mit wenig Geld und verschlossenen Protokollen.
+3439|3|3|activism,society,war|Schulstreiks gegen die Wehrpflicht.
+3489|2|3|privacy,ai,art,surveillance|Datenhändler und die Geister in der KI.
+2832|4|5|antifa,society,policy|Wie sich Sachsen-Anhalt unter rechtsextremer Mehrheit verändert.
+3163|3|4|privacy,wireless,surveillance|Was smarte Rauchmelder über dich verraten.
+2811|5|5|web,lowlevel,fun|x86-Programme laufen lassen, nur mit CSS.
+3524|4|5|exploits,wireless,reversing|Meta Quest 3 aus der Nähe per Funk übernehmen.
+3930|3|3|performance,game,society|Live gespielte Performance zum Sturm auf das Kapitol.
+2923|4|4|privacy,web,exploits|Wie Safaris Trackingschutz gegen dich arbeitet.
+3822|3|4|medicine,activism,community,science|Community-Forschung gegen Versorgungslücken bei Medikamenten.
+3915|4|5|wireless,mobile,hardware,reversing|Versteckte Funkbänder in Qualcomm-Handys freischalten.
+3169|4|4|accessibility,policy,mobility,activism|Wie Aktivist:innen deutsches Recht für Barrierefreiheit hackten.
+3784|3|4|ai,gender,society|Warum KI falsche Biografien über Frauen schreibt.
+3513|4|4|surveillance,policy,ai,privacy|Was neue Polizeigesetze in den Ländern erlauben.
+3445|2|4|bio,science|Wie Zellen Information speichern und nutzen.
+3585|3|4|maker,opensource,hardware|Zehn Jahre offene Maschinen bauen: die Lehren.
+2643|3|3|networks,community,maker|Ein eigenes Telefonnetz von Grund auf bauen.
+3505|3|4|censorship,networks,activism|15 Jahre Zensurmessung mit OONI.
+2678|5|4|war,hardware,reversing|Russische Drohnen zerlegt und erklärt.
+3140|4|4|journalism,osint,security|Ermittlungsmethoden gegen Angreifer, für Presse und Forschung.
+3329|4|5|reversing,policy,society,ai|Die Software, die im Asylverfahren Sprache bewertet.
+2970|3|5|lowlevel,hardware,networks|Routing ohne CPU auf dem Raspberry-Pi-Chip.
+3697|4|4|energy,infra,mobility|Warum die Energiewende an alter IT hängt.
+2818|3|3|art,society|Ist Hacken eine Kunstform?
+3220|3|4|crypto,web,infra|Warum Zertifikate so schwer zu widerrufen sind.
+3039|3|4|osint,surveillance,art,ai|Chinas Assimilierungspolitik in Street-View-Bildern.
+3815|4|4|gender,antifa,society|Undercover beim Pick-up-Artist: Rollenbilder und Rechte.
+2929|3|2|game,fun,performance|Zeig auf der Bühne, was du richtig schlecht kannst.
+3485|3|4|art,maker,hardware|36 steuerbare Spiegel zerlegen Licht im Raum.
+4034|4|4|society,journalism,gender|Wer an sexualisierter Gewalt im Netz verdient.
+3512|5|4|game,fun|Hacker Jeopardy: der Quizklassiker des Congress.
+3109|4|5|ai,security,web,opensource|Wie Firefox KI-Bugfunde in Fixes verwandelt.
+3622|3|4|mobile,opensource,dev|Linux auf echten Handys: Was 2026 funktioniert.
+3316|3|5|kernel,lowlevel,reversing,opensource|Apples geheimen Speicherwächter für Asahi Linux verstehen.
+3674|2|3|community,maker,art|Praxistricks für kleine unabhängige Kinos.
+3270|3|4|robotics,science,maker|Ein künstliches Nervensystem für einen Tentakelroboter.
+3739|4|4|privacy,policy,activism|Rechtliche Angriffe auf Privacy-Tools und die Gegenwehr.
+3738|4|4|osint,war,journalism|Wie OSINT Kriegsverbrechen dokumentiert.
+3766|4|4|ai,privacy,crypto,exploits|Vertrauliche VMs verraten KI-Prompts doch.
+3179|3|4|wireless,reversing,lowlevel|Ein Handy-Baseband emulieren, bis zum Anruf.
+3184|2|3|education,society|Kinder gut in die digitale Welt begleiten.
+3414|2|3|ai,activism|Widerstand gegen KI und Big Tech in der Schweiz.
+3478|4|4|math,ai,science|Wenn KI besser beweist als Mathematiker:innen.
+3358|4|4|infra,community,networks|So lief die Infrastruktur des 40C3.
+2899|3|4|reversing,hardware,maker|Einen Hausbus mit zwei Drähten entschlüsseln.
+3424|3|4|surveillance,society,policy|KI-Kameras und Verdrängung am Hamburger Hauptbahnhof.
+2965|4|4|exploits,hardware,crypto|Wie man Trusted Execution Environments bricht.
+2691|3|3|society,exploits,community|Wie Bug-Bounty-Teams in China arbeiten.
+2751|5|4|security,fun,community|Security Nightmares: der Kultrückblick auf die IT-Sicherheit.
+2577|4|3|community|Der gemeinsame Abschluss des 40C3.

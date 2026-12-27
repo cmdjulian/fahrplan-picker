@@ -1,0 +1,17 @@
+# Personal: picks, sync settings and keys never belong in the repository.
+picks*
+sync.local.json
+*.p12
+*.jks
+*.keystore
+
+# Built
+build/
+.gradle/
+.kotlin/
+local.properties
+*.apk
+*.dmg
+__pycache__/
+.DS_Store
+.idea/
