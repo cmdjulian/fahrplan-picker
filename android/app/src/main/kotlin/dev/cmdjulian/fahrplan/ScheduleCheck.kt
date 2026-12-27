@@ -58,14 +58,16 @@ class ScheduleCheck : JobService() {
         const val WORKSHOPS = "workshops-latest.json"
         private const val SOURCE = "https://cfp.cccv.de/40c3/schedule/export/schedule.json"
         private const val ALL_EVENTS = "https://api.events.ccc.de/congress/2026/schedule.json"
-        private const val JOB = 1
+        private const val JOB = 2
+        private const val OLD_JOB = 1
 
         fun plan(context: Context) {
             val jobs = context.getSystemService(JobScheduler::class.java)
+            jobs.cancel(OLD_JOB)
             if (jobs.getPendingJob(JOB) != null) return
             jobs.schedule(
                 JobInfo.Builder(JOB, ComponentName(context, ScheduleCheck::class.java)).setPeriodic(2 * 60 * 60_000L)
-                    .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPersisted(true).build(),
+                    .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setRequiresBatteryNotLow(true).setPersisted(true).build(),
             )
         }
 
@@ -91,18 +93,27 @@ class ScheduleCheck : JobService() {
         @Synchronized
         private fun download(context: Context, source: String, name: String): Boolean = runCatching {
             val part = File(context.cacheDir, "$name.part")
+            val kept = File(context.cacheDir, name)
+            // Names the copy that is already here, so an unchanged schedule is not sent again. That saves battery.
+            val tag = File(context.cacheDir, "$name.etag")
             val connection = (URL(source).openConnection() as HttpURLConnection).apply {
                 connectTimeout = 10_000
                 readTimeout = 30_000
+                // The schedule server only recognises its own strong tags without the quotes.
+                if (kept.exists() && tag.exists()) setRequestProperty("If-None-Match", tag.readText().removeSurrounding("\""))
             }
-            try {
+            val newTag = try {
+                if (connection.responseCode == 304) return@runCatching
                 check(connection.responseCode == 200)
                 connection.inputStream.use { input -> part.outputStream().use(input::copyTo) }
+                connection.getHeaderField("ETag")
             } finally {
                 connection.disconnect()
             }
             JSONObject(part.readText()).getJSONObject("schedule")
-            check(part.renameTo(File(context.cacheDir, name)))
+            tag.delete()
+            check(part.renameTo(kept))
+            if (newTag != null) tag.writeText(newTag)
         }.isSuccess
     }
 }

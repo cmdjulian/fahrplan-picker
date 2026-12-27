@@ -749,10 +749,10 @@ function showNews(){
   <div class="row"><button id="newsok" class="main">Got it</button>${mine.length&&c?`<button id="newsclash">Solve conflicts (${c})</button>`:''}</div>`;
   $('dlg').showModal();
 }
-// Looks for a new schedule whenever the app is opened, at most every five minutes.
+// Looks for a new schedule whenever the app is opened, at most every five minutes, on phones every fifteen to save battery.
 let checked=0,byHand=false;
 async function check(hand){
-  if(!remote?.fresh||!hand&&Date.now()-checked<5*MIN) return; checked=Date.now();byHand=!!hand;
+  if(!remote?.fresh||!hand&&Date.now()-checked<(self.Phone?15:5)*MIN) return; checked=Date.now();byHand=!!hand;
   try{const json=await remote.fresh();if(json)arrived(json)}catch(e){missed(e)}
 }
 function arrived(json){try{loadSchedule(json,true);if(byHand&&store.get('news',null)?.seen!==false)toast('The schedule is up to date.');$('checked').textContent=`Schedule last checked at ${clock(Date.now())}.`}catch(e){missed(e)}}
@@ -821,7 +821,7 @@ async function connect(){
   $('latest').hidden=!remote.fresh;
   await pull();showNews();check();share();
   document.addEventListener('visibilitychange',async()=>{if(!document.hidden){await pull();check();share()}else if(shareTimer)share()});
-  addEventListener('online',share);setInterval(()=>{if(!document.hidden)share()},60e3);
+  addEventListener('online',share);setInterval(()=>{if(!document.hidden)share()},self.Phone?5*60e3:60e3);
 }
 async function pull(){
   let r;try{r=await remote.get()}catch{return sync(false)}

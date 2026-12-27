@@ -21,7 +21,7 @@ object Live {
     const val HOUR = 60 * 60_000L
 
     /** Times at which the display has to change. */
-    fun changes(entries: List<Entry>, store: Store) = entries.flatMap { listOf(it.start - HOUR, store.remindAt(it), it.start, it.end) }
+    fun changes(entries: List<Entry>, store: Store) = entries.flatMap { listOf(it.start - HOUR, store.remindAt(it), it.leave, it.start, it.end) }
 
     fun update(context: Context) {
         val store = Store(context)
@@ -56,7 +56,8 @@ object Live {
             .setOngoing(true).setOnlyAlertOnce(true)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setCategory(Notification.CATEGORY_EVENT)
-            .setWhen(target).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
+            // No running countdown: it would redraw the lock screen every second and drain the battery.
+            .setWhen(target).setShowWhen(true)
             .setContentIntent(Reminders.openNow(context))
         if (heading == null && shown.talk && shown.attended.isEmpty()) {
             note.addAction(Reminders.answer(context, "I was there", Reminders.WAS_THERE, shown.guid))
@@ -64,8 +65,8 @@ object Live {
         }
         if (Build.VERSION.SDK_INT >= 36) {
             note.extras.putBoolean("android.requestPromotedOngoing", true)
-            // Far away (only in a preview) the chip shows the room instead of a long countdown.
-            if (target - now > HOUR) note.setShortCriticalText(place.take(10))
+            // The chip shows a fixed time, so nothing has to be redrawn.
+            note.setShortCriticalText(if (target - now > HOUR) place.take(10) else Reminders.time(target))
         }
         return note.build()
     }
