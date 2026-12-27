@@ -83,7 +83,20 @@ button,.btn,.line b{overflow-wrap:anywhere}
 .moods{display:flex;gap:8px}.moods button{width:56px;height:52px;min-height:52px;padding:0;line-height:1;color:var(--ink)}.moods.big{display:grid;grid-template-columns:repeat(3,1fr);margin:16px 0}.moods.big button{width:auto;height:88px;font-size:15px;display:grid;gap:4px;align-content:center;justify-items:center}.moods.big svg{width:34px;height:34px}
 .moods button[aria-pressed=true]{background:var(--hot);color:#001300;border-color:var(--hot)}
 .depth{margin:22px 0 10px}.depth input{width:100%;accent-color:var(--hot);height:34px;margin:4px 0}.depth.unset input{opacity:.5}.depth .ends{display:flex;justify-content:space-between;font-size:14px;color:var(--dim)}
-.find{display:grid;gap:10px;margin:10px 0}.find input[type=search]{width:100%;box-sizing:border-box;font:inherit;font-size:19px;min-height:50px;padding:8px 14px;border:2px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}.find .modes{display:flex;flex-wrap:wrap;gap:8px}.find .modes button{padding:7px 12px;font-size:15px;min-height:42px}.filters{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:0 0 6px}.filters label{display:grid;gap:4px;font-size:14px;color:var(--dim)}.filters select{width:100%;min-width:0;font:inherit;font-size:16px;min-height:44px}.filters select.on{border-color:var(--hot);color:var(--hot)}
+#finder{position:fixed;inset:0;z-index:20;background:#000a04b8;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:9vh 16px 16px;animation:fade .12s}#finder[hidden]{display:none}@keyframes fade{from{opacity:0}}
+.pane{max-width:760px;max-height:82vh;margin:auto;display:flex;flex-direction:column;background:#07190b;border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 80px #000c;overflow:hidden}
+.bar{display:flex;align-items:center;gap:2px;padding:8px 10px;border-bottom:1px solid #21401f;flex:none}.bar button{border:0;background:none;width:38px;height:40px;min-height:40px;padding:0;flex:none;border-radius:8px;color:var(--dim);font:700 16px/1 ui-monospace,Menlo,Consolas,monospace;position:relative}.bar button:hover{color:var(--ink);background:#143019}.bar svg{width:23px;height:23px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#findclose svg+svg{display:none}
+.bar u{text-underline-offset:4px;text-decoration-thickness:2px}.bar button[aria-pressed=true]{color:#001300;background:var(--hot)}
+.bar input#q{flex:1;min-width:0;border:0;outline:0;background:none;min-height:0;color:var(--ink);font:inherit;font-size:20px;height:44px;padding:0 6px}.bar i{position:absolute;right:-1px;top:0;font:700 11px/16px "Atkinson Hyperlegible",sans-serif;min-width:16px;border-radius:8px;background:#ed6a7e;color:#001300;text-align:center}
+#filters{padding:12px 14px 14px;border-bottom:1px solid #21401f;margin:0;flex:none}#filters[hidden]{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px 0;flex:none}.chips:empty{display:none}.chips button{padding:5px 12px;min-height:34px;font-size:14px;border-radius:17px}.chips .on{border-color:var(--hot);color:var(--hot)}.chips span{font-size:14px;color:var(--dim);align-self:center}
+#found{overflow-y:auto;padding:8px;overscroll-behavior:contain}#found>p{margin:4px 8px 8px;font-size:14px}
+.hit{display:grid;grid-template-columns:minmax(0,1fr) 48px;align-items:center;border-radius:10px}.hit:hover{background:#0d2412}.hit.sel{background:#173a1e}.hit.past>button:first-child{opacity:.6}
+.hit>button:first-child{border:0;background:none;text-align:left;padding:10px 8px 10px 14px;font-weight:400;display:block;box-shadow:inset 4px 0 0 var(--c);border-radius:10px 0 0 10px}.hit b{display:block;font-size:17px;line-height:1.3}.hit small{display:block;font-size:14px;color:var(--dim);margin-top:2px}.hit small+small{color:var(--ink);opacity:.85}.hit .star{border:0;padding:0;width:48px;height:48px;color:var(--dim);background:none}
+mark.like{background:none;text-decoration:underline wavy var(--hot) 1.500px;text-underline-offset:3px}
+kbd{font:600 12px/1 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:5px;padding:2px 6px;color:var(--dim)}.keys{border-top:1px solid #21401f;margin:0;padding:9px 14px;font-size:13px;color:var(--dim);flex:none}.keys kbd+kbd{margin-left:3px}
+#toast{z-index:30!important}
+.filters{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:0 0 6px}.filters label{display:grid;gap:4px;font-size:14px;color:var(--dim)}.filters select{width:100%;min-width:0;font:inherit;font-size:16px;min-height:44px}.filters select.on{border-color:var(--hot);color:var(--hot)}
 mark{background:#ffbc4055;color:inherit;border-radius:3px}
 .ev.free{background:none;border:2px dashed var(--line);color:var(--dim)}
 .key{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 12px}.key span::before{content:"";display:inline-block;width:18px;height:14px;border-radius:4px;margin-right:7px;vertical-align:-1px;background:var(--k);box-shadow:var(--s,none)}
@@ -157,10 +170,11 @@ details{border-top:2px solid #21401f;margin-top:22px}summary{font:400 28px/1 "Je
   .grid>b.lane{writing-mode:vertical-rl;transform:rotate(180deg);padding:6px 0;align-items:center;justify-content:start;height:84px;box-sizing:border-box;overflow:hidden}
   .hours span{right:4px;font-size:13px}.lane .ev{left:2px;right:2px;padding:0;border-radius:5px}.lane .ev.go{box-shadow:inset 0 0 0 3px var(--hot)}
   .key{font-size:14px;gap:4px 14px;margin-bottom:8px}
+  #finder{padding:0;background:var(--bg)}.pane{max-width:none;max-height:none;height:100%;border:0;border-radius:0;background:var(--bg)}.keys{display:none}#findclose svg{display:none}#findclose svg+svg{display:block}.bar{gap:0;padding:6px}.bar button{width:36px}.bar input#q{font-size:18px}#filters{max-height:48vh;overflow-y:auto}
 }
 </style></head><body>
 <header><h1 id="title">40C3 talk picker</h1>
-<nav class="row" id="tabs" aria-label="Views"><button title="Today" aria-label="Today" data-view="now"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="b" d="M3 10.5 12 3l9 7.500V21h-6.500v-6.500h-5V21H3z"/></svg><span>Today</span></button><button title="Calendar" aria-label="Calendar" data-view="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="b" x="3" y="5" width="18" height="16" rx="3"/><path class="k" d="M3.500 10h17"/><path d="M8 2.500V6M16 2.500V6"/></svg><span>Calendar</span></button><button title="Pick talks" aria-label="Pick talks" data-view="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="b" x="3" y="3" width="18" height="18" rx="5"/><path class="k" d="M12 8v8M8 12h8"/></svg><span>Pick talks</span></button><button title="Workshops" aria-label="Workshops" data-view="workshops"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="b" d="M14.700 6.300a1 1 0 0 0 0 1.400l1.600 1.600a1 1 0 0 0 1.400 0l3.770-3.770a6 6 0 0 1-7.940 7.940l-6.910 6.910a2.120 2.120 0 0 1-3-3l6.910-6.910a6 6 0 0 1 7.940-7.940l-3.760 3.760z"/></svg><span>Workshops</span></button><button title="Conflicts" aria-label="Conflicts" data-view="conflicts" id="cnav" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="b" d="M13.500 2.500 4.500 13.500H11l-1 8 9.500-11.500H13z"/></svg><span>Conflicts</span><i></i></button><div id="glow" aria-hidden="true"><div></div></div></nav><button id="find" title="Search" aria-label="Search" data-view="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg><span>Search</span></button><button data-view="settings" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle class="b" cx="15" cy="7" r="3"/><circle class="b" cx="9" cy="17" r="3"/></svg><span>Settings</span></button></header>
+<nav class="row" id="tabs" aria-label="Views"><button title="Today" aria-label="Today" data-view="now"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="b" d="M3 10.5 12 3l9 7.500V21h-6.500v-6.500h-5V21H3z"/></svg><span>Today</span></button><button title="Calendar" aria-label="Calendar" data-view="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="b" x="3" y="5" width="18" height="16" rx="3"/><path class="k" d="M3.500 10h17"/><path d="M8 2.500V6M16 2.500V6"/></svg><span>Calendar</span></button><button title="Pick talks" aria-label="Pick talks" data-view="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="b" x="3" y="3" width="18" height="18" rx="5"/><path class="k" d="M12 8v8M8 12h8"/></svg><span>Pick talks</span></button><button title="Workshops" aria-label="Workshops" data-view="workshops"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="b" d="M14.700 6.300a1 1 0 0 0 0 1.400l1.600 1.600a1 1 0 0 0 1.400 0l3.770-3.770a6 6 0 0 1-7.940 7.940l-6.910 6.910a2.120 2.120 0 0 1-3-3l6.910-6.910a6 6 0 0 1 7.940-7.940l-3.760 3.760z"/></svg><span>Workshops</span></button><button title="Conflicts" aria-label="Conflicts" data-view="conflicts" id="cnav" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="b" d="M13.500 2.500 4.500 13.500H11l-1 8 9.500-11.500H13z"/></svg><span>Conflicts</span><i></i></button><div id="glow" aria-hidden="true"><div></div></div></nav><button id="find" title="Search" aria-label="Search" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg><span>Search <kbd>/</kbd></span></button><button data-view="settings" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle class="b" cx="15" cy="7" r="3"/><circle class="b" cx="9" cy="17" r="3"/></svg><span>Settings</span></button></header>
 <div id="newer" role="status" hidden></div>
 <main>
 <section id="pick" hidden>
@@ -178,7 +192,6 @@ details{border-top:2px solid #21401f;margin-top:22px}summary{font:400 28px/1 "Je
 <section id="conflicts" hidden></section>
 <section id="recommendations" hidden></section>
 <section id="plan" hidden></section>
-<section id="search" hidden></section>
 <section id="ratings" hidden></section>
 <section id="settings" hidden>
   <h2>Settings</h2>
@@ -199,6 +212,13 @@ details{border-top:2px solid #21401f;margin-top:22px}summary{font:400 28px/1 "Je
 <p id="status" role="status">Loading the schedule…</p>
 </main>
 
+<div id="finder" role="dialog" aria-modal="true" aria-label="Search" hidden><div class="pane">
+  <div class="bar"><button id="findclose" aria-label="Close search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button>
+  <input type="text" id="q" role="combobox" aria-expanded="true" aria-controls="found" placeholder="Search talks and workshops" aria-label="Search talks and workshops" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" inputmode="search">
+  <button data-qmode="exact" title="Match case (Alt+C)" aria-label="Match case">Aa</button><button data-qmode="word" title="Match whole word (Alt+W)" aria-label="Match whole word"><u>ab</u></button><button data-qmode="regex" title="Use regular expression (Alt+R)" aria-label="Use regular expression">.*</button>
+  <button id="filterbtn" title="Filters" aria-label="Filters" aria-controls="filters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 7h17M7 12h10M10.500 17h3"/></svg><i hidden></i></button></div>
+  <div class="filters" id="filters" hidden></div><div class="chips" id="chips"></div><div id="found" role="listbox" aria-label="Results"></div>
+  <p class="keys" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> choose <kbd>↵</kbd> open <kbd>esc</kbd> close</p></div></div>
 <dialog id="dlg" aria-label="Details"></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
@@ -648,8 +668,8 @@ function matcher({q,word,exact,regex}){
   // Several words must all occur. Words in quotes belong together.
   return [...q.matchAll(/"([^"]+)"|(\S+)/g)].map(m=>RegExp(around((m[1]||m[2]).replace(/[.*+?^${}()|[\]\\\/-]/g,x=>x==='-'||x==='/'?x:'\\'+x)),flags+'u'));
 }
-const lit=(text,ms)=>{if(!ms)return esc(text);const spots=[];for(const m of ms)for(const x of String(text).matchAll(RegExp(m.source,m.flags+'g'))){if(x[0])spots.push([x.index,x.index+x[0].length])}
-  let o='',i=0;for(const [a,b] of spots.sort((x,y)=>x[0]-y[0]))if(a>=i){o+=esc(text.slice(i,a))+'<mark>'+esc(text.slice(a,b))+'</mark>';i=b}return o+esc(text.slice(i))};
+const lit=(text,ms,like)=>{if(!ms)return esc(text);const spots=[];for(const m of ms)for(const x of String(text).matchAll(RegExp(m.source,m.flags+'g'))){if(x[0])spots.push([x.index,x.index+x[0].length])}
+  let o='',i=0;for(const [a,b] of spots.sort((x,y)=>x[0]-y[0]))if(a>=i){o+=esc(text.slice(i,a))+(like?'<mark class="like">':'<mark>')+esc(text.slice(a,b))+'</mark>';i=b}return o+esc(text.slice(i))};
 const FILTERS={
   day:['Day',()=>days.map(d=>[d.date,dname(d.date)]),(t,v)=>t.day===v],
   kind:['Kind',()=>[['talk','Talks'],['shop','Workshops']],(t,v)=>!!t.shop===(v==='shop')],
@@ -659,28 +679,66 @@ const FILTERS={
   room:['Hall or room',()=>[...new Set(every().map(t=>t.room))].map(x=>[x,x]),(t,v)=>t.room===v],
   lang:['Language',()=>[...new Set(every().map(t=>t.lang).filter(Boolean))].sort().map(x=>[x,LANGS[x]||x]),(t,v)=>t.lang===v],
   time:['Time',()=>[['next','Still to come'],['free','Fits my plan']],(t,v)=>t.end>Date.now()&&(v==='next'||!busy.some(x=>x.t!==t&&overlap(x,t)))]};
-let searchMax=60,busy=[];
-function searchView(){
-  const el=$('search');if(!el.firstChild){
-    el.innerHTML=`<div class="find"><input type="search" id="q" placeholder="Search talks and workshops" aria-label="Search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><div class="modes"><button data-qmode="word">Whole word</button><button data-qmode="exact">Match case</button><button data-qmode="regex">Regex</button></div></div><details id="filterbox"><summary>Filters</summary><div class="filters"></div></details><div id="found" aria-live="polite"></div>`;
-    $('q').value=query.q;$('filterbox').open=!small.matches||Object.values(query.f).some(Boolean)}
-  el.querySelectorAll('[data-qmode]').forEach(b=>b.setAttribute('aria-pressed',!!query[b.dataset.qmode]));
-  el.querySelector('.filters').innerHTML=Object.entries(FILTERS).map(([k,[name,opts]])=>`<label>${name}<select data-filter="${k}" class="${query.f[k]?'on':''}"><option value="">All</option>${opts().map(([v,l])=>`<option value="${esc(v)}" ${query.f[k]===v?'selected':''}>${esc(l)}</option>`).join('')}</select></label>`).join('');
-  const n=Object.values(query.f).filter(Boolean).length;$('filterbox').firstChild.textContent=n?`Filters (${n})`:'Filters';found();
+let searchMax=60,busy=[],sel=0,vocab=null,asked=null;
+const esc4=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+// Every word that occurs, so a typo can be compared with what exists.
+function words(){const n=talks.length+'|'+shops.length;if(vocab?.n!==n){const l=new Set;for(const t of every())for(const x of FIELDS(t))if(x)for(const w of x.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu)||[])l.add(w);vocab={n,l:[...l]}}return vocab.l}
+// How many letters have to be changed, added, removed or swapped, at most max.
+function apart(a,b,max){
+  if(Math.abs(a.length-b.length)>max)return 9;let p2=[],p=[...Array(b.length+1).keys()];
+  for(let i=1;i<=a.length;i++){const c=[i];let low=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],p2[j-2]+1);low=Math.min(low,c[j])}if(low>max)return 9;p2=p;p=c}
+  return p[b.length]}
+// Similar words, also at the start of longer ones. Only for plain searches: the switches ask for exactly what was typed.
+function similar(q){
+  q=q.toLowerCase();if(q.length<4||!/^[\p{L}\p{N}]+$/u.test(q))return [];const max=q.length<8?1:2,out=[];
+  for(const w of words()){if(w.includes(q))continue;let d=apart(q,w,max);if(d>max&&w.length>q.length&&q.length>4)d=apart(q,w.slice(0,q.length),max);if(d>max&&w.length>q.length+1&&q.length>4)d=apart(q,w.slice(0,q.length+1),max);if(d<=max)out.push([d,w])}
+  const best=Math.min(...out.map(x=>x[0]));return out.filter(x=>x[0]===best).map(x=>x[1]).slice(0,40)}
+const WEIGHT=[60,45,14,6,5,20,20];
+function find(){
+  const on=Object.entries(query.f).filter(([k,v])=>v&&FILTERS[k]),ms=matcher(query);busy=days.flatMap(d=>agenda(d.date)).filter(x=>!(x.t&&(out(x.t.guid)||openEnd(x.t))));
+  const pool=every().filter(t=>on.every(([k,v])=>FILTERS[k][2](t,v))).map(t=>({t,f:FIELDS(t)})),T=Date.now();
+  const rank=(terms,like)=>pool.map(({t,f})=>{let s=0;for(const m of terms){let best=0;f.forEach((x,i)=>{const h=x&&m.exec(x);if(!h)return;const start=!h.index||!/[\p{L}\p{N}]/u.test(x[h.index-1]);best=Math.max(best,(WEIGHT[i]??20)*(start?1.6:1))});if(!best)return null;s+=best}return {t,s,ms:terms,like}}).filter(Boolean);
+  if(!ms)return {l:on.length?pool.map(({t})=>({t,s:0})).sort((a,b)=>a.t.start-b.t.start):null};
+  let l=rank(ms),alike=[];
+  if(l.length<4&&!query.regex&&!query.word&&!query.exact){
+    const have=new Set(l.map(x=>x.t)),terms=ms.map((m,i)=>{const raw=m.source.replace(/\\(.)/g,'$1');if(words().some(w=>m.test(w))&&l.length)return m;const w=similar(raw);if(w.length)alike.push(...w);return w.length?RegExp((words().some(x=>m.test(x))?m.source+'|':'')+w.map(esc4).join('|'),'iu'):m});
+    if(alike.length)l=[...l,...rank(terms,true).filter(x=>!have.has(x.t)).map(x=>({...x,s:x.s/100}))];
+  }
+  return {l:l.sort((a,b)=>b.s-a.s||(a.t.end<T)-(b.t.end<T)||a.t.start-b.t.start),alike:[...new Set(alike)],exact:l.some(x=>!x.like)};
 }
-function found(){
-  const on=Object.entries(query.f).filter(([k,v])=>v&&FILTERS[k]),el=$('found');let ms;busy=days.flatMap(d=>agenda(d.date)).filter(x=>!(x.t&&(out(x.t.guid)||openEnd(x.t))));
-  try{ms=matcher(query)}catch(e){el.innerHTML=`<div class="empty"><p>This regular expression is not complete or not valid yet.</p><p class="dim">${esc(e.message)}</p></div>`;return}
-  if(!ms&&!on.length){el.innerHTML='<p class="dim">Type a word, a name or a topic, or choose a filter. Several words must all occur, words in "quotes" belong together.</p>';return}
-  const top=t=>ms&&ms.every(m=>m.test(t.title)||m.test(t.who)),l=every().filter(t=>on.every(([k,v])=>FILTERS[k][2](t,v))&&(!ms||ms.every(m=>FIELDS(t).some(x=>x&&m.test(x))))).map(t=>({t,top:top(t)})).sort((a,b)=>b.top-a.top||a.t.start-b.t.start);
-  // Shows where a word was found if it is not in the title or the names.
-  const spot=t=>{for(const x of [t.n?.short,t.n?.long,t.abs]){const m=x&&ms?.map(m=>m.exec(x)).find(Boolean);if(m){const a=Math.max(0,m.index-50),b=m.index+m[0].length+70;return (a?'…':'')+lit(x.slice(a,b),ms)+(b<x.length?'…':'')}}return ''};
-  const row=({t,top})=>`<div class="mark"><button class="line" data-open="${esc(t.guid)}" style="--c:${t.color}"><span class="time">${t.at}</span><span><b>${lit(t.title,ms)}</b><small>${esc([dname(t.day).split(' ')[0],t.shop?'Workshop':'',t.room].filter(Boolean).join(', '))}${t.who?', '+lit(t.who,ms):''}${ms&&!top&&spot(t)?`<br>${spot(t)}`:''}</small></span></button>${star(t)}</div>`;
-  el.innerHTML=`<p class="dim">${l.length} ${l.length===1?'result':'results'}</p>${l.slice(0,searchMax).map(row).join('')}${l.length>searchMax?`<button id="more" style="margin-top:14px">Show more</button>`:''}`;
+function found(keep){
+  const el=$('found'),set=Object.entries(query.f).filter(([k,v])=>v&&FILTERS[k]);
+  document.querySelectorAll('#finder [data-qmode]').forEach(b=>b.setAttribute('aria-pressed',!!query[b.dataset.qmode]));
+  const i=$('filterbtn').querySelector('i');i.hidden=!set.length;i.textContent=set.length;$('filterbtn').setAttribute('aria-pressed',!$('filters').hidden);
+  const recent=store.get('recent',[]),chip=(q,c='')=>`<button data-ask="${esc(q)}">${esc(q)}</button>`;
+  const idle=!query.q.trim()&&!set.length;
+  $('chips').innerHTML=set.length&&$('filters').hidden?set.map(([k,v])=>`<button class="on" data-unfilter="${k}" aria-label="Remove filter ${esc(FILTERS[k][0])}">${esc(FILTERS[k][1]().find(x=>x[0]===v)?.[1]||v)} ×</button>`).join(''):idle&&recent.length?'<span>Recent</span>'+recent.map(q=>chip(q)).join(''):'';
+  let x;try{x=find()}catch(e){el.innerHTML=`<p class="dim">This regular expression is not complete or not valid yet. ${esc(e.message)}</p>`;return}
+  if(!keep)sel=0;
+  if(!x.l){el.innerHTML='<p class="dim">Search titles, people, topics and descriptions. Small typos are fine. Several words must all occur, words in "quotes" belong together.</p>';return}
+  const T=Date.now(),spot=({t,ms,like})=>{if(!ms||ms.every(m=>m.test(t.title)||m.test(t.who)))return esc(t.n?.short||'');for(const v of [t.n?.short,t.n?.long,t.abs]){const m=v&&ms.map(m=>m.exec(v)).find(Boolean);if(m){const a=Math.max(0,m.index-50),b=m.index+m[0].length+90;return (a?'…':'')+lit(v.slice(a,b),ms,like)+(b<v.length?'…':'')}}return esc(t.n?.short||'')};
+  const row=(h,i)=>{const {t,ms,like}=h,more=spot(h);return `<div class="hit ${i===sel?'sel':''} ${t.end<T?'past':''}" role="option" id="hit${i}" aria-selected="${i===sel}"><button data-open="${esc(t.guid)}" tabindex="-1" style="--c:${t.color}"><b>${lit(t.title,ms,like)}</b><small>${esc([`${dname(t.day).split(' ')[0]} ${t.at}`,t.room,t.shop?'Workshop':t.track].filter(Boolean).join(' / '))}${t.who?' / '+lit(t.who,ms,like):''}</small>${more?`<small>${more}</small>`:''}</button>${star(t)}</div>`};
+  el.innerHTML=`<p class="dim">${x.l.length} ${x.l.length===1?'result':'results'}${x.alike?.length?`${x.exact?', also similar words: ':' for similar words: '}${esc(x.alike.slice(0,4).join(', '))}${x.alike.length>4?'…':''}`:''}</p>${x.l.slice(0,searchMax).map(row).join('')}${x.l.length>searchMax?'<button id="more" style="margin:8px">Show more</button>':''}`;
+  $('q').setAttribute('aria-activedescendant',x.l.length?'hit'+sel:'');if(!keep)el.scrollTop=0;
 }
-$('search').addEventListener('input',e=>{if(e.target.id==='q'){query.q=e.target.value;searchMax=60;store.set('query',query);found()}});
-$('search').addEventListener('change',e=>{const k=e.target.dataset?.filter;if(k){query.f={...query.f,[k]:e.target.value};searchMax=60;store.set('query',query);searchView()}});
-$('search').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='q')e.target.blur()});
+function drawFilters(){$('filters').innerHTML=Object.entries(FILTERS).map(([k,[name,opts]])=>`<label>${name}<select data-filter="${k}" class="${query.f[k]?'on':''}"><option value="">All</option>${opts().map(([v,l])=>`<option value="${esc(v)}" ${query.f[k]===v?'selected':''}>${esc(l)}</option>`).join('')}</select></label>`).join('')}
+function pickHit(n){const l=document.querySelectorAll('#found .hit');if(!l.length)return;l[sel]?.classList.remove('sel');l[sel]?.setAttribute('aria-selected',false);sel=(n+l.length)%l.length;l[sel].classList.add('sel');l[sel].setAttribute('aria-selected',true);l[sel].scrollIntoView({block:'nearest'});$('q').setAttribute('aria-activedescendant','hit'+sel)}
+const remember=()=>{const q=query.q.trim();if(q.length>2)store.set('recent',[q,...store.get('recent',[]).filter(x=>x.toLowerCase()!==q.toLowerCase())].slice(0,6))};
+function openFinder(){if(!talks.length||!$('finder').hidden)return;asked=document.activeElement;$('finder').hidden=false;for(const e of document.querySelectorAll('body>header,body>main'))e.inert=true;searchMax=60;$('q').value=query.q;drawFilters();found();$('q').focus();$('q').select();askShops()}
+function closeFinder(){if($('finder').hidden)return false;remember();$('finder').hidden=true;for(const e of document.querySelectorAll('body>header,body>main'))e.inert=false;asked?.focus?.({preventScroll:true});return true}
+$('q').addEventListener('input',e=>{query.q=e.target.value;searchMax=60;store.set('query',query);found()});
+$('filters').addEventListener('change',e=>{const k=e.target.dataset.filter;if(!k)return;query.f={...query.f,[k]:e.target.value};searchMax=60;store.set('query',query);e.target.classList.toggle('on',!!e.target.value);found()});
+$('finder').addEventListener('pointerdown',e=>{if(e.target===$('finder'))closeFinder()});
+const toggleMode=k=>{query[k]=!query[k];store.set('query',query);found()};
+document.addEventListener('keydown',e=>{
+  if($('dlg').open)return;const open=!$('finder').hidden;
+  if((e.key==='k'&&(e.metaKey||e.ctrlKey))||(e.key==='/'&&!open&&!e.target.closest('input,select,textarea'))){e.preventDefault();open?$('q').select():openFinder();return}
+  if(!open)return;const mode=e.altKey&&{KeyC:'exact',KeyW:'word',KeyR:'regex'}[e.code];
+  if(mode){e.preventDefault();toggleMode(mode)}
+  else if(e.key==='Escape'){e.preventDefault();closeFinder()}
+  else if(e.target===$('q')&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();pickHit(sel+(e.key==='ArrowDown'?1:-1))}
+  else if(e.target===$('q')&&e.key==='Enter'){e.preventDefault();if(small.matches){remember();$('q').blur()}else{remember();document.querySelector('#found .hit.sel button')?.click()}}
+});
 
 // Everything the app knows about the user, readable by people and by other programs.
 function exportData(){
@@ -693,8 +751,8 @@ function exportData(){
 }
 addEventListener('phone-saved',e=>toast(e.detail?'Your data is saved.':'The file could not be saved.'));
 let view='pick',lastView='';
-const VIEWS=['now','workshops','shuffle','conflicts','pick','calendar','recommendations','plan','settings','search','ratings'];
-const views={workshops:shopView,now:nowView,shuffle:shuffleView,conflicts:conflictView,pick:pickView,calendar:calView,recommendations:recView,plan:planView,search:searchView,ratings:ratingsView,settings:()=>{}};
+const VIEWS=['now','workshops','shuffle','conflicts','pick','calendar','recommendations','plan','settings','ratings'];
+const views={workshops:shopView,now:nowView,shuffle:shuffleView,conflicts:conflictView,pick:pickView,calendar:calView,recommendations:recView,plan:planView,ratings:ratingsView,settings:()=>{}};
 const parent={shuffle:'calendar',recommendations:'calendar',plan:'settings',ratings:'now'};
 function render(){
   // New data that arrives during a swipe is drawn when the finger is up.
@@ -703,8 +761,9 @@ function render(){
   for(const v of VIEWS) $(v).hidden=v!==view;
   document.querySelectorAll('header [data-view]').forEach(b=>{b.setAttribute('aria-current',b.dataset.view===(parent[view]||view));if(b.id==='cnav'){const n=clashCount();b.querySelector('i').textContent=n;b.setAttribute('aria-label',`Conflicts, ${n} open`);b.hidden=!n&&view!=='conflicts'}});
   pill();
-  views[view]();if(came&&(view==='workshops'||view==='search'))askShops();
+  views[view]();if(came&&view==='workshops')askShops();
   if(came&&small.matches)place(view);
+  if(!$('finder').hidden)found(1);
 }
 function route(){const h=location.hash.slice(1);const T=Date.now(),on=talks.length&&T>=talks[0].start-2*36e5&&T<=talks.at(-1).end&&going().length;view=VIEWS.includes(h)?h:on?'now':'pick';if(talks.length)render()}
 function suggest(){go('recommendations');recDay=pos.day;render()}
@@ -773,8 +832,13 @@ if(d.act)choose(d.g,d.act);if(d.unbreak!==undefined){const before=snap(),q=day()
   if(d.sheet){rateSheet(d.sheet);return}
   if(d.mood){setRating(d.g,{mood:d.mood});rateSheet(d.g);return}
   if(d.star){choose(d.star,'go');return}
-  if(d.qmode){query[d.qmode]=!query[d.qmode];store.set('query',query);searchView();return}
-  if(b.id==='more'){searchMax+=100;found();return}
+  if(d.qmode){toggleMode(d.qmode);$('q').focus();return}
+  if(b.id==='find'){openFinder();return}
+  if(b.id==='findclose'){closeFinder();return}
+  if(b.id==='filterbtn'){$('filters').hidden=!$('filters').hidden;drawFilters();found(1);return}
+  if(d.unfilter){query.f={...query.f,[d.unfilter]:''};store.set('query',query);drawFilters();found();return}
+  if(d.ask){query.q=$('q').value=d.ask;store.set('query',query);found();return}
+  if(b.id==='more'){searchMax+=100;found(1);return}
   if(b.id==='export'){exportData();return}
   if(d.only){only(d.only);return}
   if(d.solve){solve(+d.solve);return}
@@ -790,7 +854,7 @@ if(d.act)choose(d.g,d.act);if(d.unbreak!==undefined){const before=snap(),q=day()
   if(b.id==='meals'){shuf={...shuf,meal:shuf.meal===false,i:0};render();return}
   if(b.id==='apply'){apply();return}
   if(d.act){if(s)pos.cur=d.g;choose(d.g,d.act)}
-  else if(d.view) go(d.view);
+  else if(d.view){closeFinder();go(d.view)}
   else if(d.open) open(d.open);
   else if(d.calday){pos.day=d.calday;pos.round=0;pos.cur=null;save();render()}
   else if(d.free)breakForm(-1,+d.free,Math.min(60,Math.floor((+d.end-d.free)/MIN)))
@@ -828,7 +892,7 @@ if(d.act)choose(d.g,d.act);if(d.unbreak!==undefined){const before=snap(),q=day()
   else if(b.id==='widget'){if(!Phone.widget())toast('Hold your finger on the home screen, choose Widgets, then 40C3.')}
   else if(b.id==='reset'){store.del('schedule');store.del('news');location.reload()}
 });
-document.addEventListener('keydown',e=>{if(view==='pick'&&!e.target.closest('input,.scroll')&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}});
+document.addEventListener('keydown',e=>{if(view==='pick'&&$('finder').hidden&&!e.target.closest('input,.scroll')&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}});
 $('lead').addEventListener('change',e=>{Phone.setLead(+e.target.value);toast(remindText(+e.target.value))});
 $('file').addEventListener('change',async e=>{
   const f=e.target.files[0]; if(!f) return;
@@ -944,8 +1008,8 @@ async function pull(){
   if(r&&(r.at||0)>at){adopt(r);route();sync(true)} else if(Object.keys(picks).length||Object.keys(skipped).length||Object.keys(breaks).length){if(!at){at=Date.now();keep()}push()} else sync(true);
 }
 // The Android back button closes an open window, then leads to Today, then leaves the app. In the browser, going back closes the window too.
-self.pickerBack=()=>{if($('dlg').open)$('dlg').close();else if(view!=='now')go(parent[view]||'now');else return false;return true};
-addEventListener('hashchange',()=>{if($('dlg').open)$('dlg').close();route()});
+self.pickerBack=()=>{if($('dlg').open)$('dlg').close();else if(closeFinder());else if(view!=='now')go(parent[view]||'now');else return false;return true};
+addEventListener('hashchange',()=>{if($('dlg').open)$('dlg').close();closeFinder();route()});
 (async()=>{
   try{
     const load=async u=>{const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);return r.json()};
