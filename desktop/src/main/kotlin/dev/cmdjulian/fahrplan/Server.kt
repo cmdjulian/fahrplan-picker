@@ -77,11 +77,21 @@ class Server(private val home: File) {
                 drive.signInDone(null)
             }
             "open" -> browse(a.getString(0))
+            "saveFile" -> saveFile(a.getString(0), a.getString(1))
             "checkUpdate" -> thread { updates.check() }
             "installUpdate" -> thread { Updater(updates, home).run() }
             else -> error("Unknown request.")
         }
         return JSONObject()
+    }
+
+    /** Puts a file into the Downloads folder, without replacing another one, and shows it in the Finder. */
+    private fun saveFile(name: String, text: String) {
+        require(Regex("[a-z0-9-]+\\.json").matches(name))
+        val folder = File(System.getProperty("user.home"), "Downloads")
+        val file = generateSequence(1) { it + 1 }.map { File(folder, if (it == 1) name else name.replace(".json", " $it.json")) }.first { it.createNewFile() }
+        file.writeText(text)
+        ProcessBuilder("/usr/bin/open", "-R", file.path).start()
     }
 
     private fun browse(url: String) {

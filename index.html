@@ -76,7 +76,15 @@ button,.btn,.line b{overflow-wrap:anywhere}
 .ev.later{box-shadow:inset 0 0 0 3px var(--c)}
 .ev.go{background:var(--c);color:#0b140b;box-shadow:inset 0 0 0 3px var(--hot),0 0 0 2px #001300}
 .me .ev.go{box-shadow:none}
-.ev.break{background:var(--ink);color:#0b140b}
+.ev.break{background:repeating-linear-gradient(135deg,#39423c 0 9px,#323a35 9px 18px);color:#dfe5e0}.ev.break b{display:flex;align-items:center;gap:7px;font-weight:700}
+.cup{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
+.mark{display:grid;grid-template-columns:minmax(0,1fr) 48px;align-items:center;border-top:1px solid #21401f}.mark .line{border-top:0}.mark .star{border:0;padding:0;width:48px;height:48px;color:var(--dim);background:none}.star svg,.thumb svg,.moods svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}.star[aria-pressed=true]{color:var(--hot)!important}.star[aria-pressed=true] svg{fill:currentColor}
+.mark .thumb{color:var(--dim);display:block}.thumb.up{color:#7edb8a!important}.thumb.down{color:#ff9dab!important}.thumb.ok{color:var(--hot)!important}
+.moods{display:flex;gap:8px}.moods button{width:56px;height:52px;min-height:52px;padding:0;line-height:1;color:var(--ink)}.moods.big{display:grid;grid-template-columns:repeat(3,1fr);margin:16px 0}.moods.big button{width:auto;height:88px;font-size:15px;display:grid;gap:4px;align-content:center;justify-items:center}.moods.big svg{width:34px;height:34px}
+.moods button[aria-pressed=true]{background:var(--hot);color:#001300;border-color:var(--hot)}
+.depth{margin:22px 0 10px}.depth input{width:100%;accent-color:var(--hot);height:34px;margin:4px 0}.depth.unset input{opacity:.5}.depth .ends{display:flex;justify-content:space-between;font-size:14px;color:var(--dim)}
+.find{display:grid;gap:10px;margin:10px 0}.find input[type=search]{width:100%;box-sizing:border-box;font:inherit;font-size:19px;min-height:50px;padding:8px 14px;border:2px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}.find .modes{display:flex;flex-wrap:wrap;gap:8px}.find .modes button{padding:7px 12px;font-size:15px;min-height:42px}.filters{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:0 0 6px}.filters label{display:grid;gap:4px;font-size:14px;color:var(--dim)}.filters select{width:100%;min-width:0;font:inherit;font-size:16px;min-height:44px}.filters select.on{border-color:var(--hot);color:var(--hot)}
+mark{background:#ffbc4055;color:inherit;border-radius:3px}
 .ev.free{background:none;border:2px dashed var(--line);color:var(--dim)}
 .key{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 12px}.key span::before{content:"";display:inline-block;width:18px;height:14px;border-radius:4px;margin-right:7px;vertical-align:-1px;background:var(--k);box-shadow:var(--s,none)}
 .next{background:var(--c);color:#0b140b;border-radius:14px;padding:clamp(20px,4vw,40px);margin:14px 0 26px}
@@ -97,9 +105,10 @@ label.f{display:grid;gap:5px;flex:1 1 130px}input[type=time],input[type=text],se
 dialog{background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:22px;width:min(560px,calc(100vw - 32px));max-height:86vh;overflow:auto}
 dialog::backdrop{background:#000b}dialog h3{font-size:32px;margin-bottom:8px}dialog p,dialog .row{margin-top:12px}
 .pickfile input{position:absolute;opacity:0;width:1px;height:1px}.pickfile:focus-within{outline:3px solid #fff}.pickfile{position:relative}
+.item .row.ask{align-items:center}
 @media(max-width:720px){button{padding-inline:11px}header .row,.head .row{gap:6px}header .row button{font-size:15px;padding-inline:9px}#detail{grid-template-columns:minmax(0,1fr)}.item{grid-template-columns:62px minmax(0,1fr)}.item .row{grid-column:2}.item .time{font-size:27px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-#glow{display:none}#tabs{flex:1}#tabs svg,#gear svg{display:none}main{padding-bottom:80px}
+#glow{display:none}#tabs{flex:1}#tabs svg,#gear svg,#find svg{display:none}main{padding-bottom:80px}
 .set{font-size:28px;margin:26px 0 10px}#settings p{max-width:75ch;margin:6px 0}
 #newer{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:4px max(16px,calc(50vw - 620px)) 8px;padding:10px 14px;border-radius:14px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--hot);flex:none}#newer span{flex:1 1 180px}
 .opts{background:var(--panel);border-radius:14px;overflow:hidden;margin:8px 0;max-width:640px}
@@ -118,12 +127,12 @@ details{border-top:2px solid #21401f;margin-top:22px}summary{font:400 28px/1 "Je
 #cnav i{font-style:normal;background:#ea6f82;color:#0b140b;border-radius:9px;padding:0 6px;margin-left:5px}
 #dayplan{display:none}
 @media(max-width:720px){
-  .mo,#left,#right,.bars,.wide,#tabs span,#gear span{display:none}#dayplan{display:block}
+  .mo,#left,#right,.bars,.wide,#tabs span,#gear span,#find span{display:none}#dayplan{display:block}
   header{padding-block:10px 6px;flex-wrap:nowrap}h1{font-size:30px}h2{font-size:32px}
   #tabs{position:fixed;inset:auto 0 0;z-index:8;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;background:var(--bg);border-top:1px solid #21401f}
   #tabs button,#tabs button[aria-current=true]{position:relative;border:0;border-radius:0;height:56px;padding:0;background:none;color:var(--ink);margin:0}
-  #gear{border:0;padding:0;width:44px;margin-right:-8px}#gear[aria-current=true]{background:none;color:var(--hot)}
-  #tabs svg,#gear svg{display:block;width:27px;height:27px;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+  #gear,#find{border:0;padding:0;width:44px}#gear{margin-right:-8px}#find{margin-left:auto}#gear[aria-current=true],#find[aria-current=true]{background:none;color:var(--hot)}
+  #tabs svg,#gear svg,#find svg{display:block;width:27px;height:27px;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
   #tabs button:active svg{transform:scale(.86)}#tabs button{-webkit-tap-highlight-color:transparent}
   /* The highlight is a window onto a second, dark set of icons. Both move by transform only, so nothing changes colour on its own and nothing flickers. */
   #glow{display:block;position:absolute;z-index:1;top:8px;left:0;width:calc(100%/var(--t));height:40px;clip-path:inset(0 calc(50% - 32px) round 20px);background:var(--hot);color:#001300;pointer-events:none;opacity:var(--o,1);transform:translateX(calc(var(--p)*100%))}
@@ -136,7 +145,7 @@ details{border-top:2px solid #21401f;margin-top:22px}summary{font:400 28px/1 "Je
   main{flex:1;min-height:0;position:relative;overflow:hidden;padding:0;margin-bottom:57px}
   main>section{position:absolute;inset:0;overflow:hidden auto;padding:0 16px 24px;box-sizing:border-box;touch-action:pan-y;overscroll-behavior:contain;background:var(--bg)}
   #status:not([hidden]){padding:16px}
-  #toast{bottom:68px;width:auto}
+  #toast{bottom:68px;width:auto;flex-wrap:wrap;gap:8px 12px}#toast span{flex:1 1 100%}
   .days{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;overflow:visible;padding:4px 0 8px}.days button{padding:6px 2px;font-size:15px}
   .head{margin:8px 0;align-items:center}.next{padding:18px;margin:8px 0 14px}.next .big{font-size:48px}
   #pick .head .row{display:grid;grid-template-columns:repeat(3,1fr);width:100%}#pick .head button{padding-inline:4px;font-size:15px}
@@ -151,7 +160,7 @@ details{border-top:2px solid #21401f;margin-top:22px}summary{font:400 28px/1 "Je
 }
 </style></head><body>
 <header><h1 id="title">40C3 talk picker</h1>
-<nav class="row" id="tabs" aria-label="Views"><button title="Today" aria-label="Today" data-view="now"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="b" d="M3 10.5 12 3l9 7.500V21h-6.500v-6.500h-5V21H3z"/></svg><span>Today</span></button><button title="Calendar" aria-label="Calendar" data-view="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="b" x="3" y="5" width="18" height="16" rx="3"/><path class="k" d="M3.500 10h17"/><path d="M8 2.500V6M16 2.500V6"/></svg><span>Calendar</span></button><button title="Pick talks" aria-label="Pick talks" data-view="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="b" x="3" y="3" width="18" height="18" rx="5"/><path class="k" d="M12 8v8M8 12h8"/></svg><span>Pick talks</span></button><button title="Workshops" aria-label="Workshops" data-view="workshops"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="b" d="M14.700 6.300a1 1 0 0 0 0 1.400l1.600 1.600a1 1 0 0 0 1.400 0l3.770-3.770a6 6 0 0 1-7.940 7.940l-6.910 6.910a2.120 2.120 0 0 1-3-3l6.910-6.910a6 6 0 0 1 7.940-7.940l-3.760 3.760z"/></svg><span>Workshops</span></button><button title="Conflicts" aria-label="Conflicts" data-view="conflicts" id="cnav" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="b" d="M13.500 2.500 4.500 13.500H11l-1 8 9.500-11.500H13z"/></svg><span>Conflicts</span><i></i></button><div id="glow" aria-hidden="true"><div></div></div></nav><button data-view="settings" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle class="b" cx="15" cy="7" r="3"/><circle class="b" cx="9" cy="17" r="3"/></svg><span>Settings</span></button></header>
+<nav class="row" id="tabs" aria-label="Views"><button title="Today" aria-label="Today" data-view="now"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="b" d="M3 10.5 12 3l9 7.500V21h-6.500v-6.500h-5V21H3z"/></svg><span>Today</span></button><button title="Calendar" aria-label="Calendar" data-view="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="b" x="3" y="5" width="18" height="16" rx="3"/><path class="k" d="M3.500 10h17"/><path d="M8 2.500V6M16 2.500V6"/></svg><span>Calendar</span></button><button title="Pick talks" aria-label="Pick talks" data-view="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="b" x="3" y="3" width="18" height="18" rx="5"/><path class="k" d="M12 8v8M8 12h8"/></svg><span>Pick talks</span></button><button title="Workshops" aria-label="Workshops" data-view="workshops"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="b" d="M14.700 6.300a1 1 0 0 0 0 1.400l1.600 1.600a1 1 0 0 0 1.400 0l3.770-3.770a6 6 0 0 1-7.940 7.940l-6.910 6.910a2.120 2.120 0 0 1-3-3l6.910-6.910a6 6 0 0 1 7.940-7.940l-3.760 3.760z"/></svg><span>Workshops</span></button><button title="Conflicts" aria-label="Conflicts" data-view="conflicts" id="cnav" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="b" d="M13.500 2.500 4.500 13.500H11l-1 8 9.500-11.500H13z"/></svg><span>Conflicts</span><i></i></button><div id="glow" aria-hidden="true"><div></div></div></nav><button id="find" title="Search" aria-label="Search" data-view="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg><span>Search</span></button><button data-view="settings" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle class="b" cx="15" cy="7" r="3"/><circle class="b" cx="9" cy="17" r="3"/></svg><span>Settings</span></button></header>
 <div id="newer" role="status" hidden></div>
 <main>
 <section id="pick" hidden>
@@ -169,9 +178,11 @@ details{border-top:2px solid #21401f;margin-top:22px}summary{font:400 28px/1 "Je
 <section id="conflicts" hidden></section>
 <section id="recommendations" hidden></section>
 <section id="plan" hidden></section>
+<section id="search" hidden></section>
+<section id="ratings" hidden></section>
 <section id="settings" hidden>
   <h2>Settings</h2>
-  <div class="opts" style="margin-top:14px"><button data-view="plan">My whole plan as a list</button></div>
+  <div class="opts" style="margin-top:14px"><button data-view="plan">My whole plan as a list</button><button data-view="ratings">How I liked the talks</button><button id="export">Export my data as JSON</button></div>
   <div id="phone" hidden><h3 class="set">On this phone</h3><div class="opts"><button id="allow" hidden>Allow notifications</button><button id="remind" aria-pressed="true">Talk reminders</button><label>Remind me before a talk<select id="lead"><option value="0">When to leave</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><button id="live" aria-pressed="true">Next talk on the lock screen</button><button id="preview">Preview the lock screen</button><button id="widget">Add the widget</button></div></div>
   <h3 class="set">Sync</h3>
   <p id="sync" class="dim">Your picks are saved in this browser.</p>
@@ -201,7 +212,7 @@ const nm=t=>NAMES[t]||t;
 const WORDS={ai:/\b(ai|ki|llms?|gpt|machine learning|sprachmodelle?)\b/i,exploits:/exploit|vulnerab|sicherheitslücke|\brce\b|0-?day/i,reversing:/revers/i,hardware:/hardware|chip|fpga|firmware|circuit/i,wireless:/wi-?fi|wlan|bluetooth|radio|\brf\b|gsm|5g/i,privacy:/privacy|datenschutz|gdpr|dsgvo/i,crypto:/crypto|krypto|encrypt|verschlüssel/i,policy:/\beu\b|gesetz|\blaw|regulat|politik/i,surveillance:/surveil|überwach|spyware/i,art:/\bart\b|kunst|artist/i,science:/science|wissenschaft|physi|research/i,community:/community|hackspace|hackerspace/i,maker:/\bdiy\b|build your own|basteln|selbst bauen/i,opensource:/open.?source/i,medicine:/medic|medizin|health/i,space:/satellit|space|rocket|rakete/i,game:/quiz|game ?show/i,climate:/climate|klima/i,mobility:/\btrain|bahn|\bauto|\bcar\b|vehicle/i};
 const BYTRACK={'Hardware':['hardware'],'Security and Hacking':['security'],'Science':['science'],'Art, Culture and Beauty':['art'],'Ethics, Society and Politics':['society','policy'],'Chaos Community Creations':['community'],'Entertainment':['fun']};
 const TIERS=['Blockbuster','Strong','Solid','Niche'];
-let notes=new Map(),talks=[],days=[],base=null,picks=store.get('picks',{}),skipped=store.get('skipped',{}),pos=store.get('pos',{}),breaks=store.get('breaks',{}),done=store.get('done',{}),accepted=store.get('accepted',{}),saved=JSON.stringify([picks,skipped,breaks,done,accepted]),recDay=null,undo=null,timer;
+let shops=[],notes=new Map(),talks=[],days=[],base=null,picks=store.get('picks',{}),skipped=store.get('skipped',{}),pos=store.get('pos',{}),breaks=store.get('breaks',{}),done=store.get('done',{}),accepted=store.get('accepted',{}),saved=JSON.stringify([picks,skipped,breaks,done,accepted]),recDay=null,undo=null,timer;
 
 function parse(json){
   const c=json?.schedule?.conference; if(!Array.isArray(c?.days)) throw Error('This is not a Fahrplan JSON: schedule.conference.days is missing.');
@@ -228,15 +239,23 @@ function use(p){
   $('title').textContent=(/40th|40C3/.test(p.title)?'40C3':p.title||'Fahrplan')+' talk picker';
   $('info').textContent=`${talks.length} talks, schedule version ${String(p.version).slice(0,60)}${p.cut?`. Main stages only: ${p.cut} events in other rooms are hidden`:''}.`;
 }
-const get=g=>talks.find(t=>t.guid===g), day=()=>days.find(d=>d.date===pos.day), overlap=(a,b)=>a!==b&&a.start<b.end&&b.start<a.end;
+const get=g=>talks.find(t=>t.guid===g)||shops.find(t=>t.guid===g), day=()=>days.find(d=>d.date===pos.day), overlap=(a,b)=>a!==b&&a.start<b.end&&b.start<a.end;
 const dname=(d,long)=>new Date(d+'T12:00').toLocaleDateString('en-GB',{weekday:long?'long':'short',day:'numeric',month:long?'long':'short'});
-const going=d=>talks.filter(t=>picks[t.guid]==='go'&&(!d||t.day===d)), rkey=r=>r[0].guid;
-// "done" is yes, no, or full if there was no room. A rating is part of it, for example yes:more, so older versions of the app keep it when syncing.
-const was=g=>String(done[g]||'').startsWith('yes'),out=g=>done[g]==='no'||done[g]==='full',rating=g=>was(g)?done[g].slice(4):'';
-const RATE={more:'More of this',good:'Good',deep:'Too deep',nope:'Not for me'};
+const going=d=>every().filter(t=>picks[t.guid]==='go'&&(!d||t.day===d)), rkey=r=>r[0].guid;
+// "done" is yes, no, or full if there was no room. The rating is part of it, for example yes:up.deep, so older versions of the app keep it when syncing.
+const was=g=>String(done[g]||'').startsWith('yes'),out=g=>done[g]==='no'||done[g]==='full';
+const MOODS={up:'Liked it',ok:'It was okay',down:'Not for me'},DEPTHS={basic:'Too basic',right:'Just right',deep:'Too deep'};
+const OLD={more:'up',good:'up',deep:'deep',nope:'down'};
+const rated=g=>{const w=was(g)?String(done[g]).slice(4).split('.').map(x=>OLD[x]||x):[];return {mood:w.find(x=>MOODS[x])||'',depth:w.find(x=>DEPTHS[x])||''}};
+const rateText=g=>{const {mood,depth}=rated(g);return [MOODS[mood],depth!=='right'&&DEPTHS[depth]].filter(Boolean).join(', ')};
+const every=()=>[...talks,...shops],laterName=t=>t.shop?'Maybe':'Watch later',GREY='#a4aea7';
+const CUP='<svg class="cup" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10.500h1.500a2.500 2.500 0 0 1 0 5H17M8 2.500v3M12.500 2.500v3"/></svg>';
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.700 5.800 6.300.8-4.600 4.400 1.200 6.300L12 17.200l-5.600 3.100 1.200-6.300L3 9.600l6.300-.8z"/></svg>';
+const FACE={up:'<path d="M7 10v11M15 6l-1 4h5.800a2 2 0 0 1 2 2.500l-2.300 7a2 2 0 0 1-2 1.500H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3l4.500-8A3 3 0 0 1 15 6z"/>',ok:'<circle cx="12" cy="12" r="9.500"/><path d="M8 15h8M9 9v.5M15 9v.5"/>',down:'<path d="M17 14V3M9 18l1-4H4.200a2 2 0 0 1-2-2.500l2.300-7a2 2 0 0 1 2-1.500H20a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3l-4.500 8A3 3 0 0 1 9 18z"/>'};
+const face=m=>`<svg viewBox="0 0 24 24" aria-hidden="true">${FACE[m]}</svg>`;
 let at=store.get('at',0),remote=null,sending=Promise.resolve();
 // "plan" repeats the talks and breaks ahead in plain form, so a phone app can schedule its notifications from it.
-const state=()=>({picks,skipped,breaks,done,accepted,at,plan:days.flatMap(d=>agenda(d.date)).map(x=>({kind:x.t?'talk':'break',start:new Date(x.start).toISOString(),end:new Date(x.end).toISOString(),title:x.t?x.t.title:x.b.label||'Break',room:x.t?x.t.room:'',color:x.t?x.t.color:'#ebedf0',guid:x.t?.guid||'',attended:x.t?was(x.t.guid)?'yes':out(x.t.guid)?'no':'':'',leave:x.t?new Date(leave(x.t).at).toISOString():'',conflict:clashes(x.t||x.b).length>0}))});
+const state=()=>({picks,skipped,breaks,done,accepted,at,plan:days.flatMap(d=>agenda(d.date)).map(x=>({kind:x.t?'talk':'break',start:new Date(x.start).toISOString(),end:new Date(x.end).toISOString(),title:x.t?x.t.title:x.b.label||'Break',room:x.t?x.t.room:'',color:x.t?x.t.color:GREY,guid:x.t?.guid||'',attended:x.t?was(x.t.guid)?'yes':out(x.t.guid)?'no':'':'',leave:x.t?new Date(leave(x.t).at).toISOString():'',conflict:clashes(x.t||x.b).length>0}))});
 const agenda=d=>[...going(d).map(t=>({start:t.start,end:t.end,t})),...breaksOn(d).map((b,i)=>({start:b.start,end:b.end,b,i}))].sort((a,b)=>a.start-b.start);
 const save=()=>{store.set('pos',pos);const now=JSON.stringify([picks,skipped,breaks,done,accepted]);if(now===saved)return;saved=now;at=Date.now();keep();push();shareSoon()};
 const keep=()=>{store.set('picks',picks);store.set('skipped',skipped);store.set('breaks',breaks);store.set('done',done);store.set('accepted',accepted);store.set('at',at)};
@@ -290,26 +309,30 @@ const lang=t=>({de:'German',en:'English'})[t.lang]||t.lang||'';
 function toast(msg,back,decide){clearTimeout(timer);undo=back;$('toast').innerHTML=`<span>${esc(msg)}</span>${decide?'<button data-view="conflicts">Choose now</button>':''}${back?'<button id="undo">Undo</button>':''}`;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,7000)}
 // Everything planned that overlaps x: other "I'll go" talks and breaks.
 const xkey=x=>x.guid||'b'+x.start,pair=(a,b)=>[xkey(a),xkey(b)].sort().join('|');
-const clashes=x=>[...going(),...Object.values(breaks).flat()].filter(o=>o!==x&&!out(o.guid)&&!out(x.guid)&&overlap(o,x)&&!accepted[pair(o,x)]), shared=(a,b)=>Math.round((Math.min(a.end,b.end)-Math.max(a.start,b.start))/6e4);
+// Exhibitions and open spaces run for hours. You drop by when it suits you, so they are no conflict.
+const openEnd=x=>!!x.shop&&x.mins>=240;
+const clashes=x=>openEnd(x)?[]:[...going(),...Object.values(breaks).flat()].filter(o=>o!==x&&!out(o.guid)&&!out(x.guid)&&overlap(o,x)&&!openEnd(o)&&!accepted[pair(o,x)]), shared=(a,b)=>Math.round((Math.min(a.end,b.end)-Math.max(a.start,b.start))/6e4);
 // Groups of planned entries that overlap each other, in time order.
 function clashGroups(){
   const left=new Set([...going(),...Object.values(breaks).flat()].filter(x=>clashes(x).length).sort((a,b)=>a.start-b.start)),out=[];
   while(left.size){const g=[left.values().next().value];left.delete(g[0]);for(let i=0;i<g.length;i++)for(const o of clashes(g[i]))if(left.delete(o))g.push(o);out.push(g.sort((a,b)=>a.start-b.start))}
   return out;
 }
+// Names a few entries, for messages that have to stay short.
+const few=(l,f=x=>x)=>{const c=x=>{const n=x.title||x.label||'Break';return f(n.length>44?n.slice(0,42).trim()+'…':n,x)};return l.length>3?`${l.slice(0,2).map(c).join(', ')} and ${l.length-2} more`:l.map(c).join(', ')};
 const clashCount=()=>clashGroups().length;
 // The user decided for one: the overlapping talks go to "Watch later", an overlapping break is removed.
 function only(key){
   const before=snap(),x=get(key)||Object.values(breaks).flat().find(b=>'b'+b.start===key); if(!x) return;
   const hit=clashes(x); if(x.guid) picks[x.guid]='go';
   hit.forEach(o=>{if(o.guid)picks[o.guid]='later'}); breaks=Object.fromEntries(Object.entries(breaks).map(([d,l])=>[d,l.filter(b=>!hit.includes(b))]));
-  save();render();toast(`Going with ${x.title||x.label||'Break'}.${hit.length?` Changed: ${hit.map(o=>o.title||o.label||'Break').join(', ')}.`:''}`,before);
+  save();render();toast(`Going with ${x.title||x.label||'Break'}.${hit.length?` Changed: ${few(hit)}.`:''}`,before);
 }
 function choose(g,kind){
   const t=get(g),before=snap(); if(!t) return;
   if(picks[g]===kind) delete picks[g]; else{
     picks[g]=kind;
-    if(kind==='go'){const m=clashes(t).map(x=>`${x.title||x.label||'Break'} (${shared(x,t)} min)`); if(m.length) toast(`Overlaps ${m.join(', ')}. Both stay in your plan.`,before,1)}
+    if(kind==='go'){const m=clashes(t); if(m.length) toast(`Overlaps ${few(m,(n,x)=>`${n} (${shared(x,t)} min)`)}. ${m.length>1?'All':'Both'} stay in your plan.`,before,1)}
   }
   save();render();
 }
@@ -321,7 +344,7 @@ const clock=ms=>new Date(ms+zone()).toISOString().slice(11,16), midnight=d=>Date
 function addBreak(d,start,end,label='Break'){
   const b={start,end,label},before=snap(),hit=going(d).filter(t=>overlap(t,b));
   breaks={...breaks,[d]:[...breaksOn(d),b].sort((x,y)=>x.start-y.start)};
-  save();toast(`${label} from ${clock(start)} to ${clock(end)} added.${hit.length?` It overlaps ${hit.map(t=>t.title).join(', ')}.`:''}`,before,hit.length);
+  save();toast(`${label} from ${clock(start)} to ${clock(end)} added.${hit.length?` It overlaps ${few(hit)}.`:''}`,before,hit.length);
 }
 function gaps(d){
   const l=talks.filter(t=>t.day===d),busy=[...going(d),...breaksOn(d)].sort((a,b)=>a.start-b.start),out=[];let at=l[0].start;
@@ -330,16 +353,16 @@ function gaps(d){
 }
 const small=matchMedia('(max-width:720px)');small.addEventListener('change',()=>talks.length&&render());
 const dtab=d=>{const [a,b,...c]=dname(d).split(' ');return `${esc(a)} ${esc(b)}<span class="mo"> ${esc(c.join(' '))}</span>`};
-const line=x=>{const t=x.guid&&x,on=!t||picks[t.guid]==='go',s=t&&(was(t.guid)?RATE[rating(t.guid)]||'Attended':done[t.guid]==='full'?'Too full':out(t.guid)?'Missed':on?'':'Watch later'),tag=t?'button':'div';
-  return `<${tag} class="line ${on?'':'off'}" ${t?`data-open="${esc(t.guid)}"`:''} style="--c:${t?t.color:'var(--ink)'}"><span class="time">${clock(x.start)}</span><span><b>${esc(x.title||x.label||'Break')}</b><small>${esc([x.room,'until '+clock(x.end),s].filter(Boolean).join(', '))}${on&&clashes(x).length?' <em>Conflict</em>':''}</small></span></${tag}>`};
+const line=x=>{const t=x.guid&&x,on=!t||picks[t.guid]==='go',s=t&&(was(t.guid)?rateText(t.guid)||'Attended':done[t.guid]==='full'?'Too full':out(t.guid)?'Missed':on?'':laterName(t)),tag=t?'button':'div';
+  return `<${tag} class="line ${on?'':'off'}" ${t?`data-open="${esc(t.guid)}"`:''} style="--c:${t?t.color:GREY}"><span class="time">${clock(x.start)}</span><span><b>${t?'':CUP+' '}${esc(x.title||x.label||'Break')}</b><small>${esc([t?.shop?'Workshop':'',x.room,'until '+clock(x.end),s].filter(Boolean).join(', '))}${on&&clashes(x).length?' <em>Conflict</em>':''}</small></span></${tag}>`};
 const tools='<button data-view="shuffle" class="main">Shuffle my day</button><button data-sug="1">Suggest talks</button><button id="lunch">Find time for lunch</button><button id="addbreak">Add a break</button>';
 function calView(){
-  const d=day(),l=talks.filter(t=>t.day===d.date),rooms=[...new Set(l.map(t=>t.room))].sort(),h0=Math.floor((Math.min(...l.map(t=>t.start),...breaksOn(d.date).map(b=>b.start))-midnight(d.date))/36e5)*36e5+midnight(d.date),end=Math.max(...l.map(t=>t.end)),PX=small.matches?1.7:1.9,T=Date.now(),
+  const d=day(),l=talks.filter(t=>t.day===d.date),rooms=[...new Set(l.map(t=>t.room))].sort(),h0=Math.floor((Math.min(...l.map(t=>t.start),...agenda(d.date).map(b=>b.start))-midnight(d.date))/36e5)*36e5+midnight(d.date),end=Math.max(...l.map(t=>t.end),...agenda(d.date).map(b=>b.end)),PX=small.matches?1.7:1.9,T=Date.now(),
     lane=x=>{const m=[...going(d.date),...breaksOn(d.date)].sort((a,b)=>a.start-b.start||a.end-b.end),ends=[],at=new Map();m.forEach(q=>{let i=ends.findIndex(e=>e<=q.start);if(i<0)i=ends.length;ends[i]=q.end;at.set(q,i)});const near=m.filter(q=>q===x||overlap(q,x)),n=Math.max(...near.map(q=>at.get(q)))+1;return n>1?`;left:calc(${at.get(x)/n*100}% + 3px);right:calc(${(1-(at.get(x)+1)/n)*100}% + 3px)`:''},
     box=t=>`top:${((t.start-h0)/MIN*PX).toFixed(1)}px;height:${((t.end-t.start)/MIN*PX-3).toFixed(1)}px`,
-    ev=(t,c='',mine)=>`<button class="ev ${picks[t.guid]||''} ${mine&&clashes(t).length?'hit':''} ${t.end<T?'past':''}" aria-label="${esc(t.title+', '+t.at+', '+t.room)}" data-open="${esc(t.guid)}" style="--c:${t.color};${box(t)}${mine?lane(t):''}" title="${esc(t.title)}">${small.matches&&!mine?'':`<span style="--l:${Math.max(1,Math.floor(((t.end-t.start)/MIN*PX-28)/17))}">${esc(t.title)}</span><small>${done[t.guid]==='yes'?'Attended, ':done[t.guid]==='no'?'Missed, ':''}${t.at}${c}</small>`}</button>`,
+    ev=(t,c='',mine)=>`<button class="ev ${picks[t.guid]||''} ${mine&&clashes(t).length?'hit':''} ${t.end<T?'past':''}" aria-label="${esc(t.title+', '+t.at+', '+t.room)}" data-open="${esc(t.guid)}" style="--c:${t.color};${box(t)}${mine?lane(t):''}" title="${esc(t.title)}">${small.matches&&!mine?'':`<span style="--l:${Math.max(1,Math.floor(((t.end-t.start)/MIN*PX-28)/17))}">${esc(t.title)}</span><small>${was(t.guid)?'Attended, ':out(t.guid)?'Missed, ':''}${t.at}${c}</small>`}</button>`,
     nl=T>h0&&T<end?`<i class="nl" style="top:${((T-h0)/MIN*PX).toFixed(1)}px"></i>`:'',
-    me=`<div class="col me">${nl}${going(d.date).map(t=>ev(t,', '+esc(t.room),1)).join('')}${breaksOn(d.date).map((b,i)=>`<button class="ev break ${clashes(b).length?'hit':''}" data-break="${i}" style="${box(b)}${lane(b)}">${esc(b.label||'Break')}<small>${clock(b.start)} to ${clock(b.end)}</small></button>`).join('')}${gaps(d.date).map(g=>`<button class="ev free" data-free="${g.start}" data-end="${g.end}" style="${box(g)}">Free<small>${clock(g.start)}, ${Math.round((g.end-g.start)/MIN)} min</small></button>`).join('')}</div>`,
+    me=`<div class="col me">${nl}${going(d.date).map(t=>ev(t,', '+esc(t.room),1)).join('')}${breaksOn(d.date).map((b,i)=>`<button class="ev break ${clashes(b).length?'hit':''}" data-break="${i}" style="${box(b)}${lane(b)}"><b>${CUP}${esc(b.label||'Break')}</b><small>${clock(b.start)} to ${clock(b.end)}</small></button>`).join('')}${gaps(d.date).map(g=>`<button class="ev free" data-free="${g.start}" data-end="${g.end}" style="${box(g)}">Free<small>${clock(g.start)}, ${Math.round((g.end-g.start)/MIN)} min</small></button>`).join('')}</div>`,
     lanes=rooms.map(q=>`<div class="col lane">${small.matches?'':nl}${l.filter(t=>t.room===q).map(t=>ev(t)).join('')}${small.matches?nl:''}</div>`).join(''),heads=rooms.map(q=>`<b class="lane">${esc(q)}</b>`).join('');
   const old=$('cal'),x=old?.dataset.d===d.date?[old.scrollLeft,old.scrollTop]:null,hours=[];for(let h=h0;h<=end;h+=36e5)hours.push(h);
   $('calendar').innerHTML=`<div class="scroll days">${days.map(q=>`<button data-calday="${esc(q.date)}" aria-current="${q===d}">${dtab(q.date)}</button>`).join('')}</div>
@@ -357,7 +380,7 @@ function lunch(){
   shuf={i:0};go('shuffle');toast('No free half hour around noon. Here are ways to make room.');
 }
 function open(g){
-  const t=get(g);if(!t)return;const other=talks.filter(o=>o.day===t.day&&overlap(o,t));
+  const t=get(g);if(!t)return;if(t.shop)return openShop(g);const other=talks.filter(o=>o.day===t.day&&overlap(o,t));
   $('dlg').innerHTML=`<h3>${esc(t.title)}</h3>${where(t)}${picks[t.guid]==='go'&&!done[t.guid]?leaveNote(t):''}<p class="dim">${esc([lang(t),t.who,t.norec?'not recorded':''].filter(Boolean).join(', '))}</p><p>${tier(t)}</p><p>${esc(t.n?.short||'')}</p><p lang="${esc(t.lang)}">${esc(t.n?.long||t.abs)}</p>${t.n?.why?`<p class="dim">${esc(t.n.why)}</p>`:''}<div class="row">${acts(t)}<button data-close>Close</button></div>${other.length?`<p><b>At the same time</b></p><div class="alts">${other.map(o=>`<button data-alt="${esc(o.guid)}" style="--c:${o.color}">${esc(o.title)}<br><span class="dim">${esc([o.at,o.room,{go:"I'll go",later:'Watch later'}[picks[o.guid]]].filter(Boolean).join(', '))}</span></button>`).join('')}</div>`:''}`;
   $('dlg').scrollTop=0;
   if(!$('dlg').open)$('dlg').showModal();
@@ -373,8 +396,8 @@ function breakForm(i,start,len){
 // Shuffle: every sensible combination of the talks wanted on a day (picked or on "Watch later"), best first.
 let shuf={mode:'fav',i:0};
 function options(d,mode,meal){
-  const T=Date.now(),want=talks.filter(t=>t.day===d&&picks[t.guid]),fixed=want.filter(t=>picks[t.guid]==='go'&&(was(t.guid)||t.start<=T)),br=breaksOn(d);
-  const pool=want.filter(t=>t.start>T&&!done[t.guid]&&![...fixed,...br].some(x=>overlap(x,t))).sort((a,b)=>a.end-b.end);
+  const T=Date.now(),want=every().filter(t=>t.day===d&&picks[t.guid]),fixed=want.filter(t=>picks[t.guid]==='go'&&(t.shop||was(t.guid)||t.start<=T)),br=breaksOn(d);
+  const pool=want.filter(t=>!t.shop&&t.start>T&&!done[t.guid]&&![...fixed.filter(x=>!openEnd(x)),...br].some(x=>overlap(x,t))).sort((a,b)=>a.end-b.end);
   const like=t=>(picks[t.guid]==='go'?6:2)+(t.norec?1.5:0)+t.score/10,w=t=>(mode==='most'?10+like(t)/10:like(t))+(shuf.pin?.[t.guid]?1000:0);
   const m=midnight(d),lunches=[];
   if(meal&&!br.some(b=>b.start>=m+11.5*36e5&&b.start<m+15*36e5)) for(let q=0;q<=39;q++){const b={start:m+11.5*36e5+q*5*MIN,label:'Lunch'};b.end=b.start+45*MIN;if(b.start>T&&!fixed.some(t=>overlap(t,b)))lunches.push(b)}
@@ -395,7 +418,7 @@ function shuffleView(){
   const pin=t=>`<button data-pin="${esc(t.guid)}">Must have</button>`,pinned=pool.filter(t=>shuf.pin?.[t.guid]);
   const total=o.l.length+fixed.length,was=cur.length+fixed.length,li=t=>`${t.at} ${esc(t.title)}`,why=t=>{const x=[...o.l,...fixed].find(q=>overlap(q,t));return x?`overlaps ${esc(x.title)}`:o.meal&&overlap(o.meal,t)?'overlaps lunch':'overlaps a break'};
   const rows=[...o.l,...fixed].map(t=>({at:t.start,h:`<div class="item" style="--c:${t.color}"><div class="time">${t.at}</div><div><h3>${esc(t.title)}</h3><p class="dim">${esc(t.room)}, until ${clock(t.end)}</p></div><div>${add.includes(t)?'<span class="tier t0">New</span>':''}</div></div>`}));
-  for(const b of [...breaksOn(d.date),...(o.meal?[o.meal]:[])]) rows.push({at:b.start,h:`<div class="item" style="--c:var(--ink)"><div class="time">${clock(b.start)}</div><div><h3>${esc(b.label||'Break')}</h3><p class="dim">Until ${clock(b.end)}</p></div><div>${b===o.meal?'<span class="tier t0">New</span>':''}</div></div>`});
+  for(const b of [...breaksOn(d.date),...(o.meal?[o.meal]:[])]) rows.push({at:b.start,h:`<div class="item" style="--c:${GREY}"><div class="time">${clock(b.start)}</div><div><h3>${CUP} ${esc(b.label||'Break')}</h3><p class="dim">Until ${clock(b.end)}</p></div><div>${b===o.meal?'<span class="tier t0">New</span>':''}</div></div>`});
   el.innerHTML=top+`<div class="head"><div><h2>${total} talks${o.meal||breaksOn(d.date).length?' and a break':''}</h2><p class="dim">Option ${shuf.i+1} of ${out.length}. Your plan now has ${was} ${was===1?'talk':'talks'}.</p></div><div class="row"><button id="again" ${out.length<2?'disabled':''}>Shuffle</button><button id="apply" class="main" ${add.length||drop.length||o.meal?'':'disabled'}>Use this plan</button></div></div>
   <div class="row"><button data-mode="fav" aria-pressed="${shuf.mode!=='most'}">Favourites first</button><button data-mode="most" aria-pressed="${shuf.mode==='most'}">Most talks</button><button id="meals" aria-pressed="${meal}">Keep 45 min for lunch</button></div>
   ${pinned.length?`<div class="row" style="margin-top:10px"><span>Must have:</span>${pinned.map(t=>`<button data-pin="${esc(t.guid)}" aria-pressed="true">${esc(t.title.slice(0,40))} ×</button>`).join('')}</div>`:''}
@@ -412,13 +435,13 @@ function apply(){
 // Conflicts: one at a time, every way to solve it, best suggestion first.
 let cpos=0,ctotal=0;
 function solutions(g){
-  const {p,idf}=profile(),fit=t=>t.guid?t.tags.reduce((q,k)=>q+(p[k]||0)*idf(k),0):0,top=Math.max(1,...g.map(fit)),val=x=>x.guid?x.score+(x.norec?4:0)+2*fit(x)/top:9,sets=[];
-  (function walk(i,cur){if(i===g.length){if(g.every(x=>cur.includes(x)||cur.some(c=>clashes(x).includes(c))))sets.push(cur);return}
+  const {p,idf}=profile(),fit=t=>t.guid?t.tags.reduce((q,k)=>q+(p[k]||0)*idf(k),0):0,top=Math.max(1,...g.map(fit)),val=x=>x.shop?11:x.guid?x.score+(x.norec?4:0)+2*fit(x)/top:9,sets=[];
+  (function walk(i,cur){if(sets.length>=3000)return;if(i===g.length){if(g.every(x=>cur.includes(x)||cur.some(c=>clashes(x).includes(c))))sets.push(cur);return}
     if(!cur.some(c=>clashes(g[i]).includes(c)))walk(i+1,[...cur,g[i]]);walk(i+1,cur)})(0,[]);
   return sets.map(l=>({l,v:l.reduce((q,x)=>q+val(x),0)})).sort((a,b)=>b.v-a.v).slice(0,4).map(x=>x.l);
 }
 function because(l,rest){
-  const lost=rest.filter(x=>!l.includes(x)),rare=l.find(x=>x.norec); if(rare&&!lost.some(x=>x.norec)) return `“${rare.title}” is not recorded, the rest is.`;
+  const lost=rest.filter(x=>!l.includes(x)),rare=l.find(x=>x.norec&&!x.shop); if(rare&&!lost.some(x=>x.norec)) return `“${rare.title}” is not recorded, the rest is.`;
   if(l.length>lost.length) return `You see ${l.length} instead of ${lost.length}.`;
   const best=q=>Math.min(...q.filter(x=>x.guid&&x.tier>=0).map(x=>x.tier),9); if(best(l)<best(lost)) return `Rated higher: ${TIERS[best(l)]}.`;
   return 'Closest to your other picks and ratings.';
@@ -429,12 +452,12 @@ function conflictView(){
     const bare=days.filter(d=>going(d.date).length&&!breaksOn(d.date).some(b=>b.start>=midnight(d.date)+11.5*36e5&&b.start<midnight(d.date)+15.5*36e5));ctotal=0;
     el.innerHTML=`<div class="empty"><h2>No conflicts left</h2><p style="margin:12px 0 18px">Every talk in your plan has its own time.${bare.length?` You still have no lunch on ${bare.map(d=>dname(d.date,1).split(' ')[0]).join(', ')}.`:''}</p><div class="row">${bare.map(d=>`<button data-eat="${esc(d.date)}">Find lunch on ${esc(dname(d.date,1).split(' ')[0])}</button>`).join('')}<button class="main" data-view="calendar">Open the calendar</button></div></div>`;return}
   cpos%=gs.length;const g=gs[cpos],opts=solutions(g),nm=x=>x.title||x.label||'Break',worst=Math.max(...g.flatMap(x=>clashes(x).map(o=>shared(x,o)))),d=days.find(q=>q.date===g[0].day)||days.findLast(q=>midnight(q.date)<=g[0].start);
-  const card=x=>`<div class="card" style="--c:${x.guid?x.color:'#ebedf0'}"><div class="top"><b>${esc(dname(d.date).split(' ')[0])} ${clock(x.start)} to ${clock(x.end)}</b>${navPill(x.room)}</div><h3>${esc(nm(x))}</h3>${x.guid?`<p>${esc(x.n?.short||x.abs.slice(0,140))}</p><p class="who">${esc(x.who)}</p><div>${tier(x)}${x.norec?' <b>Not recorded</b>':''}</div><div class="row"><button data-open="${esc(x.guid)}">Details</button></div>`:''}</div>`;
+  const card=x=>`<div class="card" style="--c:${x.guid?x.color:GREY}"><div class="top"><b>${esc(dname(d.date).split(' ')[0])} ${clock(x.start)} to ${clock(x.end)}</b>${navPill(x.room)}</div><h3>${esc(nm(x))}</h3>${x.guid?`<p>${esc(x.n?.short||x.abs.slice(0,140))}</p><p class="who">${esc(x.who)}</p><div>${x.shop?'<span class="tier t3">Workshop</span>':tier(x)+(x.norec?' <b>Not recorded</b>':'')}</div><div class="row"><button data-open="${esc(x.guid)}">Details</button></div>`:''}</div>`;
   const dayOf=g=>days.find(q=>q.date===g[0].day)||days.findLast(q=>midnight(q.date)<=g[0].start)||days[0],per=days.map(q=>({q,i:gs.findIndex(x=>dayOf(x)===q),n:gs.filter(x=>dayOf(x)===q).length}));
   el.innerHTML=`<div class="scroll days">${per.map(({q,i,n})=>`<button data-cday="${i}" aria-current="${q===d}" ${n?'':'disabled'} aria-label="${esc(dname(q.date,1))}, ${n} ${n===1?'conflict':'conflicts'}">${dtab(q.date)}${n?` <i class="n">${n}</i>`:''}</button>`).join('')}</div>
   <div class="head"><div><h2>${esc(dname(d.date,1))}</h2><p class="dim">Where do you want to go? ${clock(g[0].start)} to ${clock(Math.max(...g.map(x=>x.end)))}. ${gs.length} ${gs.length===1?'conflict':'conflicts'} left.</p></div>${gs.length>1?'<button id="cskip">Decide later</button>':''}</div>
   <div class="prog" style="--v:${Math.round((ctotal-gs.length)/ctotal*100)}%"></div>
-  <div class="duel">${opts.map((l,i)=>`<div class="side ${i?'':'best'}">${i?'':`<p><b>My suggestion.</b> ${esc(because(l,g))}</p>`}${l.map(card).join('')}<div class="end"><button class="main" data-solve="${i}">Go to ${l.length>1?'these '+l.length:'this one'}</button><div class="lost"><b>You would miss</b><ul>${g.filter(x=>!l.includes(x)).map(x=>`<li style="--c:${x.guid?x.color:'#ebedf0'}">${clock(x.start)} ${esc(nm(x))}<small>${x.guid?x.norec?'<b>Not recorded</b>':'Moves to Watch later':'Is removed'}</small></li>`).join('')}</ul></div></div></div>`).join('')}</div>
+  <div class="duel">${opts.map((l,i)=>`<div class="side ${i?'':'best'}">${i?'':`<p><b>My suggestion.</b> ${esc(because(l,g))}</p>`}${l.map(card).join('')}<div class="end"><button class="main" data-solve="${i}">Go to ${l.length>1?'these '+l.length:'this one'}</button><div class="lost"><b>You would miss</b><ul>${g.filter(x=>!l.includes(x)).map(x=>`<li style="--c:${x.guid?x.color:GREY}">${clock(x.start)} ${esc(nm(x))}<small>${x.guid?x.norec?'<b>Not recorded</b>':`Moves to ${laterName(x)}`:'Is removed'}</small></li>`).join('')}</ul></div></div></div>`).join('')}</div>
   <div class="row"><button id="keepall">Keep ${g.length>2?'all':'both'}, I'll leave early or come late</button><span class="dim">They overlap by up to ${worst} min.</span></div>`;
   el.now={g,opts};
 }
@@ -442,7 +465,7 @@ function solve(i){
   const {g,opts}=$('conflicts').now,before=snap();
   if(i<0){accepted={...accepted};g.forEach(x=>clashes(x).forEach(o=>accepted[pair(x,o)]=1));save();render();return toast('Both stay in your plan.',before)}
   const l=opts[i],lost=g.filter(x=>!l.includes(x));lost.forEach(x=>{if(x.guid)picks[x.guid]='later'});
-  breaks=Object.fromEntries(Object.entries(breaks).map(([d,q])=>[d,q.filter(b=>!lost.includes(b))]));save();render();toTop();toast(`Going to ${l.map(x=>x.title||x.label||'Break').join(' and ')}.`,before);
+  breaks=Object.fromEntries(Object.entries(breaks).map(([d,q])=>[d,q.filter(b=>!lost.includes(b))]));save();render();toTop();toast(`Going to ${few(l)}.`,before);
 }
 
 // Now: where to be, what to confirm and what else is on.
@@ -450,16 +473,16 @@ const mins=ms=>{const n=Math.max(0,Math.ceil(ms/MIN));return n<60?`${n} min`:n<1
 const folds={ask:false,ideas:false};
 $('now').addEventListener('toggle',e=>{if(e.target.dataset?.fold)folds[e.target.dataset.fold]=e.target.open},true);
 function nowView(){
-  const T=Date.now(),all=days.flatMap(d=>agenda(d.date)),open=all.filter(x=>x.t?!out(x.t.guid):true),cur=open.find(x=>x.start<=T&&x.end>T),nxt=open.find(x=>x.start>T);
-  const ask=going().filter(t=>t.end<=T&&(!done[t.guid]||done[t.guid]==='yes'&&t.end>T-24*36e5)).reverse(),until=Math.min(nxt?nxt.start:Infinity,T+120*MIN),name=x=>x.t?x.t.title:x.b.label||'Break';
+  const T=Date.now(),all=days.flatMap(d=>agenda(d.date)),open=all.filter(x=>x.t?!out(x.t.guid):true),live=open.filter(x=>x.start<=T&&x.end>T),cur=live.find(x=>!(x.t&&openEnd(x.t)))||live[0],nxt=open.find(x=>x.start>T);
+  const ask=going().filter(t=>t.end<=T&&(!done[t.guid]||was(t.guid)&&!rated(t.guid).mood&&t.end>T-24*36e5)).sort((a,b)=>b.start-a.start),until=Math.min(nxt?nxt.start:Infinity,T+120*MIN),name=x=>x.t?x.t.title:x.b.label||'Break';
   const rest=x=>clashes(x.t||x.b).filter(o=>o.end>T),also=(x,live)=>x?open.filter(o=>o!==x&&(live?o.start<=T&&o.end>T:o.start>T&&overlap(o,x))):[];
-  const box=(x,live)=>`<div class="next" style="--c:${x.t?x.t.color:'var(--ink)'}"><p>${live?`Now, until ${clock(x.end)}`:`Next, in ${mins(x.start-T)}${x.start-T>12*36e5?`, ${new Date(x.start+zone()).toLocaleDateString('en-GB',{weekday:'long',timeZone:'UTC'})}`:''} at ${clock(x.start)}`}</p><div class="big">${esc(x.t?x.t.room:name(x))}</div>${x.t?`<h3>${esc(x.t.title)}</h3>${rest(x).length?`<p style="margin-bottom:12px">Conflicts with ${rest(x).map(o=>`“${esc(o.title||o.label||'Break')}”`).join(', ')}</p>`:''}${live?'':leaveNote(x.t,T)}<div class="row">${rest(x).length?`<button data-only="${esc(x.t.guid)}">Go only here</button>`:''}${navBtn(x.t.room)}<button data-open="${esc(x.t.guid)}">Details</button>${live?been(x.t):''}</div>`:''}</div>`;
+  const box=(x,live)=>`<div class="next" style="--c:${x.t?x.t.color:GREY}"><p>${x.t?'':CUP+' '}${live?`Now, until ${clock(x.end)}`:`Next, in ${mins(x.start-T)}${x.start-T>12*36e5?`, ${new Date(x.start+zone()).toLocaleDateString('en-GB',{weekday:'long',timeZone:'UTC'})}`:''} at ${clock(x.start)}`}</p><div class="big">${esc(x.t?x.t.room:name(x))}</div>${x.t?`<h3>${esc(x.t.title)}</h3>${rest(x).length?`<p style="margin-bottom:12px">Conflicts with ${rest(x).map(o=>`“${esc(o.title||o.label||'Break')}”`).join(', ')}</p>`:''}${live?'':leaveNote(x.t,T)}<div class="row">${rest(x).length?`<button data-only="${esc(x.t.guid)}">Go only here</button>`:''}${navBtn(x.t.room)}<button data-open="${esc(x.t.guid)}">Details</button>${live?been(x.t):''}</div>`:''}</div>`;
   const {p,idf}=profile(),fit=t=>t.tags.reduce((s,k)=>s+(p[k]||0)*idf(k),0),busy=cur&&!(cur.t&&out(cur.t.guid));
   const ideas=talks.filter(t=>picks[t.guid]!=='go'&&!done[t.guid]&&t.start>=T-10*MIN&&t.start<=T+90*MIN).map(t=>({t,ok:!all.some(x=>overlap(x.t||x.b,t)),s:(picks[t.guid]==='later'?1e6:0)+fit(t)})).sort((a,b)=>b.ok-a.ok||b.s-a.s).slice(0,4);
   const shown=new Set([cur,nxt,...(cur?also(cur,1):[]),...also(nxt)]),dayEnd=nxt?midnight(new Date(nxt.start+zone()-6*36e5).toISOString().slice(0,10))+30*36e5:0,rest2=nxt?all.filter(x=>x.start>=nxt.start&&x.start<dayEnd&&!shown.has(x)):[];
   $('now').innerHTML=`${cur?[cur,...also(cur,1)].map(x=>box(x,1)).join(''):''}${nxt?[nxt,...also(nxt)].map(x=>box(x)).join(''):cur?'':'<div class="empty"><h2>Nothing planned</h2><p style="margin:12px 0 18px">Pick talks or look at your recommendations.</p><button class="main" data-view="recommendations">See recommendations</button></div>'}
   ${rest2.length?`<h2 class="sub">After that</h2>${rest2.map(x=>line(x.t||x.b)).join('')}`:''}
-  ${ask.length?`<details data-fold="ask" ${folds.ask?'open':''}><summary>How was it? (${ask.length})</summary>${ask.map(t=>`<div class="item" style="--c:${t.color}"><div class="time">${t.at}</div><div><h3>${esc(t.title)}</h3><p class="dim">${esc(t.room)}</p></div><div class="row">${was(t.guid)?rate(t):been(t)}</div></div>`).join('')}</details>`:''}
+  ${ask.length?`<details data-fold="ask" ${folds.ask?'open':''}><summary>How was it? (${ask.length})</summary>${ask.map(t=>`<div class="item" style="--c:${t.color}"><div class="time">${t.at}</div><div><h3>${esc(t.title)}</h3><p class="dim">${esc(t.room)}</p></div><div class="row ask">${moods(t)}<button data-sheet="${esc(t.guid)}">More</button></div></div>`).join('')}<button data-view="ratings" style="margin-top:12px">All my ratings</button></details>`:''}
   ${ideas.length?`<details data-fold="ideas" ${folds.ideas?'open':''}><summary>Also starting soon (${ideas.length})</summary>${ideas.map(({t,ok})=>`<div class="item" style="--c:${t.color}"><div class="time">${t.at}</div><div><h3>${esc(t.title)}</h3><p>${esc(t.n?.short||'')}</p><p class="why">${ok?'Fits your plan':'Overlaps your plan'}${picks[t.guid]==='later'?', on your Watch later list':''}</p><p class="dim">${esc(t.room)}</p></div><div class="row"><button data-fill="${esc(t.guid)}">${ok?'Go here':'Go here instead'}</button></div></div>`).join('')}</details>`:''}`;
 }
 setInterval(()=>{if(view==='now'&&talks.length&&!document.hidden&&!$('now').contains(document.activeElement))render()},30000);
@@ -482,23 +505,38 @@ function pickView(){
   if(key) [...$('deck').querySelectorAll('[data-act]')].find(b=>b.dataset.g===key[0]&&b.dataset.act===key[1])?.focus({preventScroll:true});
   detail();
 }
-const acts=(t,card)=>`<button data-act="go" data-g="${esc(t.guid)}" aria-pressed="${picks[t.guid]==='go'}">I'll go</button><button data-act="later" data-g="${esc(t.guid)}" aria-pressed="${picks[t.guid]==='later'}">Watch later</button>${!card&&t.start<=Date.now()?been(t)+(was(t.guid)?rate(t):''):''}`;
-const been=t=>[['yes','I was there'],['full','Too full'],['no','Missed it']].map(([v,l])=>`<button data-been="${v}" data-g="${esc(t.guid)}" aria-pressed="${v==='yes'?was(t.guid):done[t.guid]===v}">${l}</button>`).join('');
-const rate=t=>Object.entries(RATE).map(([v,l])=>`<button data-rate="${v}" data-g="${esc(t.guid)}" aria-pressed="${rating(t.guid)===v}">${l}</button>`).join('');
-function mark(g,v){
+const acts=(t,card)=>`<button data-act="go" data-g="${esc(t.guid)}" aria-pressed="${picks[t.guid]==='go'}">I'll go</button><button data-act="later" data-g="${esc(t.guid)}" aria-pressed="${picks[t.guid]==='later'}">${laterName(t)}</button>${card?'':sheet(t)}`;
+const been=t=>[['yes',"I'm here"],['full','Too full']].map(([v,l])=>`<button data-been="${v}" data-g="${esc(t.guid)}" aria-pressed="${v==='yes'?was(t.guid):done[t.guid]===v}">${l}</button>`).join('');
+const moods=(t,big)=>`<div class="moods ${big?'big':''}">${Object.entries(MOODS).map(([m,l])=>`<button data-mood="${m}" data-g="${esc(t.guid)}" aria-pressed="${rated(t.guid).mood===m}" ${big?'':`aria-label="${l}" title="${l}"`}>${face(m)}${big?l:''}</button>`).join('')}</div>`;
+const sheet=t=>t.start>Date.now()?'':t.end>Date.now()?been(t):`<button data-sheet="${esc(t.guid)}">${was(t.guid)?'Change my rating':'How was it?'}</button>`;
+function mark(g,v,quiet){
   const t=get(g),before=snap(); if(!t) return;
-  if(v==='yes'?was(g):done[g]===v){delete done[g];save();return render()}
+  if(v==='yes'?was(g):done[g]===v){if(quiet)return;delete done[g];save();return render()}
   if(v==='yes'){if(picks[g]!=='go')choose(g,'go');done[g]='yes';save();render();return}
-  done[g]=v;picks[g]='later';if(v==='full')folds.ideas=true;save();render();
-  toast(v==='full'?`Noted. You get more time for the next talks${t.norec?'. This one is not recorded.':', and this one is in "Watch later".'}`:t.norec?'Marked as missed. This talk is not recorded.':'Marked as missed. It is in "Watch later" now.',before);
+  done[g]=v;picks[g]='later';if(v==='full')folds.ideas=true;save();render();const put=t.shop?'It is under "Maybe" now.':t.norec?'This talk is not recorded.':'It is in "Watch later" now.';
+  toast(v==='full'?`Noted, you get more time for the next talks. ${put}`:`Marked as missed. ${put}`,before);
 }
-function rateTalk(g,v){
-  const before=snap(),same=rating(g)===v; if(!get(g)||!was(g)) return;
-  done[g]=same?'yes':'yes:'+v;save();render();if(!same)toast({more:'You will see more talks like this one.',good:'Noted.',deep:'You will see fewer talks like this one.',nope:'You will see far fewer talks like this one.'}[v],before);
+// A rating says that you were there, so nobody has to answer twice.
+function setRating(g,x){const q={...rated(g),...x};if(picks[g]!=='go')picks[g]='go';done[g]=['yes',[q.mood,q.depth].filter(Boolean).join('.')].filter(Boolean).join(':');save();render()}
+function rateSheet(g){
+  const t=get(g);if(!t)return;const {depth}=rated(g),i=depth?Object.keys(DEPTHS).indexOf(depth):1;
+  $('dlg').innerHTML=`<h3>${esc(t.title)}</h3><p class="dim">${esc([dname(t.day),t.at,t.room].join(', '))}</p>${moods(t,1)}
+  <div class="depth ${depth?'':'unset'}"><label for="depth">How deep was it? <b id="depthnow">${DEPTHS[depth]||'Not set'}</b></label><input type="range" id="depth" min="0" max="2" step="1" value="${i}" data-g="${esc(g)}"><div class="ends"><span>Too basic</span><span>Just right</span><span>Too deep</span></div></div>
+  <div class="row"><button data-close class="main">Done</button>${out(g)||!was(g)?'':''}<button data-away="full" data-g="${esc(g)}" aria-pressed="${done[g]==='full'}">It was too full</button><button data-away="no" data-g="${esc(g)}" aria-pressed="${done[g]==='no'}">I missed it</button></div><div class="row"><button data-open="${esc(g)}">About this ${t.shop?'workshop':'talk'}</button>${done[g]?`<button data-away="" data-g="${esc(g)}">Delete my answer</button>`:''}</div>`;
+  $('dlg').scrollTop=0;if(!$('dlg').open)$('dlg').showModal();
+}
+for(const type of ['input','change'])$('dlg').addEventListener(type,e=>{if(e.target.id!=='depth')return;const k=Object.keys(DEPTHS)[e.target.value];$('depthnow').textContent=DEPTHS[k];e.target.closest('.depth').classList.remove('unset');if(type==='change')setRating(e.target.dataset.g,{depth:k})});
+$('dlg').addEventListener('pointerup',e=>{if(e.target.id==='depth')setTimeout(()=>e.target.dispatchEvent(new Event('change',{bubbles:true})))});
+function ratingsView(){
+  const T=Date.now(),seen=every().filter(t=>t.end<=T&&(done[t.guid]||picks[t.guid]==='go')).sort((a,b)=>b.start-a.start),is=m=>t=>was(t.guid)&&rated(t.guid).mood===m,todo=t=>!done[t.guid]||was(t.guid)&&!rated(t.guid).mood;
+  const row=t=>{const {mood}=rated(t.guid),x=done[t.guid]==='full'?'It was too full':out(t.guid)?'Missed':rateText(t.guid)||(was(t.guid)?'You were there':'Were you there?');return `<div class="mark"><button class="line" data-sheet="${esc(t.guid)}" style="--c:${t.color}"><span class="time">${t.at}</span><span><b>${esc(t.title)}</b><small>${esc([dname(t.day).split(' ')[0],t.room,x].join(', '))}</small></span></button>${mood?`<span class="thumb ${mood}">${face(mood)}</span>`:''}</div>`};
+  const part=(l,name)=>l.length?`<h2 class="sub">${name} (${l.length})</h2>${l.map(row).join('')}`:'';
+  $('ratings').innerHTML=!seen.length?'<div class="empty"><h2>Nothing to rate yet</h2><p>After a talk you can say here how you liked it. Your recommendations follow that.</p></div>':
+  `<div class="head"><div><h2>How I liked the talks</h2><p class="dim">${seen.filter(t=>was(t.guid)).length} attended. Tap one to change it.</p></div></div>${part(seen.filter(todo),'Not rated yet')}${part(seen.filter(is('up')),'Liked it')}${part(seen.filter(is('ok')),'It was okay')}${part(seen.filter(is('down')),'Not for me')}${part(seen.filter(t=>out(t.guid)),'Not seen')}`;
 }
 // When to leave for a seat. Nobody publishes how full the halls get, so this is a guess from the expected buzz and from where you found no room before.
 function leave(t){
-  const full=talks.filter(o=>o!==t&&done[o.guid]==='full'),here=full.filter(o=>o.room===t.room).length,need=[10,10,10,15,20,30][t.n?.buzz??3]+Math.min(15,here*10+(full.length-here)*5);
+  const full=every().filter(o=>o!==t&&done[o.guid]==='full'),here=full.filter(o=>o.room===t.room).length,need=[10,10,10,15,20,30][t.n?.buzz??3]+Math.min(15,here*10+(full.length-here)*5);
   const from=t.start-need*MIN,prev=agenda(t.day).filter(x=>x.t!==t&&!(x.t&&out(x.t.guid))&&x.start<from&&x.end>from&&x.end<=t.start).at(-1);
   return {at:from,prev,why:here?`${t.room} was too full for you before`:t.n?.buzz>=5?'very popular':t.n?.buzz===4?'popular':full.length?'talks were too full for you before':''};
 }
@@ -524,7 +562,7 @@ function goRound(i){pos.round=i;pos.cur=null;save();render()}
 function profile(){
   const df={},p={};talks.forEach(t=>t.tags.forEach(k=>df[k]=(df[k]||0)+1));
   const idf=k=>Math.log(1+talks.length/(df[k]||1));
-  for(const t of talks){const w=was(t.guid)?{more:4,deep:.8,nope:-2}[rating(t.guid)]??2.5:done[t.guid]==='full'||picks[t.guid]==='go'?2:picks[t.guid]==='later'?1.2:0;if(w)t.tags.forEach(k=>p[k]=(p[k]||0)+w*idf(k)/Math.sqrt(t.tags.length))}
+  for(const t of talks){const q=rated(t.guid),w=was(t.guid)?({up:4,ok:1.5,down:-2}[q.mood]??2.5)*(q.depth==='deep'&&q.mood!=='down'?.6:1):done[t.guid]==='full'||picks[t.guid]==='go'?2:picks[t.guid]==='later'?1.2:0;if(w)t.tags.forEach(k=>p[k]=(p[k]||0)+w*idf(k)/Math.sqrt(t.tags.length))}
   return {p,idf};
 }
 function recommend(date){
@@ -532,11 +570,11 @@ function recommend(date){
   const all=talks.filter(t=>t.day===date).map(t=>{
     const v=t.tags.map(idf),fit=t.tags.reduce((s,k,i)=>s+(p[k]||0)*v[i],0)/(norm*(Math.hypot(...v)||1));
     const why=t.tags.filter(k=>p[k]>0).sort((a,b)=>p[b]-p[a]).slice(0,2);
-    const like=talks.filter(o=>picks[o.guid]&&!['deep','nope'].includes(rating(o.guid))&&o!==t&&o.day!==date).map(o=>({o,s:o.tags.filter(k=>t.tags.includes(k)).reduce((s,k)=>s+idf(k),0)})).sort((a,b)=>b.s-a.s)[0];
+    const like=talks.filter(o=>picks[o.guid]&&rated(o.guid).mood!=='down'&&o!==t&&o.day!==date).map(o=>({o,s:o.tags.filter(k=>t.tags.includes(k)).reduce((s,k)=>s+idf(k),0)})).sort((a,b)=>b.s-a.s)[0];
     return {t,fit,why,like:like?.s>0?like.o:null,s:.65*Math.min(1,fit*1.4)+.35*(t.score-3)/7};
   }).sort((a,b)=>b.s-a.s);
   // Picks and breaks already made are fixed; the rest is filled in around them, best match first.
-  const plan=extra=>{const out=all.filter(x=>mine.includes(x.t)),block=[...breaksOn(date),...extra];
+  const plan=extra=>{const out=all.filter(x=>mine.includes(x.t)),block=[...breaksOn(date),...mine.filter(t=>t.shop&&!openEnd(t)),...extra];
     for(const x of all) if(!out.includes(x)&&x.fit>.12&&x.s>.38&&out.length<9&&!out.some(o=>overlap(o.t,x.t))&&!block.some(b=>overlap(b,x.t))) out.push(x); return out};
   const m=midnight(date),noon=b=>b.start>=m+11.5*36e5&&b.start<m+15*36e5; let out=plan([]),meal=null;
   if(!breaksOn(date).some(noon)){let best=-1;for(let q=0;q<=8;q++){const b={start:m+(12+q/4)*36e5,end:m+(12.75+q/4)*36e5};if(mine.some(t=>overlap(t,b)))continue;const o=plan([b]),v=o.reduce((n,x)=>n+x.s,0);if(v>best){best=v;out=o;meal=b}}}
@@ -548,65 +586,125 @@ function recView(){
   if(!n){el.innerHTML='<div class="empty"><h2>Pick a few talks first</h2><p style="margin:12px 0 18px">Choose at least three or four talks from the first day. Your recommendations are built from their topics.</p><button class="main" data-view="pick">Pick talks</button></div>';return}
   const i=days.findIndex(d=>d.date===pos.day); if(!days.some(d=>d.date===recDay)) recDay=days[Math.min(i+1,days.length-1)].date;
   const {p}=profile(),top=Object.entries(p).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,6),{list:rec,meal}=recommend(recDay);
-  const pause=(b,fresh)=>({at:b.start,html:`<div class="item" style="--c:var(--ink)"><div class="time">${clock(b.start)}</div><div><h3>${fresh?'Lunch':esc(b.label||'Break')}</h3><p class="dim">Until ${clock(b.end)}${fresh?', placed where you miss the least':''}</p></div><div class="row">${fresh?`<button data-meal="${b.start}" data-end="${b.end}">Keep free</button>`:''}</div></div>`});
+  const pause=(b,fresh)=>({at:b.start,html:`<div class="item" style="--c:${GREY}"><div class="time">${clock(b.start)}</div><div><h3>${CUP} ${fresh?'Lunch':esc(b.label||'Break')}</h3><p class="dim">Until ${clock(b.end)}${fresh?', placed where you miss the least':''}</p></div><div class="row">${fresh?`<button data-meal="${b.start}" data-end="${b.end}">Keep free</button>`:''}</div></div>`});
   el.innerHTML=`<div class="scroll days">${days.map(d=>`<button data-rec="${esc(d.date)}" aria-current="${d.date===recDay}">${dtab(d.date)}</button>`).join('')}</div>
   <div class="head"><div><h2>Your ${esc(dname(recDay,1).split(' ')[0])}</h2><p class="dim">Based on ${n} ${n===1?'pick':'picks'}. The suggestions fit around what you already planned.</p></div></div>
   <div class="bars">${top.map(([k,v])=>`<div class="meter" style="grid-template-columns:minmax(0,1fr) 1fr"><span>${esc(nm(k))}</span><i style="--v:${Math.round(v/top[0][1]*100)}%"></i></div>`).join('')}</div>
   ${(rec.length?[...rec.map(x=>({at:x.t.start,html:item(x.t,`<p class="why">${x.like?`Because you picked “${esc(x.like.title)}”`:`Matches your interest in ${esc(x.why.map(nm).join(' and '))}`}</p>`,x.alt?`<p class="dim">At the same time: ${esc(x.alt.t.title)} (${x.alt.t.at}, ${esc(x.alt.t.room)})</p>`:'')})),...breaksOn(recDay).map(b=>pause(b)),...(meal?[pause(meal,1)]:[])].sort((a,b)=>a.at-b.at).map(x=>x.html):[]).join('')||'<div class="empty"><p>No good match on this day yet. Pick a few more talks or try another day.</p></div>'}`;
 }
 const item=(t,a='',b='')=>`<div class="item" style="--c:${t.color}"><div class="time">${t.at}</div><div><h3>${esc(t.title)}</h3><p>${esc(t.n?.short||t.abs.slice(0,150))}</p>${a}<p class="dim">${esc([t.room,t.mins+' min',lang(t),t.tier>=0?TIERS[t.tier]:'',t.norec?'not recorded':''].filter(Boolean).join(', '))}</p>${b}</div><div class="row">${acts(t)}${navBtn(t.room)}</div></div>`;
-// Workshops are only for browsing: they never count as talks, so they stay out of picks, conflicts and recommendations.
-let shops=[],shopDay=null,shopFree=false,shopAsked=0,shopNote='';
+// Workshops can be put into the plan and then show up in the calendar and in conflicts. They stay out of Pick talks and the recommendations.
+let shopDay=null,shopFree=false,shopAsked=0,shopNote='';
 function readShops(json){
   const pal=Object.values(COLORS),rooms=[],l=json.schedule.conference.days.flatMap(d=>Object.entries(d.rooms||{}).flatMap(([room,x])=>x.filter(e=>/workshop/i.test(`${e.type} ${room}`)).map(e=>{
     const [h,m]=String(e.duration).split(':').map(Number),start=Date.parse(e.date),mins=(h||0)*60+(m||0);
-    return {guid:String(e.guid||e.id),id:e.id,iso:e.date,day:d.date,room,start,end:start+mins*MIN,mins,at:String(e.date).slice(11,16),title:e.title,lang:e.language,type:e.type,url:/^https:\/\//.test(e.url)?e.url:'',who:(e.persons||[]).map(p=>p.public_name||p.name).filter(Boolean).join(', '),
+    return {shop:true,tags:[],score:6,tier:-1,n:null,norec:true,track:'',guid:String(e.guid||e.id),id:e.id,iso:e.date,day:d.date,room,start,end:start+mins*MIN,mins,at:String(e.date).slice(11,16),title:e.title,lang:e.language,type:e.type,url:/^https:\/\//.test(e.url)?e.url:'',who:(e.persons||[]).map(p=>p.public_name||p.name).filter(Boolean).join(', '),
       abs:String(e.abstract||e.description||'').replace(/\[([^\]]*)\]\([^)]*\)+/g,'$1').replace(/[*_`#>]+/g,'').replace(/\s+/g,' ').trim().slice(0,900)}})))
-    .filter(t=>t.start&&t.title&&!get(t.guid)).sort((a,b)=>a.start-b.start||a.room.localeCompare(b.room));
+    .filter(t=>t.start&&t.title&&!talks.some(x=>x.guid===t.guid)).sort((a,b)=>a.start-b.start||a.room.localeCompare(b.room));
   for(const t of l){if(!rooms.includes(t.room))rooms.push(t.room);t.color=pal[rooms.indexOf(t.room)%pal.length]}
   return l;
 }
 const slimShops=l=>({schedule:{conference:{days:[...new Set(l.map(t=>t.day))].map(date=>({date,rooms:l.filter(t=>t.day===date).reduce((a,t)=>((a[t.room]??=[]).push({...strip(t),type:t.type||'',abstract:t.abs}),a),{})}))}}});
-function gotShops(json){const l=readShops(json);if(!l.length)throw Error('no workshops');shops=l;store.set('workshops',slimShops(l));shopNote=`Updated at ${clock(Date.now())}.`;if(view==='workshops')render()}
+function gotShops(json){const l=readShops(json);if(!l.length)throw Error('no workshops');const old=shops.filter(t=>picks[t.guid]);shops=l;store.set('workshops',slimShops(l));shopNote=`Updated at ${clock(Date.now())}.`;
+  // Picked workshops that moved or were cancelled must not go unnoticed.
+  const news=old.map(o=>{const t=l.find(x=>x.guid===o.guid);return !t?`“${o.title}” is no longer in the schedule`:t.start!==o.start||t.room!==o.room?`“${t.title}” is now ${dname(t.day)} at ${t.at}, ${t.room}`:''}).filter(Boolean);
+  if(old.length&&remote)push();if(news.length)toast('Workshops changed: '+news.join('. ')+'.');
+  if(old.length||view==='workshops')render()}
 function noShops(){shopAsked=0;shopNote='Could not update the workshops, showing the last copy.';if(view==='workshops')render()}
 async function askShops(){if(!remote?.shops||Date.now()-shopAsked<15*MIN)return;shopAsked=Date.now();try{const j=await remote.shops();if(j)gotShops(j)}catch{noShops()}}
+const star=t=>`<button class="star" data-star="${esc(t.guid)}" aria-pressed="${picks[t.guid]==='go'}" aria-label="${picks[t.guid]==='go'?'Remove from':'Add to'} my plan: ${esc(t.title)}">${STAR}</button>`;
 function shopView(){
   const T=Date.now(),ds=[...new Set(shops.map(t=>t.day))].sort();
   if(!ds.length){$('workshops').innerHTML='<div class="empty"><h2>No workshops yet</h2><p>They are loaded as soon as there is a connection.</p></div>';return}
   const now=ds.find(d=>T>midnight(d)+6*36e5&&T<midnight(d)+30*36e5);if(!ds.includes(shopDay))shopDay=now||(ds.includes(pos.day)?pos.day:ds[0]);
-  const mine=days.flatMap(d=>agenda(d.date)),hit=t=>mine.find(x=>!(x.t&&out(x.t.guid))&&overlap(x,t)),all=shops.filter(t=>t.day===shopDay&&(!shopFree||!hit(t))),past=all.filter(t=>t.end<=T),next=all.filter(t=>t.end>T);
-  const row=t=>{const h=hit(t);return `<button class="line" data-shop="${esc(t.guid)}" style="--c:${t.color}"><span class="time">${t.at}</span><span><b>${esc(t.title)}</b><small>${esc([t.room,'until '+clock(t.end),lang(t)].filter(Boolean).join(', '))}${t.start<=T&&t.end>T?' <strong>Running now</strong>':''}${h?`<br><em>During ${esc(h.t?h.t.title:h.b.label||'Break')}</em>`:''}</small></span></button>`};
+  const mine=days.flatMap(d=>agenda(d.date)),hit=t=>openEnd(t)?null:mine.find(x=>x.t!==t&&!(x.t&&(out(x.t.guid)||openEnd(x.t)))&&overlap(x,t)),all=shops.filter(t=>t.day===shopDay&&(!shopFree||!hit(t))),past=all.filter(t=>t.end<=T),next=all.filter(t=>t.end>T);
+  const row=t=>{const h=hit(t);return `<div class="mark"><button class="line" data-shop="${esc(t.guid)}" style="--c:${t.color}"><span class="time">${t.at}</span><span><b>${esc(t.title)}</b><small>${esc([t.room,'until '+clock(t.end),lang(t)].filter(Boolean).join(', '))}${t.start<=T&&t.end>T?' <strong>Running now</strong>':''}${h?`<br><em>During ${esc(h.t?h.t.title:h.b.label||'Break')}</em>`:''}</small></span></button>${star(t)}</div>`};
   $('workshops').innerHTML=`<div class="scroll days">${ds.map(d=>`<button data-shopday="${esc(d)}" aria-current="${d===shopDay}">${dtab(d)}</button>`).join('')}</div>
   <div class="head"><div><h2>Workshops</h2><p class="dim">${next.length} ${past.length?'still to come':'on this day'}. ${esc(shopNote)}</p></div><button id="shopfree" aria-pressed="${shopFree}">Fits my plan</button></div>
   ${next.map(row).join('')||'<div class="empty"><p>Nothing left here. Try another day or turn off the filter.</p></div>'}
   ${past.length?`<details data-fold="shops" ${folds.shops?'open':''}><summary>Already over (${past.length})</summary>${past.map(row).join('')}</details>`:''}`;
 }
 $('workshops').addEventListener('toggle',e=>{if(e.target.dataset?.fold)folds.shops=e.target.open},true);
+const planned=t=>openEnd(t)?null:days.flatMap(d=>agenda(d.date)).find(x=>x.t!==t&&!(x.t&&(out(x.t.guid)||openEnd(x.t)))&&overlap(x,t));
 function openShop(g){
-  const t=shops.find(x=>x.guid===g);if(!t)return;
-  $('dlg').innerHTML=`<h3>${esc(t.title)}</h3>${where(t)}<p class="dim">${esc([lang(t),t.who].filter(Boolean).join(', '))}</p><p lang="${esc(t.lang)}">${esc(t.abs||'No description available.')}${t.abs.length>=900?'…':''}</p><div class="row">${t.url?`<a href="${esc(t.url)}" target="_blank" rel="noopener">Open in the congress hub</a>`:''}<button data-close>Close</button></div>`;
-  $('dlg').scrollTop=0;$('dlg').showModal();
+  const t=shops.find(x=>x.guid===g);if(!t)return;const h=planned(t);
+  $('dlg').innerHTML=`<h3>${esc(t.title)}</h3>${where(t)}<p class="dim">${esc(['Workshop',openEnd(t)?'open for hours, drop by any time':'',lang(t),t.who].filter(Boolean).join(', '))}</p>${h?`<p class="why">Overlaps “${esc(h.t?h.t.title:h.b.label||'Break')}” in your plan.</p>`:''}<div class="row">${acts(t)}</div><p lang="${esc(t.lang)}">${esc(t.abs||'No description available.')}${t.abs.length>=900?'…':''}</p><div class="row">${t.url?`<a href="${esc(t.url)}" target="_blank" rel="noopener">Open in the congress hub</a>`:''}<button data-close>Close</button></div>`;
+  $('dlg').scrollTop=0;if(!$('dlg').open)$('dlg').showModal();
 }
 function planView(){
-  const n=clashCount(),html=days.map(d=>{const l=[...talks.filter(t=>t.day===d.date&&picks[t.guid]),...breaksOn(d.date)].sort((a,b)=>a.start-b.start);return l.length?`<h2 class="sub">${esc(dname(d.date,1))}</h2>${l.map(line).join('')}`:''}).join('');
+  const n=clashCount(),html=days.map(d=>{const l=[...every().filter(t=>t.day===d.date&&picks[t.guid]),...breaksOn(d.date)].sort((a,b)=>a.start-b.start);return l.length?`<h2 class="sub">${esc(dname(d.date,1))}</h2>${l.map(line).join('')}`:''}).join('');
   $('plan').innerHTML=!html?'<div class="empty"><h2>Your plan is empty</h2><p style="margin:12px 0 18px">Everything you pick shows up here in order.</p><button class="main" data-view="pick">Pick talks</button></div>':
   `<div class="head"><div><h2>My plan</h2><p class="dim">${n?`${n} ${n===1?'conflict':'conflicts'} to decide.`:'No open conflicts.'}</p></div><div class="row">${n?'<button data-view="conflicts" class="main">Solve conflicts</button>':''}<button id="copy">Copy as text</button><button id="clear">Clear all picks</button></div></div>${html}`;
 }
-const planText=()=>days.map(d=>{const l=[...talks.filter(t=>t.day===d.date&&picks[t.guid]),...breaksOn(d.date)].sort((a,b)=>a.start-b.start);return l.length?dname(d.date,1)+'\n'+l.map(t=>t.title?`${picks[t.guid]==='go'?'GO   ':'LATER'} ${t.at} ${t.room}: ${t.title} [${t.id}]`:`BREAK ${clock(t.start)} to ${clock(t.end)}: ${t.label||'Break'}`).join('\n'):''}).filter(Boolean).join('\n\n');
+const planText=()=>days.map(d=>{const l=[...every().filter(t=>t.day===d.date&&picks[t.guid]),...breaksOn(d.date)].sort((a,b)=>a.start-b.start);return l.length?dname(d.date,1)+'\n'+l.map(t=>t.title?`${picks[t.guid]==='go'?'GO   ':'LATER'} ${t.at} ${t.room}: ${t.title} [${t.id}]`:`BREAK ${clock(t.start)} to ${clock(t.end)}: ${t.label||'Break'}`).join('\n'):''}).filter(Boolean).join('\n\n');
+// Search: words or a regular expression, plus the filters of the congress hub (day, kind, track, recording, favourites) and a few more.
+let query=store.get('query',{q:'',word:false,exact:false,regex:false,f:{}});
+const LANGS={de:'German',en:'English'},FIELDS=t=>[t.title,t.who,t.n?.short,t.n?.long,t.abs,t.track,t.room,...t.tags.map(nm)];
+function matcher({q,word,exact,regex}){
+  q=q.trim().slice(0,200);if(!q)return null;const flags=exact?'':'i',around=x=>word?`(?<![\\p{L}\\p{N}_])(?:${x})(?![\\p{L}\\p{N}_])`:x;
+  if(regex){try{return [RegExp(around(q),flags+'u')]}catch(e){if(word)throw e;return [RegExp(q,flags)]}}
+  // Several words must all occur. Words in quotes belong together.
+  return [...q.matchAll(/"([^"]+)"|(\S+)/g)].map(m=>RegExp(around((m[1]||m[2]).replace(/[.*+?^${}()|[\]\\\/-]/g,x=>x==='-'||x==='/'?x:'\\'+x)),flags+'u'));
+}
+const lit=(text,ms)=>{if(!ms)return esc(text);const spots=[];for(const m of ms)for(const x of String(text).matchAll(RegExp(m.source,m.flags+'g'))){if(x[0])spots.push([x.index,x.index+x[0].length])}
+  let o='',i=0;for(const [a,b] of spots.sort((x,y)=>x[0]-y[0]))if(a>=i){o+=esc(text.slice(i,a))+'<mark>'+esc(text.slice(a,b))+'</mark>';i=b}return o+esc(text.slice(i))};
+const FILTERS={
+  day:['Day',()=>days.map(d=>[d.date,dname(d.date)]),(t,v)=>t.day===v],
+  kind:['Kind',()=>[['talk','Talks'],['shop','Workshops']],(t,v)=>!!t.shop===(v==='shop')],
+  track:['Track',()=>[...new Set(talks.map(t=>t.track).filter(Boolean))].sort().map(x=>[x,x]),(t,v)=>t.track===v],
+  rec:['Recording',()=>[['yes','Recorded'],['no','Not recorded']],(t,v)=>t.norec===(v==='no')],
+  mine:['My plan',()=>[['go',"I'll go"],['later','Watch later or maybe'],['any','Both'],['none','Not picked']],(t,v)=>v==='any'?!!picks[t.guid]:v==='none'?!picks[t.guid]:picks[t.guid]===v],
+  room:['Hall or room',()=>[...new Set(every().map(t=>t.room))].map(x=>[x,x]),(t,v)=>t.room===v],
+  lang:['Language',()=>[...new Set(every().map(t=>t.lang).filter(Boolean))].sort().map(x=>[x,LANGS[x]||x]),(t,v)=>t.lang===v],
+  time:['Time',()=>[['next','Still to come'],['free','Fits my plan']],(t,v)=>t.end>Date.now()&&(v==='next'||!busy.some(x=>x.t!==t&&overlap(x,t)))]};
+let searchMax=60,busy=[];
+function searchView(){
+  const el=$('search');if(!el.firstChild){
+    el.innerHTML=`<div class="find"><input type="search" id="q" placeholder="Search talks and workshops" aria-label="Search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><div class="modes"><button data-qmode="word">Whole word</button><button data-qmode="exact">Match case</button><button data-qmode="regex">Regex</button></div></div><details id="filterbox"><summary>Filters</summary><div class="filters"></div></details><div id="found" aria-live="polite"></div>`;
+    $('q').value=query.q;$('filterbox').open=!small.matches||Object.values(query.f).some(Boolean)}
+  el.querySelectorAll('[data-qmode]').forEach(b=>b.setAttribute('aria-pressed',!!query[b.dataset.qmode]));
+  el.querySelector('.filters').innerHTML=Object.entries(FILTERS).map(([k,[name,opts]])=>`<label>${name}<select data-filter="${k}" class="${query.f[k]?'on':''}"><option value="">All</option>${opts().map(([v,l])=>`<option value="${esc(v)}" ${query.f[k]===v?'selected':''}>${esc(l)}</option>`).join('')}</select></label>`).join('');
+  const n=Object.values(query.f).filter(Boolean).length;$('filterbox').firstChild.textContent=n?`Filters (${n})`:'Filters';found();
+}
+function found(){
+  const on=Object.entries(query.f).filter(([k,v])=>v&&FILTERS[k]),el=$('found');let ms;busy=days.flatMap(d=>agenda(d.date)).filter(x=>!(x.t&&(out(x.t.guid)||openEnd(x.t))));
+  try{ms=matcher(query)}catch(e){el.innerHTML=`<div class="empty"><p>This regular expression is not complete or not valid yet.</p><p class="dim">${esc(e.message)}</p></div>`;return}
+  if(!ms&&!on.length){el.innerHTML='<p class="dim">Type a word, a name or a topic, or choose a filter. Several words must all occur, words in "quotes" belong together.</p>';return}
+  const top=t=>ms&&ms.every(m=>m.test(t.title)||m.test(t.who)),l=every().filter(t=>on.every(([k,v])=>FILTERS[k][2](t,v))&&(!ms||ms.every(m=>FIELDS(t).some(x=>x&&m.test(x))))).map(t=>({t,top:top(t)})).sort((a,b)=>b.top-a.top||a.t.start-b.t.start);
+  // Shows where a word was found if it is not in the title or the names.
+  const spot=t=>{for(const x of [t.n?.short,t.n?.long,t.abs]){const m=x&&ms?.map(m=>m.exec(x)).find(Boolean);if(m){const a=Math.max(0,m.index-50),b=m.index+m[0].length+70;return (a?'…':'')+lit(x.slice(a,b),ms)+(b<x.length?'…':'')}}return ''};
+  const row=({t,top})=>`<div class="mark"><button class="line" data-open="${esc(t.guid)}" style="--c:${t.color}"><span class="time">${t.at}</span><span><b>${lit(t.title,ms)}</b><small>${esc([dname(t.day).split(' ')[0],t.shop?'Workshop':'',t.room].filter(Boolean).join(', '))}${t.who?', '+lit(t.who,ms):''}${ms&&!top&&spot(t)?`<br>${spot(t)}`:''}</small></span></button>${star(t)}</div>`;
+  el.innerHTML=`<p class="dim">${l.length} ${l.length===1?'result':'results'}</p>${l.slice(0,searchMax).map(row).join('')}${l.length>searchMax?`<button id="more" style="margin-top:14px">Show more</button>`:''}`;
+}
+$('search').addEventListener('input',e=>{if(e.target.id==='q'){query.q=e.target.value;searchMax=60;store.set('query',query);found()}});
+$('search').addEventListener('change',e=>{const k=e.target.dataset?.filter;if(k){query.f={...query.f,[k]:e.target.value};searchMax=60;store.set('query',query);searchView()}});
+$('search').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='q')e.target.blur()});
+
+// Everything the app knows about the user, readable by people and by other programs.
+function exportData(){
+  const plan=every().filter(t=>picks[t.guid]||done[t.guid]).sort((a,b)=>a.start-b.start).map(t=>{const {mood,depth}=rated(t.guid);return {kind:t.shop?'workshop':'talk',guid:t.guid,title:t.title,speakers:t.who,room:t.room,start:t.iso,end:new Date(t.end).toISOString(),url:t.url,choice:{go:'going',later:t.shop?'maybe':'watch later'}[picks[t.guid]]||null,attended:was(t.guid)?true:out(t.guid)?false:null,too_full:done[t.guid]==='full',liked:{up:'yes',ok:'okay',down:'no'}[mood]||null,depth:{basic:'too basic',right:'just right',deep:'too deep'}[depth]||null}});
+  const pauses=Object.values(breaks).flat().sort((a,b)=>a.start-b.start).map(b=>({label:b.label||'Break',start:new Date(b.start).toISOString(),end:new Date(b.end).toISOString()}));
+  const {plan:_,...raw}=state(),text=JSON.stringify({app:'40C3 talk picker',exported:new Date().toISOString(),plan,breaks:pauses,raw},null,2),name=`40c3-plan-${new Date(Date.now()+zone()).toISOString().slice(0,10)}.json`;
+  if(self.Phone)return Phone.saveFile(name,text);
+  if(app?.saveFile)return app.saveFile(name,text);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);toast(`Saved as ${name}.`);
+}
+addEventListener('phone-saved',e=>toast(e.detail?'Your data is saved.':'The file could not be saved.'));
 let view='pick',lastView='';
-const views={workshops:shopView,now:nowView,shuffle:shuffleView,conflicts:conflictView,pick:pickView,calendar:calView,recommendations:recView,plan:planView,settings:()=>{}};
-const parent={shuffle:'calendar',recommendations:'calendar',plan:'settings'};
+const VIEWS=['now','workshops','shuffle','conflicts','pick','calendar','recommendations','plan','settings','search','ratings'];
+const views={workshops:shopView,now:nowView,shuffle:shuffleView,conflicts:conflictView,pick:pickView,calendar:calView,recommendations:recView,plan:planView,search:searchView,ratings:ratingsView,settings:()=>{}};
+const parent={shuffle:'calendar',recommendations:'calendar',plan:'settings',ratings:'settings'};
 function render(){
   // New data that arrives during a swipe is drawn when the finger is up.
   if(drag?.lock){drag.late=true;return}
   const came=lastView!==view;lastView=view;
-  for(const v of ['now','workshops','shuffle','conflicts','pick','calendar','recommendations','plan','settings']) $(v).hidden=v!==view;
+  for(const v of VIEWS) $(v).hidden=v!==view;
   document.querySelectorAll('header [data-view]').forEach(b=>{b.setAttribute('aria-current',b.dataset.view===(parent[view]||view));if(b.id==='cnav'){const n=clashCount();b.querySelector('i').textContent=n;b.setAttribute('aria-label',`Conflicts, ${n} open`);b.hidden=!n&&view!=='conflicts'}});
   pill();
-  views[view]();if(came&&view==='workshops')askShops();
+  views[view]();if(came&&(view==='workshops'||view==='search'))askShops();
   if(came&&small.matches)place(view);
 }
-function route(){const h=location.hash.slice(1);const T=Date.now(),on=talks.length&&T>=talks[0].start-2*36e5&&T<=talks.at(-1).end&&going().length;view=['now','workshops','shuffle','conflicts','pick','calendar','recommendations','plan','settings'].includes(h)?h:on?'now':'pick';if(talks.length)render()}
+function route(){const h=location.hash.slice(1);const T=Date.now(),on=talks.length&&T>=talks[0].start-2*36e5&&T<=talks.at(-1).end&&going().length;view=VIEWS.includes(h)?h:on?'now':'pick';if(talks.length)render()}
 function suggest(){go('recommendations');recDay=pos.day;render()}
 // On a phone every tab keeps its scroll position. The calendar opens at the current time.
 const spots={};
@@ -630,7 +728,7 @@ function beside(to){
 }
 const slide=x=>{const w=innerWidth;$(view).style.transform=`translateX(${x}px)`;if(drag.el)drag.el.style.transform=`translateX(${x+(drag.dir*w)}px)`};
 {const m=document.querySelector('main'),on=(t,f)=>m.addEventListener(t,f,{passive:true});
-on('touchstart',e=>{if(drag?.busy)return;if(drag)unpage();if(!small.matches||e.touches.length>1||!talks.length||!tabs().includes(view))return;const t=e.touches[0];drag={x:t.clientX,y:t.clientY,at:Date.now(),box:e.target.closest('#deck,.scroll')}});
+on('touchstart',e=>{if(drag?.busy)return;if(drag)unpage();if(!small.matches||e.touches.length>1||!talks.length||!tabs().includes(view))return;const t=e.touches[0];drag={x:t.clientX,y:t.clientY,at:Date.now(),box:e.target.closest('#deck,.scroll,input,select')}});
 on('touchmove',e=>{
   if(!drag||drag.busy)return;const dx=e.touches[0].clientX-drag.x,dy=e.touches[0].clientY-drag.y;
   if(!drag.lock){
@@ -660,13 +758,22 @@ document.addEventListener('click',async e=>{
     if(d.view||d.sug||b.id==='lunch'||b.id==='addbreak'){$('dlg').close();if(d.view)go(d.view);else if(d.sug)suggest();else if(b.id==='lunch')lunch();else breakForm(-1);return}
     if(b.id==='newsok'||b.id==='newsclash'||d.peek){store.set('news',{...store.get('news',{}),seen:true});$('dlg').close();if(d.peek)open(d.peek);if(b.id==='newsclash')go('conflicts');return}
 if(d.act)choose(d.g,d.act);if(d.unbreak!==undefined){const before=snap(),q=day().date;breaks={...breaks,[q]:breaksOn(q).filter((_,i)=>i!==+d.unbreak)};save();render();toast('Break removed.',before)}
-    if(d.been)mark(d.g,d.been);if(d.rate)rateTalk(d.g,d.rate);
+    if(d.sheet){rateSheet(d.sheet);return}
+    if(d.open){open(d.open);return}
+    if(d.mood){setRating(d.g,{mood:rated(d.g).mood===d.mood?'':d.mood});rateSheet(d.g);return}
+    if(d.away!==undefined){if(d.away)mark(d.g,d.away,true);else{const before=snap();delete done[d.g];save();render();toast('Answer deleted.',before)}}
+    if(d.been)mark(d.g,d.been);
     if(b.id==='bsave'){const q=day().date,[h,m]=($('bstart').value||'').split(':').map(Number);if(!Number.isFinite(h))return;
       if(d.i>=0)breaks={...breaks,[q]:breaksOn(q).filter((_,i)=>i!==+d.i)};
       const st=midnight(q)+((h<6?h+24:h)*60+m)*MIN;addBreak(q,st,st+$('blen').value*MIN,$('bname').value);render()}
     $('dlg').close();return}
   if(d.been){mark(d.g,d.been);return}
-  if(d.rate){rateTalk(d.g,d.rate);return}
+  if(d.sheet){rateSheet(d.sheet);return}
+  if(d.mood){setRating(d.g,{mood:d.mood});rateSheet(d.g);return}
+  if(d.star){choose(d.star,'go');return}
+  if(d.qmode){query[d.qmode]=!query[d.qmode];store.set('query',query);searchView();return}
+  if(b.id==='more'){searchMax+=100;found();return}
+  if(b.id==='export'){exportData();return}
   if(d.only){only(d.only);return}
   if(d.solve){solve(+d.solve);return}
   if(b.id==='keepall'){solve(-1);return}
@@ -775,7 +882,7 @@ async function desktop(){
   setInterval(look,1000);const run=op=>(...a)=>{post({op,a:a.map(String)}).then(look,e=>toast(e.message))};
   // Links open in the browser and not in the app's own window.
   if(!last.browser)document.addEventListener('click',e=>{const a=e.target.closest('a[href^="https://"]');if(a){e.preventDefault();run('open')(a.href)}});
-  return {account:()=>JSON.stringify(last.account),signIn:run('signIn'),signOut:run('signOut'),update:()=>JSON.stringify(last.update),checkUpdate:run('checkUpdate'),installUpdate:run('installUpdate'),
+  return {saveFile:last.browser?null:(name,text)=>post({op:'saveFile',a:[name,text]}).then(()=>toast(`Saved as ${name} in your Downloads folder.`),()=>toast('The file could not be saved.')),account:()=>JSON.stringify(last.account),signIn:run('signIn'),signOut:run('signOut'),update:()=>JSON.stringify(last.update),checkUpdate:run('checkUpdate'),installUpdate:run('installUpdate'),
     cloud:(op,body,tag)=>post({op:'cloud',a:[op,body,tag]})};
 }
 let byUpdate=false;

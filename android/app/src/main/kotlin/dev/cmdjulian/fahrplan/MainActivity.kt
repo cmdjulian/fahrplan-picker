@@ -32,6 +32,7 @@ class MainActivity : Activity() {
     private lateinit var updates: Updates
     private val tellAccount: () -> Unit = { event("phone-account") }
     private val tellPicks: () -> Unit = { changed() }
+    private var export: String? = null
     private var chosenFile: ValueCallback<Array<Uri>>? = null
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -124,11 +125,20 @@ class MainActivity : Activity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == PhoneLogin.REQUEST) return drive.signInDone(login.finish(data))
+        if (requestCode == EXPORT) return finishExport(data?.data)
         chosenFile?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data))
         chosenFile = null
     }
 
     private fun changed() = event("phone-sync")
+
+    private fun finishExport(target: Uri?) {
+        val text = export
+        export = null
+        if (target == null) return
+        val saved = text != null && runCatching { contentResolver.openOutputStream(target, "wt")!!.use { it.write(text.toByteArray()) } }.isSuccess
+        web.evaluateJavascript("dispatchEvent(new CustomEvent('phone-saved',{detail:$saved}))", null)
+    }
 
     /** Earlier versions synced with GitHub. Only that sign-in is removed, the picks stay. */
     private fun dropGitHub() {
@@ -154,6 +164,13 @@ class MainActivity : Activity() {
             Reminders.schedule(this@MainActivity)
             thread { if (store.syncWithLaptop()) changed() }
             return true
+        }
+
+        /** Lets the user choose where the file goes. */
+        @JavascriptInterface
+        fun saveFile(name: String, text: String) = runOnUiThread {
+            export = text
+            startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE, name), EXPORT)
         }
 
         @JavascriptInterface
@@ -308,6 +325,7 @@ class MainActivity : Activity() {
     }
 
     private companion object {
+        const val EXPORT = 4
         const val HOST = "appassets.androidplatform.net"
         const val HOME = "https://$HOST/index.html"
     }
