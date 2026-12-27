@@ -89,6 +89,7 @@ h2.sub{font-size:36px;margin:28px 0 12px}
 .duel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:18px;margin:18px 0}
 .side{display:flex;flex-direction:column;gap:12px;background:var(--panel);border-radius:14px;padding:14px;box-shadow:inset 0 0 0 2px var(--line)}
 .side.best{box-shadow:inset 0 0 0 4px var(--hot)}.side .card{flex:none;cursor:default}.side .card h3{font-size:27px}.side .end{margin-top:auto;display:grid;gap:10px}
+.lost{border-top:2px dashed var(--line);padding-top:10px;font-size:15px}.lost ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}.lost li{border-left:6px solid var(--c);padding-left:10px;overflow-wrap:anywhere}.lost small{display:block;opacity:.75;font-size:14px}
 .side .main{min-height:54px;font-size:18px}.prog{height:12px;border-radius:6px;margin-top:12px;background:linear-gradient(90deg,var(--hot) var(--v),#2b4a2e var(--v))}
 .ev.hit{outline:3px dashed #fff;outline-offset:-5px}
 .swap li button{min-height:36px;padding:4px 10px;font-size:15px;margin-left:6px}
@@ -424,7 +425,7 @@ function conflictView(){
   const card=x=>`<div class="card" style="--c:${x.guid?x.color:'#ebedf0'}"><div class="top"><b>${clock(x.start)} to ${clock(x.end)}</b>${navPill(x.room)}</div><h3>${esc(nm(x))}</h3>${x.guid?`<p>${esc(x.n?.short||x.abs.slice(0,140))}</p><p class="who">${esc(x.who)}</p><div>${tier(x)}${x.norec?' <b>Not recorded</b>':''}</div><div class="row"><button data-open="${esc(x.guid)}">Details</button></div>`:''}</div>`;
   el.innerHTML=`<div class="head"><div><h2>Where do you want to go?</h2><p class="dim">${esc(dname(d.date,1))}, ${clock(g[0].start)} to ${clock(Math.max(...g.map(x=>x.end)))}. ${gs.length} ${gs.length===1?'conflict':'conflicts'} left.</p></div>${gs.length>1?'<button id="cskip">Decide later</button>':''}</div>
   <div class="prog" style="--v:${Math.round((ctotal-gs.length)/ctotal*100)}%"></div>
-  <div class="duel">${opts.map((l,i)=>`<div class="side ${i?'':'best'}">${i?'':`<p><b>My suggestion.</b> ${esc(because(l,g))}</p>`}${l.map(card).join('')}<div class="end"><p class="dim">${g.filter(x=>!l.includes(x)).map(x=>x.guid?`“${esc(x.title)}” goes to Watch later${x.norec?' but is <b>not recorded</b>':''}.`:`${esc(nm(x))} is removed.`).join(' ')}</p><button class="main" data-solve="${i}">Take ${l.length>1?'these':'this'}</button></div></div>`).join('')}</div>
+  <div class="duel">${opts.map((l,i)=>`<div class="side ${i?'':'best'}">${i?'':`<p><b>My suggestion.</b> ${esc(because(l,g))}</p>`}${l.map(card).join('')}<div class="end"><button class="main" data-solve="${i}">Go to ${l.length>1?'these '+l.length:'this one'}</button><div class="lost"><b>You would miss</b><ul>${g.filter(x=>!l.includes(x)).map(x=>`<li style="--c:${x.guid?x.color:'#ebedf0'}">${clock(x.start)} ${esc(nm(x))}<small>${x.guid?x.norec?'<b>Not recorded</b>':'Moves to Watch later':'Is removed'}</small></li>`).join('')}</ul></div></div></div>`).join('')}</div>
   <div class="row"><button id="keepall">Keep ${g.length>2?'all':'both'}, I'll leave early or come late</button><span class="dim">They overlap by up to ${worst} min.</span></div>`;
   el.now={g,opts};
 }
