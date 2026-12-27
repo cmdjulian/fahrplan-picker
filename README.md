@@ -6,7 +6,7 @@ Pick your talks for the 40th Chaos Communication Congress, solve overlaps and al
 - **Calendar** of all halls next to your own day, with lunch and other breaks
 - **Conflicts**: talks that overlap are shown side by side, with a suggestion
 - **Rate talks** afterwards with one tap, and the recommendations follow your taste
-- **Search** by words, whole words or regular expressions, with filters for day, kind, track, recording, room, language and your plan
+- **Search** (`/` or Cmd+K) that forgives typos, also by whole words or regular expressions, with filters for day, kind, track, recording, room, language and your plan
 - **When to leave** to get a seat, estimated from the expected buzz and from where you found no room before
 - **Workshops** to browse and to put into your plan, including which ones fit your free time
 - **Schedule updates**: changes to your talks are listed when you open the app
