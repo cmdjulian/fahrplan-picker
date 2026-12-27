@@ -89,8 +89,8 @@ h2.sub{font-size:36px;margin:28px 0 12px}
 .duel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:18px;margin:18px 0}
 .side{display:flex;flex-direction:column;gap:12px;background:var(--panel);border-radius:14px;padding:14px;box-shadow:inset 0 0 0 2px var(--line)}
 .side.best{box-shadow:inset 0 0 0 4px var(--hot)}.side .card{flex:none;cursor:default}.side .card h3{font-size:27px}.side .end{margin-top:auto;display:grid;gap:10px}
-.lost{border-top:2px dashed var(--line);padding-top:10px;font-size:15px}.lost ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}.lost li{border-left:6px solid var(--c);padding-left:10px;overflow-wrap:anywhere}.lost small{display:block;opacity:.75;font-size:14px}
-.side .main{min-height:54px;font-size:18px}.prog{height:12px;border-radius:6px;margin-top:12px;background:linear-gradient(90deg,var(--hot) var(--v),#2b4a2e var(--v))}
+.n{font-style:normal;background:#ed6a7e;color:#001300;border-radius:9px;padding:0 6px;font-size:13px}.lost{border-top:2px dashed var(--line);padding-top:10px;font-size:15px}.lost ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}.lost li{border-left:6px solid var(--c);padding-left:10px;overflow-wrap:anywhere}.lost small{display:block;opacity:.75;font-size:14px}
+.leave{margin-bottom:12px}.side .main{min-height:54px;font-size:18px}.prog{height:12px;border-radius:6px;margin-top:12px;background:linear-gradient(90deg,var(--hot) var(--v),#2b4a2e var(--v))}
 .ev.hit{outline:3px dashed #fff;outline-offset:-5px}
 .swap li button{min-height:36px;padding:4px 10px;font-size:15px;margin-left:6px}
 label.f{display:grid;gap:5px;flex:1 1 130px}input[type=time],input[type=text],select{box-sizing:border-box;font:16px/1.2 inherit;font-family:inherit;min-height:44px;padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
@@ -110,7 +110,7 @@ dialog::backdrop{background:#000b}dialog h3{font-size:32px;margin-bottom:8px}dia
 .opts>[aria-pressed]::after{content:""!important;flex:none;width:50px;height:30px;border-radius:15px;background:radial-gradient(circle at 15px 50%,#fff 11px,#0000 12px) #47604a;transition:background-color .15s}
 .opts>[aria-pressed=true]::after{background:radial-gradient(circle at 35px 50%,#001300 11px,#0000 12px) var(--hot)}
 .line{display:grid;grid-template-columns:58px minmax(0,1fr);gap:0 12px;width:100%;padding:10px 0;border:0;border-top:1px solid #21401f;border-radius:0;text-align:left;font-weight:400}
-.line .time{font-size:25px;color:var(--c)}.line b{display:block;line-height:1.3}.line small{font-size:15px;color:var(--dim)}.line em{font-style:normal;color:#ff9dab}.line.off b{font-weight:400;color:var(--dim)}
+.line:hover{border-color:#21401f}button.line:hover{background:#0a1f0c}.line .time{font-size:25px;color:var(--c)}.line b{display:block;line-height:1.3}.line small{font-size:15px;color:var(--dim)}.line em{font-style:normal;color:#ff9dab}.line.off b{font-weight:400;color:var(--dim)}
 details{border-top:2px solid #21401f;margin-top:22px}summary{font:400 28px/1 "Jersey 10",monospace;padding:14px 0;cursor:pointer}
 .alts{display:grid;gap:6px;margin-top:8px}.alts button{border:0;border-left:8px solid var(--c);background:#001300;text-align:left;font-weight:400;font-size:15px;padding:8px 12px}
 .menu{display:grid;gap:10px;margin-top:14px}.menu button{text-align:left}
@@ -168,7 +168,7 @@ details{border-top:2px solid #21401f;margin-top:22px}summary{font:400 28px/1 "Je
 <section id="settings" hidden>
   <h2>Settings</h2>
   <div class="opts" style="margin-top:14px"><button data-view="plan">My whole plan as a list</button></div>
-  <div id="phone" hidden><h3 class="set">On this phone</h3><div class="opts"><button id="allow" hidden>Allow notifications</button><button id="remind" aria-pressed="true">Talk reminders</button><label>Remind me before a talk<select id="lead"><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><button id="live" aria-pressed="true">Next talk on the lock screen</button><button id="preview">Preview the lock screen</button><button id="widget">Add the widget</button></div></div>
+  <div id="phone" hidden><h3 class="set">On this phone</h3><div class="opts"><button id="allow" hidden>Allow notifications</button><button id="remind" aria-pressed="true">Talk reminders</button><label>Remind me before a talk<select id="lead"><option value="0">When to leave</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><button id="live" aria-pressed="true">Next talk on the lock screen</button><button id="preview">Preview the lock screen</button><button id="widget">Add the widget</button></div></div>
   <h3 class="set">Sync</h3>
   <p id="sync" class="dim">Your picks are saved in this browser.</p>
   <p id="cloud" class="dim" role="status"></p>
@@ -227,9 +227,12 @@ function use(p){
 const get=g=>talks.find(t=>t.guid===g), day=()=>days.find(d=>d.date===pos.day), overlap=(a,b)=>a!==b&&a.start<b.end&&b.start<a.end;
 const dname=(d,long)=>new Date(d+'T12:00').toLocaleDateString('en-GB',{weekday:long?'long':'short',day:'numeric',month:long?'long':'short'});
 const going=d=>talks.filter(t=>picks[t.guid]==='go'&&(!d||t.day===d)), rkey=r=>r[0].guid;
+// "done" is yes, no, or full if there was no room. A rating is part of it, for example yes:more, so older versions of the app keep it when syncing.
+const was=g=>String(done[g]||'').startsWith('yes'),out=g=>done[g]==='no'||done[g]==='full',rating=g=>was(g)?done[g].slice(4):'';
+const RATE={more:'More of this',good:'Good',deep:'Too deep',nope:'Not for me'};
 let at=store.get('at',0),remote=null,sending=Promise.resolve();
 // "plan" repeats the talks and breaks ahead in plain form, so a phone app can schedule its notifications from it.
-const state=()=>({picks,skipped,breaks,done,accepted,at,plan:days.flatMap(d=>agenda(d.date)).map(x=>({kind:x.t?'talk':'break',start:new Date(x.start).toISOString(),end:new Date(x.end).toISOString(),title:x.t?x.t.title:x.b.label||'Break',room:x.t?x.t.room:'',color:x.t?x.t.color:'#ebedf0',guid:x.t?.guid||'',attended:x.t?done[x.t.guid]||'':'',conflict:clashes(x.t||x.b).length>0}))});
+const state=()=>({picks,skipped,breaks,done,accepted,at,plan:days.flatMap(d=>agenda(d.date)).map(x=>({kind:x.t?'talk':'break',start:new Date(x.start).toISOString(),end:new Date(x.end).toISOString(),title:x.t?x.t.title:x.b.label||'Break',room:x.t?x.t.room:'',color:x.t?x.t.color:'#ebedf0',guid:x.t?.guid||'',attended:x.t?was(x.t.guid)?'yes':out(x.t.guid)?'no':'':'',leave:x.t?new Date(leave(x.t).at).toISOString():'',conflict:clashes(x.t||x.b).length>0}))});
 const agenda=d=>[...going(d).map(t=>({start:t.start,end:t.end,t})),...breaksOn(d).map((b,i)=>({start:b.start,end:b.end,b,i}))].sort((a,b)=>a.start-b.start);
 const save=()=>{store.set('pos',pos);const now=JSON.stringify([picks,skipped,breaks,done,accepted]);if(now===saved)return;saved=now;at=Date.now();keep();push();shareSoon()};
 const keep=()=>{store.set('picks',picks);store.set('skipped',skipped);store.set('breaks',breaks);store.set('done',done);store.set('accepted',accepted);store.set('at',at)};
@@ -283,7 +286,7 @@ const lang=t=>({de:'German',en:'English'})[t.lang]||t.lang||'';
 function toast(msg,back,decide){clearTimeout(timer);undo=back;$('toast').innerHTML=`<span>${esc(msg)}</span>${decide?'<button data-view="conflicts">Choose now</button>':''}${back?'<button id="undo">Undo</button>':''}`;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,7000)}
 // Everything planned that overlaps x: other "I'll go" talks and breaks.
 const xkey=x=>x.guid||'b'+x.start,pair=(a,b)=>[xkey(a),xkey(b)].sort().join('|');
-const clashes=x=>[...going(),...Object.values(breaks).flat()].filter(o=>o!==x&&done[o.guid]!=='no'&&done[x.guid]!=='no'&&overlap(o,x)&&!accepted[pair(o,x)]), shared=(a,b)=>Math.round((Math.min(a.end,b.end)-Math.max(a.start,b.start))/6e4);
+const clashes=x=>[...going(),...Object.values(breaks).flat()].filter(o=>o!==x&&!out(o.guid)&&!out(x.guid)&&overlap(o,x)&&!accepted[pair(o,x)]), shared=(a,b)=>Math.round((Math.min(a.end,b.end)-Math.max(a.start,b.start))/6e4);
 // Groups of planned entries that overlap each other, in time order.
 function clashGroups(){
   const left=new Set([...going(),...Object.values(breaks).flat()].filter(x=>clashes(x).length).sort((a,b)=>a.start-b.start)),out=[];
@@ -323,7 +326,7 @@ function gaps(d){
 }
 const small=matchMedia('(max-width:720px)');small.addEventListener('change',()=>talks.length&&render());
 const dtab=d=>{const [a,b,...c]=dname(d).split(' ');return `${esc(a)} ${esc(b)}<span class="mo"> ${esc(c.join(' '))}</span>`};
-const line=x=>{const t=x.guid&&x,on=!t||picks[t.guid]==='go',s=t&&(done[t.guid]==='yes'?'Attended':done[t.guid]==='no'?'Missed':on?'':'Watch later'),tag=t?'button':'div';
+const line=x=>{const t=x.guid&&x,on=!t||picks[t.guid]==='go',s=t&&(was(t.guid)?RATE[rating(t.guid)]||'Attended':done[t.guid]==='full'?'Too full':out(t.guid)?'Missed':on?'':'Watch later'),tag=t?'button':'div';
   return `<${tag} class="line ${on?'':'off'}" ${t?`data-open="${esc(t.guid)}"`:''} style="--c:${t?t.color:'var(--ink)'}"><span class="time">${clock(x.start)}</span><span><b>${esc(x.title||x.label||'Break')}</b><small>${esc([x.room,'until '+clock(x.end),s].filter(Boolean).join(', '))}${on&&clashes(x).length?' <em>Conflict</em>':''}</small></span></${tag}>`};
 const tools='<button data-view="shuffle" class="main">Shuffle my day</button><button data-sug="1">Suggest talks</button><button id="lunch">Find time for lunch</button><button id="addbreak">Add a break</button>';
 function calView(){
@@ -351,7 +354,7 @@ function lunch(){
 }
 function open(g){
   const t=get(g);if(!t)return;const other=talks.filter(o=>o.day===t.day&&overlap(o,t));
-  $('dlg').innerHTML=`<h3>${esc(t.title)}</h3>${where(t)}<p class="dim">${esc([lang(t),t.who,t.norec?'not recorded':''].filter(Boolean).join(', '))}</p><p>${tier(t)}</p><p>${esc(t.n?.short||'')}</p><p lang="${esc(t.lang)}">${esc(t.n?.long||t.abs)}</p>${t.n?.why?`<p class="dim">${esc(t.n.why)}</p>`:''}<div class="row">${acts(t)}<button data-close>Close</button></div>${other.length?`<p><b>At the same time</b></p><div class="alts">${other.map(o=>`<button data-alt="${esc(o.guid)}" style="--c:${o.color}">${esc(o.title)}<br><span class="dim">${esc([o.at,o.room,{go:"I'll go",later:'Watch later'}[picks[o.guid]]].filter(Boolean).join(', '))}</span></button>`).join('')}</div>`:''}`;
+  $('dlg').innerHTML=`<h3>${esc(t.title)}</h3>${where(t)}${picks[t.guid]==='go'&&!done[t.guid]?leaveNote(t):''}<p class="dim">${esc([lang(t),t.who,t.norec?'not recorded':''].filter(Boolean).join(', '))}</p><p>${tier(t)}</p><p>${esc(t.n?.short||'')}</p><p lang="${esc(t.lang)}">${esc(t.n?.long||t.abs)}</p>${t.n?.why?`<p class="dim">${esc(t.n.why)}</p>`:''}<div class="row">${acts(t)}<button data-close>Close</button></div>${other.length?`<p><b>At the same time</b></p><div class="alts">${other.map(o=>`<button data-alt="${esc(o.guid)}" style="--c:${o.color}">${esc(o.title)}<br><span class="dim">${esc([o.at,o.room,{go:"I'll go",later:'Watch later'}[picks[o.guid]]].filter(Boolean).join(', '))}</span></button>`).join('')}</div>`:''}`;
   $('dlg').scrollTop=0;
   if(!$('dlg').open)$('dlg').showModal();
 }
@@ -366,7 +369,7 @@ function breakForm(i,start,len){
 // Shuffle: every sensible combination of the talks wanted on a day (picked or on "Watch later"), best first.
 let shuf={mode:'fav',i:0};
 function options(d,mode,meal){
-  const T=Date.now(),want=talks.filter(t=>t.day===d&&picks[t.guid]),fixed=want.filter(t=>picks[t.guid]==='go'&&(done[t.guid]==='yes'||t.start<=T)),br=breaksOn(d);
+  const T=Date.now(),want=talks.filter(t=>t.day===d&&picks[t.guid]),fixed=want.filter(t=>picks[t.guid]==='go'&&(was(t.guid)||t.start<=T)),br=breaksOn(d);
   const pool=want.filter(t=>t.start>T&&!done[t.guid]&&![...fixed,...br].some(x=>overlap(x,t))).sort((a,b)=>a.end-b.end);
   const like=t=>(picks[t.guid]==='go'?6:2)+(t.norec?1.5:0)+t.score/10,w=t=>(mode==='most'?10+like(t)/10:like(t))+(shuf.pin?.[t.guid]?1000:0);
   const m=midnight(d),lunches=[];
@@ -422,8 +425,10 @@ function conflictView(){
     const bare=days.filter(d=>going(d.date).length&&!breaksOn(d.date).some(b=>b.start>=midnight(d.date)+11.5*36e5&&b.start<midnight(d.date)+15.5*36e5));ctotal=0;
     el.innerHTML=`<div class="empty"><h2>No conflicts left</h2><p style="margin:12px 0 18px">Every talk in your plan has its own time.${bare.length?` You still have no lunch on ${bare.map(d=>dname(d.date,1).split(' ')[0]).join(', ')}.`:''}</p><div class="row">${bare.map(d=>`<button data-eat="${esc(d.date)}">Find lunch on ${esc(dname(d.date,1).split(' ')[0])}</button>`).join('')}<button class="main" data-view="calendar">Open the calendar</button></div></div>`;return}
   cpos%=gs.length;const g=gs[cpos],opts=solutions(g),nm=x=>x.title||x.label||'Break',worst=Math.max(...g.flatMap(x=>clashes(x).map(o=>shared(x,o)))),d=days.find(q=>q.date===g[0].day)||days.findLast(q=>midnight(q.date)<=g[0].start);
-  const card=x=>`<div class="card" style="--c:${x.guid?x.color:'#ebedf0'}"><div class="top"><b>${clock(x.start)} to ${clock(x.end)}</b>${navPill(x.room)}</div><h3>${esc(nm(x))}</h3>${x.guid?`<p>${esc(x.n?.short||x.abs.slice(0,140))}</p><p class="who">${esc(x.who)}</p><div>${tier(x)}${x.norec?' <b>Not recorded</b>':''}</div><div class="row"><button data-open="${esc(x.guid)}">Details</button></div>`:''}</div>`;
-  el.innerHTML=`<div class="head"><div><h2>Where do you want to go?</h2><p class="dim">${esc(dname(d.date,1))}, ${clock(g[0].start)} to ${clock(Math.max(...g.map(x=>x.end)))}. ${gs.length} ${gs.length===1?'conflict':'conflicts'} left.</p></div>${gs.length>1?'<button id="cskip">Decide later</button>':''}</div>
+  const card=x=>`<div class="card" style="--c:${x.guid?x.color:'#ebedf0'}"><div class="top"><b>${esc(dname(d.date).split(' ')[0])} ${clock(x.start)} to ${clock(x.end)}</b>${navPill(x.room)}</div><h3>${esc(nm(x))}</h3>${x.guid?`<p>${esc(x.n?.short||x.abs.slice(0,140))}</p><p class="who">${esc(x.who)}</p><div>${tier(x)}${x.norec?' <b>Not recorded</b>':''}</div><div class="row"><button data-open="${esc(x.guid)}">Details</button></div>`:''}</div>`;
+  const dayOf=g=>days.find(q=>q.date===g[0].day)||days.findLast(q=>midnight(q.date)<=g[0].start)||days[0],per=days.map(q=>({q,i:gs.findIndex(x=>dayOf(x)===q),n:gs.filter(x=>dayOf(x)===q).length}));
+  el.innerHTML=`<div class="scroll days">${per.map(({q,i,n})=>`<button data-cday="${i}" aria-current="${q===d}" ${n?'':'disabled'} aria-label="${esc(dname(q.date,1))}, ${n} ${n===1?'conflict':'conflicts'}">${dtab(q.date)}${n?` <i class="n">${n}</i>`:''}</button>`).join('')}</div>
+  <div class="head"><div><h2>${esc(dname(d.date,1))}</h2><p class="dim">Where do you want to go? ${clock(g[0].start)} to ${clock(Math.max(...g.map(x=>x.end)))}. ${gs.length} ${gs.length===1?'conflict':'conflicts'} left.</p></div>${gs.length>1?'<button id="cskip">Decide later</button>':''}</div>
   <div class="prog" style="--v:${Math.round((ctotal-gs.length)/ctotal*100)}%"></div>
   <div class="duel">${opts.map((l,i)=>`<div class="side ${i?'':'best'}">${i?'':`<p><b>My suggestion.</b> ${esc(because(l,g))}</p>`}${l.map(card).join('')}<div class="end"><button class="main" data-solve="${i}">Go to ${l.length>1?'these '+l.length:'this one'}</button><div class="lost"><b>You would miss</b><ul>${g.filter(x=>!l.includes(x)).map(x=>`<li style="--c:${x.guid?x.color:'#ebedf0'}">${clock(x.start)} ${esc(nm(x))}<small>${x.guid?x.norec?'<b>Not recorded</b>':'Moves to Watch later':'Is removed'}</small></li>`).join('')}</ul></div></div></div>`).join('')}</div>
   <div class="row"><button id="keepall">Keep ${g.length>2?'all':'both'}, I'll leave early or come late</button><span class="dim">They overlap by up to ${worst} min.</span></div>`;
@@ -441,16 +446,16 @@ const mins=ms=>{const n=Math.max(0,Math.ceil(ms/MIN));return n<60?`${n} min`:n<1
 const folds={ask:false,ideas:false};
 $('now').addEventListener('toggle',e=>{if(e.target.dataset?.fold)folds[e.target.dataset.fold]=e.target.open},true);
 function nowView(){
-  const T=Date.now(),all=days.flatMap(d=>agenda(d.date)),open=all.filter(x=>x.t?done[x.t.guid]!=='no':true),cur=open.find(x=>x.start<=T&&x.end>T),nxt=open.find(x=>x.start>T);
-  const ask=going().filter(t=>t.end<=T&&!done[t.guid]),until=Math.min(nxt?nxt.start:Infinity,T+120*MIN),name=x=>x.t?x.t.title:x.b.label||'Break';
+  const T=Date.now(),all=days.flatMap(d=>agenda(d.date)),open=all.filter(x=>x.t?!out(x.t.guid):true),cur=open.find(x=>x.start<=T&&x.end>T),nxt=open.find(x=>x.start>T);
+  const ask=going().filter(t=>t.end<=T&&(!done[t.guid]||done[t.guid]==='yes'&&t.end>T-24*36e5)).reverse(),until=Math.min(nxt?nxt.start:Infinity,T+120*MIN),name=x=>x.t?x.t.title:x.b.label||'Break';
   const rest=x=>clashes(x.t||x.b).filter(o=>o.end>T),also=(x,live)=>x?open.filter(o=>o!==x&&(live?o.start<=T&&o.end>T:o.start>T&&overlap(o,x))):[];
-  const box=(x,live)=>`<div class="next" style="--c:${x.t?x.t.color:'var(--ink)'}"><p>${live?`Now, until ${clock(x.end)}`:`Next, in ${mins(x.start-T)}${x.start-T>12*36e5?`, ${new Date(x.start+zone()).toLocaleDateString('en-GB',{weekday:'long',timeZone:'UTC'})}`:''} at ${clock(x.start)}`}</p><div class="big">${esc(x.t?x.t.room:name(x))}</div>${x.t?`<h3>${esc(x.t.title)}</h3>${rest(x).length?`<p style="margin-bottom:12px">Conflicts with ${rest(x).map(o=>`“${esc(o.title||o.label||'Break')}”`).join(', ')}</p>`:''}<div class="row">${rest(x).length?`<button data-only="${esc(x.t.guid)}">Go only here</button>`:''}${navBtn(x.t.room)}<button data-open="${esc(x.t.guid)}">Details</button>${live?been(x.t):''}</div>`:''}</div>`;
-  const {p,idf}=profile(),fit=t=>t.tags.reduce((s,k)=>s+(p[k]||0)*idf(k),0),busy=cur&&!(cur.t&&done[cur.t.guid]==='no');
+  const box=(x,live)=>`<div class="next" style="--c:${x.t?x.t.color:'var(--ink)'}"><p>${live?`Now, until ${clock(x.end)}`:`Next, in ${mins(x.start-T)}${x.start-T>12*36e5?`, ${new Date(x.start+zone()).toLocaleDateString('en-GB',{weekday:'long',timeZone:'UTC'})}`:''} at ${clock(x.start)}`}</p><div class="big">${esc(x.t?x.t.room:name(x))}</div>${x.t?`<h3>${esc(x.t.title)}</h3>${rest(x).length?`<p style="margin-bottom:12px">Conflicts with ${rest(x).map(o=>`“${esc(o.title||o.label||'Break')}”`).join(', ')}</p>`:''}${live?'':leaveNote(x.t,T)}<div class="row">${rest(x).length?`<button data-only="${esc(x.t.guid)}">Go only here</button>`:''}${navBtn(x.t.room)}<button data-open="${esc(x.t.guid)}">Details</button>${live?been(x.t):''}</div>`:''}</div>`;
+  const {p,idf}=profile(),fit=t=>t.tags.reduce((s,k)=>s+(p[k]||0)*idf(k),0),busy=cur&&!(cur.t&&out(cur.t.guid));
   const ideas=talks.filter(t=>picks[t.guid]!=='go'&&!done[t.guid]&&t.start>=T-10*MIN&&t.start<=T+90*MIN).map(t=>({t,ok:!all.some(x=>overlap(x.t||x.b,t)),s:(picks[t.guid]==='later'?1e6:0)+fit(t)})).sort((a,b)=>b.ok-a.ok||b.s-a.s).slice(0,4);
   const shown=new Set([cur,nxt,...(cur?also(cur,1):[]),...also(nxt)]),dayEnd=nxt?midnight(new Date(nxt.start+zone()-6*36e5).toISOString().slice(0,10))+30*36e5:0,rest2=nxt?all.filter(x=>x.start>=nxt.start&&x.start<dayEnd&&!shown.has(x)):[];
   $('now').innerHTML=`${cur?[cur,...also(cur,1)].map(x=>box(x,1)).join(''):''}${nxt?[nxt,...also(nxt)].map(x=>box(x)).join(''):cur?'':'<div class="empty"><h2>Nothing planned</h2><p style="margin:12px 0 18px">Pick talks or look at your recommendations.</p><button class="main" data-view="recommendations">See recommendations</button></div>'}
   ${rest2.length?`<h2 class="sub">After that</h2>${rest2.map(x=>line(x.t||x.b)).join('')}`:''}
-  ${ask.length?`<details data-fold="ask" ${folds.ask?'open':''}><summary>Were you there? (${ask.length})</summary>${ask.map(t=>`<div class="item" style="--c:${t.color}"><div class="time">${t.at}</div><div><h3>${esc(t.title)}</h3><p class="dim">${esc(t.room)}</p></div><div class="row">${been(t)}</div></div>`).join('')}</details>`:''}
+  ${ask.length?`<details data-fold="ask" ${folds.ask?'open':''}><summary>How was it? (${ask.length})</summary>${ask.map(t=>`<div class="item" style="--c:${t.color}"><div class="time">${t.at}</div><div><h3>${esc(t.title)}</h3><p class="dim">${esc(t.room)}</p></div><div class="row">${was(t.guid)?rate(t):been(t)}</div></div>`).join('')}</details>`:''}
   ${ideas.length?`<details data-fold="ideas" ${folds.ideas?'open':''}><summary>Also starting soon (${ideas.length})</summary>${ideas.map(({t,ok})=>`<div class="item" style="--c:${t.color}"><div class="time">${t.at}</div><div><h3>${esc(t.title)}</h3><p>${esc(t.n?.short||'')}</p><p class="why">${ok?'Fits your plan':'Overlaps your plan'}${picks[t.guid]==='later'?', on your Watch later list':''}</p><p class="dim">${esc(t.room)}</p></div><div class="row"><button data-fill="${esc(t.guid)}">${ok?'Go here':'Go here instead'}</button></div></div>`).join('')}</details>`:''}`;
 }
 setInterval(()=>{if(view==='now'&&talks.length&&!document.hidden&&!$('now').contains(document.activeElement))render()},30000);
@@ -473,14 +478,32 @@ function pickView(){
   if(key) [...$('deck').querySelectorAll('[data-act]')].find(b=>b.dataset.g===key[0]&&b.dataset.act===key[1])?.focus({preventScroll:true});
   detail();
 }
-const acts=(t,card)=>`<button data-act="go" data-g="${esc(t.guid)}" aria-pressed="${picks[t.guid]==='go'}">I'll go</button><button data-act="later" data-g="${esc(t.guid)}" aria-pressed="${picks[t.guid]==='later'}">Watch later</button>${!card&&t.start<=Date.now()?been(t):''}`;
-const been=t=>`<button data-been="yes" data-g="${esc(t.guid)}" aria-pressed="${done[t.guid]==='yes'}">I was there</button><button data-been="no" data-g="${esc(t.guid)}" aria-pressed="${done[t.guid]==='no'}">Missed it</button>`;
+const acts=(t,card)=>`<button data-act="go" data-g="${esc(t.guid)}" aria-pressed="${picks[t.guid]==='go'}">I'll go</button><button data-act="later" data-g="${esc(t.guid)}" aria-pressed="${picks[t.guid]==='later'}">Watch later</button>${!card&&t.start<=Date.now()?been(t)+(was(t.guid)?rate(t):''):''}`;
+const been=t=>[['yes','I was there'],['full','Too full'],['no','Missed it']].map(([v,l])=>`<button data-been="${v}" data-g="${esc(t.guid)}" aria-pressed="${v==='yes'?was(t.guid):done[t.guid]===v}">${l}</button>`).join('');
+const rate=t=>Object.entries(RATE).map(([v,l])=>`<button data-rate="${v}" data-g="${esc(t.guid)}" aria-pressed="${rating(t.guid)===v}">${l}</button>`).join('');
 function mark(g,v){
   const t=get(g),before=snap(); if(!t) return;
-  if(done[g]===v){delete done[g];save();return render()}
+  if(v==='yes'?was(g):done[g]===v){delete done[g];save();return render()}
   if(v==='yes'){if(picks[g]!=='go')choose(g,'go');done[g]='yes';save();render();return}
-  done[g]='no';picks[g]='later';save();render();toast(t.norec?'Marked as missed. This talk is not recorded.':'Marked as missed. It is in "Watch later" now.',before);
+  done[g]=v;picks[g]='later';if(v==='full')folds.ideas=true;save();render();
+  toast(v==='full'?`Noted. You get more time for the next talks${t.norec?'. This one is not recorded.':', and this one is in "Watch later".'}`:t.norec?'Marked as missed. This talk is not recorded.':'Marked as missed. It is in "Watch later" now.',before);
 }
+function rateTalk(g,v){
+  const before=snap(),same=rating(g)===v; if(!get(g)||!was(g)) return;
+  done[g]=same?'yes':'yes:'+v;save();render();if(!same)toast({more:'You will see more talks like this one.',good:'Noted.',deep:'You will see fewer talks like this one.',nope:'You will see far fewer talks like this one.'}[v],before);
+}
+// When to leave for a seat. Nobody publishes how full the halls get, so this is a guess from the expected buzz and from where you found no room before.
+function leave(t){
+  const full=talks.filter(o=>o!==t&&done[o.guid]==='full'),here=full.filter(o=>o.room===t.room).length,need=[10,10,10,15,20,30][t.n?.buzz??3]+Math.min(15,here*10+(full.length-here)*5);
+  const from=t.start-need*MIN,prev=agenda(t.day).filter(x=>x.t!==t&&!(x.t&&out(x.t.guid))&&x.start<from&&x.end>from&&x.end<=t.start).at(-1);
+  return {at:from,prev,why:here?`${t.room} was too full for you before`:t.n?.buzz>=5?'very popular':t.n?.buzz===4?'popular':full.length?'talks were too full for you before':''};
+}
+function leaveNote(t,T=Date.now()){
+  if(t.start<=T) return '';
+  const {at,prev,why}=leave(t),name=prev&&(prev.t?.title||prev.b.label||'Break');
+  return `<p class="leave"><b>${at<=T?'Leave now':`Leave at ${clock(at)}`}</b> to get a seat${why?` (${esc(why)})`:''}.${prev?` That is ${mins(prev.end-at)} before “${esc(name)}” ends.`:''}</p>`;
+}
+const remindText=n=>n?`Reminders come ${n} min before each talk.`:'Reminders come when it is time to leave.';
 const meter=(l,v)=>`<div class="meter"><span>${l}</span><i style="--v:${v*20}%"></i><b>${v}/5</b></div>`;
 function detail(){
   const t=get(pos.cur); if(!t) return;
@@ -497,15 +520,15 @@ function goRound(i){pos.round=i;pos.cur=null;save();render()}
 function profile(){
   const df={},p={};talks.forEach(t=>t.tags.forEach(k=>df[k]=(df[k]||0)+1));
   const idf=k=>Math.log(1+talks.length/(df[k]||1));
-  for(const t of talks){const w=done[t.guid]==='yes'?2.5:picks[t.guid]==='go'?2:picks[t.guid]==='later'?1.2:0;if(w)t.tags.forEach(k=>p[k]=(p[k]||0)+w*idf(k)/Math.sqrt(t.tags.length))}
+  for(const t of talks){const w=was(t.guid)?{more:4,deep:.8,nope:-2}[rating(t.guid)]??2.5:done[t.guid]==='full'||picks[t.guid]==='go'?2:picks[t.guid]==='later'?1.2:0;if(w)t.tags.forEach(k=>p[k]=(p[k]||0)+w*idf(k)/Math.sqrt(t.tags.length))}
   return {p,idf};
 }
 function recommend(date){
   const {p,idf}=profile(),mine=going(date),norm=Math.hypot(...Object.values(p))||1;
   const all=talks.filter(t=>t.day===date).map(t=>{
     const v=t.tags.map(idf),fit=t.tags.reduce((s,k,i)=>s+(p[k]||0)*v[i],0)/(norm*(Math.hypot(...v)||1));
-    const why=t.tags.filter(k=>p[k]).sort((a,b)=>p[b]-p[a]).slice(0,2);
-    const like=talks.filter(o=>picks[o.guid]&&o!==t&&o.day!==date).map(o=>({o,s:o.tags.filter(k=>t.tags.includes(k)).reduce((s,k)=>s+idf(k),0)})).sort((a,b)=>b.s-a.s)[0];
+    const why=t.tags.filter(k=>p[k]>0).sort((a,b)=>p[b]-p[a]).slice(0,2);
+    const like=talks.filter(o=>picks[o.guid]&&!['deep','nope'].includes(rating(o.guid))&&o!==t&&o.day!==date).map(o=>({o,s:o.tags.filter(k=>t.tags.includes(k)).reduce((s,k)=>s+idf(k),0)})).sort((a,b)=>b.s-a.s)[0];
     return {t,fit,why,like:like?.s>0?like.o:null,s:.65*Math.min(1,fit*1.4)+.35*(t.score-3)/7};
   }).sort((a,b)=>b.s-a.s);
   // Picks and breaks already made are fixed; the rest is filled in around them, best match first.
@@ -520,7 +543,7 @@ function recView(){
   const el=$('recommendations'),n=talks.filter(t=>picks[t.guid]).length;
   if(!n){el.innerHTML='<div class="empty"><h2>Pick a few talks first</h2><p style="margin:12px 0 18px">Choose at least three or four talks from the first day. Your recommendations are built from their topics.</p><button class="main" data-view="pick">Pick talks</button></div>';return}
   const i=days.findIndex(d=>d.date===pos.day); if(!days.some(d=>d.date===recDay)) recDay=days[Math.min(i+1,days.length-1)].date;
-  const {p}=profile(),top=Object.entries(p).sort((a,b)=>b[1]-a[1]).slice(0,6),{list:rec,meal}=recommend(recDay);
+  const {p}=profile(),top=Object.entries(p).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,6),{list:rec,meal}=recommend(recDay);
   const pause=(b,fresh)=>({at:b.start,html:`<div class="item" style="--c:var(--ink)"><div class="time">${clock(b.start)}</div><div><h3>${fresh?'Lunch':esc(b.label||'Break')}</h3><p class="dim">Until ${clock(b.end)}${fresh?', placed where you miss the least':''}</p></div><div class="row">${fresh?`<button data-meal="${b.start}" data-end="${b.end}">Keep free</button>`:''}</div></div>`});
   el.innerHTML=`<div class="scroll days">${days.map(d=>`<button data-rec="${esc(d.date)}" aria-current="${d.date===recDay}">${dtab(d.date)}</button>`).join('')}</div>
   <div class="head"><div><h2>Your ${esc(dname(recDay,1).split(' ')[0])}</h2><p class="dim">Based on ${n} ${n===1?'pick':'picks'}. The suggestions fit around what you already planned.</p></div></div>
@@ -547,7 +570,7 @@ function shopView(){
   const T=Date.now(),ds=[...new Set(shops.map(t=>t.day))].sort();
   if(!ds.length){$('workshops').innerHTML='<div class="empty"><h2>No workshops yet</h2><p>They are loaded as soon as there is a connection.</p></div>';return}
   const now=ds.find(d=>T>midnight(d)+6*36e5&&T<midnight(d)+30*36e5);if(!ds.includes(shopDay))shopDay=now||(ds.includes(pos.day)?pos.day:ds[0]);
-  const mine=days.flatMap(d=>agenda(d.date)),hit=t=>mine.find(x=>!(x.t&&done[x.t.guid]==='no')&&overlap(x,t)),all=shops.filter(t=>t.day===shopDay&&(!shopFree||!hit(t))),past=all.filter(t=>t.end<=T),next=all.filter(t=>t.end>T);
+  const mine=days.flatMap(d=>agenda(d.date)),hit=t=>mine.find(x=>!(x.t&&out(x.t.guid))&&overlap(x,t)),all=shops.filter(t=>t.day===shopDay&&(!shopFree||!hit(t))),past=all.filter(t=>t.end<=T),next=all.filter(t=>t.end>T);
   const row=t=>{const h=hit(t);return `<button class="line" data-shop="${esc(t.guid)}" style="--c:${t.color}"><span class="time">${t.at}</span><span><b>${esc(t.title)}</b><small>${esc([t.room,'until '+clock(t.end),lang(t)].filter(Boolean).join(', '))}${t.start<=T&&t.end>T?' <strong>Running now</strong>':''}${h?`<br><em>During ${esc(h.t?h.t.title:h.b.label||'Break')}</em>`:''}</small></span></button>`};
   $('workshops').innerHTML=`<div class="scroll days">${ds.map(d=>`<button data-shopday="${esc(d)}" aria-current="${d===shopDay}">${dtab(d)}</button>`).join('')}</div>
   <div class="head"><div><h2>Workshops</h2><p class="dim">${next.length} ${past.length?'still to come':'on this day'}. ${esc(shopNote)}</p></div><button id="shopfree" aria-pressed="${shopFree}">Fits my plan</button></div>
@@ -630,16 +653,18 @@ document.addEventListener('click',async e=>{
     if(d.view||d.sug||b.id==='lunch'||b.id==='addbreak'){$('dlg').close();if(d.view)go(d.view);else if(d.sug)suggest();else if(b.id==='lunch')lunch();else breakForm(-1);return}
     if(b.id==='newsok'||b.id==='newsclash'||d.peek){store.set('news',{...store.get('news',{}),seen:true});$('dlg').close();if(d.peek)open(d.peek);if(b.id==='newsclash')go('conflicts');return}
 if(d.act)choose(d.g,d.act);if(d.unbreak!==undefined){const before=snap(),q=day().date;breaks={...breaks,[q]:breaksOn(q).filter((_,i)=>i!==+d.unbreak)};save();render();toast('Break removed.',before)}
-    if(d.been)mark(d.g,d.been);
+    if(d.been)mark(d.g,d.been);if(d.rate)rateTalk(d.g,d.rate);
     if(b.id==='bsave'){const q=day().date,[h,m]=($('bstart').value||'').split(':').map(Number);if(!Number.isFinite(h))return;
       if(d.i>=0)breaks={...breaks,[q]:breaksOn(q).filter((_,i)=>i!==+d.i)};
       const st=midnight(q)+((h<6?h+24:h)*60+m)*MIN;addBreak(q,st,st+$('blen').value*MIN,$('bname').value);render()}
     $('dlg').close();return}
   if(d.been){mark(d.g,d.been);return}
+  if(d.rate){rateTalk(d.g,d.rate);return}
   if(d.only){only(d.only);return}
   if(d.solve){solve(+d.solve);return}
   if(b.id==='keepall'){solve(-1);return}
   if(b.id==='cskip'){cpos++;render();return}
+  if(d.cday){cpos=+d.cday;render();return}
   if(d.eat){pos.day=d.eat;pos.round=0;pos.cur=null;save();view='calendar';location.hash='calendar';lunch();return}
   if(d.fill){only(d.fill);return}
   if(d.pin){shuf={...shuf,i:0,pin:{...shuf.pin,[d.pin]:!shuf.pin?.[d.pin]}};render();return}
@@ -681,14 +706,14 @@ if(d.act)choose(d.g,d.act);if(d.unbreak!==undefined){const before=snap(),q=day()
   else if(b.id==='updatelater'){store.set('laterUpdate',updateState().latest);updateRow()}
   else if(b.id==='version'){store.del('laterUpdate');updateRow();app.checkUpdate();byUpdate=true}
   else if(b.id==='signout'){app.signOut();toast('Signed out. Your picks stay on this device.')}
-  else if(b.id==='remind'){Phone.setRemind(!Phone.remind());const on=Phone.remind();b.setAttribute('aria-pressed',on);$('lead').disabled=!on;toast(on?`Reminders come ${Phone.lead()} min before each talk.`:'Reminders are off. The lock screen display and the widget keep working.')}
+  else if(b.id==='remind'){Phone.setRemind(!Phone.remind());const on=Phone.remind();b.setAttribute('aria-pressed',on);$('lead').disabled=!on;toast(on?remindText(Phone.lead()):'Reminders are off. The lock screen display and the widget keep working.')}
   else if(b.id==='live'){Phone.setLive(!Phone.live());b.setAttribute('aria-pressed',Phone.live());toast(Phone.live()?'The next talk shows on the lock screen from an hour before it starts.':'The lock screen display is off.')}
   else if(b.id==='preview') toast(Phone.preview()?'Lock your phone now. The preview stays for two minutes.':'Pick a talk first and allow notifications.')
   else if(b.id==='widget'){if(!Phone.widget())toast('Hold your finger on the home screen, choose Widgets, then 40C3.')}
   else if(b.id==='reset'){store.del('schedule');store.del('news');location.reload()}
 });
 document.addEventListener('keydown',e=>{if(view==='pick'&&!e.target.closest('input,.scroll')&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}});
-$('lead').addEventListener('change',e=>{Phone.setLead(+e.target.value);toast(`Reminders come ${e.target.value} min before.`)});
+$('lead').addEventListener('change',e=>{Phone.setLead(+e.target.value);toast(remindText(+e.target.value))});
 $('file').addEventListener('change',async e=>{
   const f=e.target.files[0]; if(!f) return;
   try{loadSchedule(JSON.parse(await f.text()));

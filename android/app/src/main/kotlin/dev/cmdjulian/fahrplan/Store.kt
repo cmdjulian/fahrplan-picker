@@ -18,6 +18,8 @@ data class Entry(
     val guid: String,
     val attended: String,
     val conflict: Boolean,
+    /** When to leave to get a seat. */
+    val leave: Long,
     val color: Int,
 )
 
@@ -26,9 +28,12 @@ class Store(private val context: Context) : Picks {
     private val file = File(context.filesDir, "picks.json")
     private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
+    /** Minutes before a talk to remind at, or 0 for the time to leave that the page recommends. */
     var lead: Int
-        get() = prefs.getInt("lead", 15)
+        get() = prefs.getInt("lead", 0)
         set(value) = prefs.edit().putInt("lead", value).apply()
+
+    fun remindAt(entry: Entry): Long = if (lead == 0) entry.leave else entry.start - lead * 60_000L
 
     /** Schedule version the app last loaded, and the one the user was last notified about. */
     var seenVersion: String
@@ -72,6 +77,7 @@ class Store(private val context: Context) : Picks {
                 guid = it.optString("guid"),
                 attended = it.optString("attended"),
                 conflict = it.optBoolean("conflict"),
+                leave = runCatching { Instant.parse(it.optString("leave")).toEpochMilli() }.getOrElse { _ -> Instant.parse(it.getString("start")).toEpochMilli() - 10 * 60_000L },
                 color = runCatching { Color.parseColor(it.optString("color")) }.getOrDefault(0xFFFFBC40.toInt()),
             )
         }.filter { it.attended != "no" }.sortedBy { it.start }
@@ -100,14 +106,15 @@ class Store(private val context: Context) : Picks {
 
     override fun writeIfStill(expected: String, text: String): Boolean = synchronized(LOCK) { read() == expected && write(text) }
 
-    fun mark(guid: String, attended: Boolean) = synchronized(LOCK) {
+    /** [answer] is yes, no, or full if there was no room. */
+    fun mark(guid: String, answer: String) = synchronized(LOCK) {
         val state = JSONObject(read() ?: return@synchronized)
         val done = state.optJSONObject("done") ?: JSONObject().also { state.put("done", it) }
-        done.put(guid, if (attended) "yes" else "no")
-        if (!attended) state.getJSONObject("picks").put(guid, "later")
+        done.put(guid, answer)
+        if (answer != "yes") state.getJSONObject("picks").put(guid, "later")
         state.optJSONArray("plan")?.let { plan ->
             for (i in 0 until plan.length()) {
-                plan.getJSONObject(i).takeIf { it.optString("guid") == guid }?.put("attended", if (attended) "yes" else "no")
+                plan.getJSONObject(i).takeIf { it.optString("guid") == guid }?.put("attended", if (answer == "yes") "yes" else "no")
             }
         }
         state.put("at", System.currentTimeMillis())

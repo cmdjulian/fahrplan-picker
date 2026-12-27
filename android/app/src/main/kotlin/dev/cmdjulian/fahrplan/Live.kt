@@ -21,7 +21,7 @@ object Live {
     const val HOUR = 60 * 60_000L
 
     /** Times at which the display has to change. */
-    fun changes(entries: List<Entry>) = entries.flatMap { listOf(it.start - HOUR, it.start, it.end) }
+    fun changes(entries: List<Entry>, store: Store) = entries.flatMap { listOf(it.start - HOUR, store.remindAt(it), it.start, it.end) }
 
     fun update(context: Context) {
         val store = Store(context)
@@ -38,12 +38,13 @@ object Live {
 
     private fun note(context: Context, current: Entry?, soon: Entry?, next: Entry?, now: Long): Notification {
         // In the last minutes of a talk the way to the next one matters more.
-        val heading = soon?.takeIf { current == null || it.start - now <= Store(context).lead * 60_000L }
+        val heading = soon?.takeIf { current == null || now >= Store(context).remindAt(it) }
         val shown = heading ?: current!!
         val place = shown.room.ifEmpty { shown.title }
         val title = if (heading != null) "Next: $place at ${Reminders.time(shown.start)}" else "Now: $place until ${Reminders.time(shown.end)}"
         val lines = listOfNotNull(
             shown.title.takeIf { shown.talk },
+            (if (now >= shown.leave) "Leave now to get a seat" else "Leave at ${Reminders.time(shown.leave)} to get a seat").takeIf { heading != null && shown.talk },
             "Overlaps another pick".takeIf { shown.conflict },
             next?.takeIf { it != shown }?.let { "Then ${Reminders.time(it.start)}: ${listOf(it.room, it.title).filter(String::isNotEmpty).joinToString(", ")}" },
         )
@@ -57,7 +58,10 @@ object Live {
             .setCategory(Notification.CATEGORY_EVENT)
             .setWhen(target).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
             .setContentIntent(Reminders.openNow(context))
-        if (heading == null && shown.talk && shown.attended.isEmpty()) note.addAction(Reminders.answer(context, "I was there", Reminders.WAS_THERE, shown.guid))
+        if (heading == null && shown.talk && shown.attended.isEmpty()) {
+            note.addAction(Reminders.answer(context, "I was there", Reminders.WAS_THERE, shown.guid))
+            note.addAction(Reminders.answer(context, "Too full", Reminders.FULL, shown.guid))
+        }
         if (Build.VERSION.SDK_INT >= 36) {
             note.extras.putBoolean("android.requestPromotedOngoing", true)
             // Far away (only in a preview) the chip shows the room instead of a long countdown.

@@ -182,7 +182,7 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun setLead(minutes: Int) {
-            store.lead = minutes.coerceIn(1, 120)
+            store.lead = minutes.coerceIn(0, 120)
             Reminders.schedule(this@MainActivity)
         }
 

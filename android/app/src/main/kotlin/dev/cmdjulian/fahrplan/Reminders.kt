@@ -17,9 +17,9 @@ import java.util.Locale
 class Reminders : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
-            WAS_THERE, MISSED -> {
+            WAS_THERE, MISSED, FULL -> {
                 val guid = intent.getStringExtra("guid") ?: return
-                Store(context).mark(guid, intent.action == WAS_THERE)
+                Store(context).mark(guid, mapOf(WAS_THERE to "yes", FULL to "full")[intent.action] ?: "no")
                 context.getSystemService(NotificationManager::class.java).cancel(guid, ASK_ID)
             }
             TICK -> showDue(context)
@@ -31,6 +31,7 @@ class Reminders : BroadcastReceiver() {
         private const val TICK = "dev.cmdjulian.fahrplan.TICK"
         const val WAS_THERE = "dev.cmdjulian.fahrplan.WAS_THERE"
         private const val MISSED = "dev.cmdjulian.fahrplan.MISSED"
+        const val FULL = "dev.cmdjulian.fahrplan.FULL"
         private const val GO = "go"
         private const val ASK = "ask"
         const val CHANGES = "changes"
@@ -61,7 +62,7 @@ class Reminders : BroadcastReceiver() {
             val now = System.currentTimeMillis()
             Live.update(context)
             val entries = store.entries()
-            val next = (entries.flatMap { listOfNotNull(remindAt(it, store), askAt(it)) } + Live.changes(entries) + store.previewUntil).filter { it > now }.minOrNull()
+            val next = (entries.flatMap { listOfNotNull(remindAt(it, store), askAt(it)) } + Live.changes(entries, store) + store.previewUntil).filter { it > now }.minOrNull()
             val alarms = context.getSystemService(AlarmManager::class.java)
             val tick = PendingIntent.getBroadcast(context, 0, Intent(context, Reminders::class.java).setAction(TICK), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             when {
@@ -71,7 +72,7 @@ class Reminders : BroadcastReceiver() {
             }
         }
 
-        private fun remindAt(entry: Entry, store: Store) = (entry.start - store.lead * MINUTE).takeIf { store.remind && entry.attended.isEmpty() }
+        private fun remindAt(entry: Entry, store: Store) = store.remindAt(entry).takeIf { store.remind && entry.attended.isEmpty() }
 
         private fun askAt(entry: Entry) = entry.end.takeIf { entry.talk && entry.attended.isEmpty() }
 
@@ -103,6 +104,7 @@ class Reminders : BroadcastReceiver() {
                         listOfNotNull(
                             entry.title.takeIf { entry.talk },
                             "${time(entry.start)} to ${time(entry.end)}",
+                            "Leave now to get a seat".takeIf { entry.talk && Store(context).lead == 0 },
                             "Overlaps another pick. Open the app to choose.".takeIf { entry.conflict },
                         ).joinToString("\n"),
                     ),
@@ -119,6 +121,7 @@ class Reminders : BroadcastReceiver() {
                 .setContentText(entry.title)
                 .setStyle(Notification.BigTextStyle().bigText(entry.title + (next?.let { "\nNext at ${time(it.start)}: ${listOf(it.room, it.title).filter(String::isNotEmpty).joinToString(", ")}" } ?: "")))
                 .addAction(answer(context, "I was there", WAS_THERE, entry.guid))
+                .addAction(answer(context, "Too full", FULL, entry.guid))
                 .addAction(answer(context, "Missed it", MISSED, entry.guid))
             show(context, note, entry.guid, ASK_ID)
         }

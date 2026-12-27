@@ -94,7 +94,7 @@ class Drive(dir: File, private val settings: Settings, private val login: Google
         fun talks(state: JSONObject) = (state.optJSONArray("plan") ?: JSONArray()).let { plan -> (0 until plan.length()).map(plan::getJSONObject) }
         val known = talks(local).filter { it.optString("guid").isNotEmpty() }.associateBy { it.optString("guid") }
         talks(next).forEach { talk ->
-            known[talk.optString("guid")]?.let { mine -> listOf("start", "end", "room", "title").forEach { talk.put(it, mine.opt(it)) } }
+            known[talk.optString("guid")]?.let { mine -> listOf("start", "end", "room", "title", "leave").forEach { talk.put(it, mine.opt(it)) } }
         }
         return next
     }
