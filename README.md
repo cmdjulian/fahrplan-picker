@@ -3,9 +3,9 @@
 Pick your talks for the 40th Chaos Communication Congress, solve overlaps and always know which hall is next. For Android, the Mac and the browser. An unofficial fan project, not affiliated with the CCC.
 
 - **Pick talks** round by round, with short summaries, the full description on request, and a guess at how good each talk will be
-- **Free time**: Today and the calendar offer talks that fit into the gaps of your plan
+- **Free time**: Today and the calendar offer talks and workshops that suit you for the gaps in your plan, or a break
 - **Calendar** of all halls next to your own day, with lunch and other breaks
-- **Conflicts**: talks that overlap are shown side by side, with a suggestion
+- **Conflicts**: Today tells you when talks overlap and shows them side by side, with a suggestion
 - **Rate talks** afterwards with one tap, and the recommendations follow your taste
 - **Search** (`/` or Cmd+K) that forgives typos, also by whole words or regular expressions, with filters for day, kind, track, recording, room, language and your plan
 - **When to leave** to get a seat, estimated from the expected buzz and from where you found no room before

@@ -61,7 +61,8 @@ header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-cont
 .meter i{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--hot) var(--v),#2b4a2e var(--v))}
 .about .fold{min-height:36px;padding:5px 12px;font-size:15px;margin:8px 0 2px;border-color:var(--line)}.about p+p{margin-top:10px}.about.open .fold:first-child{margin:4px 0 12px}.full{max-width:70ch;overflow-wrap:anywhere;line-height:1.5}.full>*+*{margin-top:12px}.full ul,.full ol{padding-left:22px}.full li+li{margin-top:5px}.full a{color:inherit;text-decoration:underline}.full code{font-size:.92em}
 .card .about{flex:1}.card .fold{border-color:currentColor;background:none;color:inherit}.about.detail{font-size:17px;max-width:66ch}
-.slot-free{border:3px solid var(--hot);border-radius:18px;padding:18px 20px;margin:0 0 16px;background:var(--panel)}.slot-free h3{font-size:30px;margin:2px 0 4px}.idea{--t:78px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;border-top:1px solid #21401f;padding:8px 0}.idea .what{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;text-align:left;border:0;background:none;padding:4px 0;font-weight:400}.idea .time{font-size:25px;color:var(--c)}.idea b{display:block;line-height:1.3}.idea small{display:block;font-size:15px;color:var(--dim)}.idea .why{color:var(--hot)}.idea .main{white-space:nowrap}.idea .what.over b{text-decoration:underline}
+.slot-free{border:3px solid var(--hot);border-radius:18px;padding:18px 20px;margin:0 0 16px;background:var(--panel)}.slot-free h3{font-size:30px;margin:2px 0 4px}.idea{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:4px 12px;align-items:center;border-top:1px solid #21401f;padding:14px 0}.idea .time{font-size:25px;color:var(--c);align-self:start;line-height:1.1}.idea .what{display:grid;gap:4px;text-align:left;border:0;background:none;padding:0;min-height:0;font-weight:400;line-height:1.35}.idea b{font-size:18px;line-height:1.25}.idea small{font-size:14px;color:var(--dim)}.idea .main{white-space:nowrap}.idea .what.over b{text-decoration:underline}.fits{font:700 12px/1 "Atkinson Hyperlegible",sans-serif;background:var(--hot);color:#001300;border-radius:5px;padding:3px 6px;margin-right:7px;white-space:nowrap}.shopmark{background:#d9dcf8;color:#14163a}.shopmark svg{width:12px;height:12px;vertical-align:-1.500px;margin-right:4px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}.idea.shop{border-left:4px dashed #9fa4e8;padding-left:12px}.clash{border-color:#ea6f82}.clash ul{list-style:none;padding:0;margin:8px 0 14px;display:grid;gap:6px}.clash li{border-left:5px solid var(--c);padding-left:10px;line-height:1.3}.rest-tip b svg{vertical-align:-3px}.other{margin:0!important;padding:16px 0 10px;border-top:1px solid #21401f;color:var(--dim);font-size:15px}
+@media(max-width:820px){.idea .main{grid-column:2;justify-self:start;margin-top:6px}}
 .item{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:6px 18px;align-items:start;padding:18px 0;border-top:2px solid #21401f}
 .item .time{font-size:32px;color:var(--c)}
 .item h3{font-size:27px;margin-bottom:4px}
@@ -115,7 +116,6 @@ mark{background:#ffbc4055;color:inherit;border-radius:3px}
 h2.sub{font-size:36px;margin:28px 0 12px}
 .swap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:18px;margin:18px 0}
 .swap>div{background:var(--panel);border-radius:14px;padding:20px}.swap li{margin:8px 0}.swap ul{margin:8px 0 0;padding-left:20px}
-#cnav:not([aria-current=true]){border-color:#ea6f82;color:#ff9dab}
 .duel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:18px;margin:18px 0}
 .side{display:flex;flex-direction:column;gap:12px;background:var(--panel);border-radius:14px;padding:14px;box-shadow:inset 0 0 0 2px var(--line)}
 .side.best{box-shadow:inset 0 0 0 4px var(--hot)}.side .card{flex:none;cursor:default}.side .card h3{font-size:27px}.side .end{margin-top:auto;display:grid;gap:10px}
@@ -151,7 +151,7 @@ details{border-top:2px solid #21401f;margin-top:22px}summary{font:400 28px/1 "Je
 .alts{display:grid;gap:6px;margin-top:8px}.alts button{border:0;border-left:8px solid var(--c);background:#001300;text-align:left;font-weight:400;font-size:15px;padding:8px 12px}
 .menu{display:grid;gap:10px;margin-top:14px}.menu button{text-align:left}
 .ev.past:not(.go){opacity:.6}.ev.go.past{background:color-mix(in srgb,var(--c) 38%,#001300);color:var(--ink)}.nl{position:absolute;left:0;right:0;height:3px;background:#fff;pointer-events:none}.ev{display:flex!important;flex-direction:column;justify-content:center}.ev small{flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ev span{flex:0 1 auto;min-height:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--l);overflow:hidden}
-#cnav i{font-style:normal;background:#ea6f82;color:#0b140b;border-radius:9px;padding:0 6px;margin-left:5px}
+#home i{font-style:normal;background:#ea6f82;color:#0b140b;border-radius:9px;padding:0 6px;margin-left:5px}
 #dayplan{display:none}
 /* The header shrinks in steps, see fitHeader: the title goes if the icons need its room, and up to 820 px the tabs move to the bottom. */
 @media(min-width:821px){header{flex-wrap:nowrap;gap:12px 20px}h1{white-space:nowrap;flex:none}#tabs{flex-wrap:nowrap}header button{flex:none;white-space:nowrap}
@@ -197,7 +197,7 @@ details{border-top:2px solid #21401f;margin-top:22px}summary{font:400 28px/1 "Je
 }
 </style></head><body>
 <header><h1 id="title">40C3 talk picker</h1>
-<nav class="row" id="tabs" aria-label="Views"><button aria-label="Today" data-view="now"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="b" d="M3 10.5 12 3l9 7.500V21h-6.500v-6.500h-5V21H3z"/></svg><span>Today</span></button><button aria-label="Calendar" data-view="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="b" x="3" y="5" width="18" height="16" rx="3"/><path class="k" d="M3.500 10h17"/><path d="M8 2.500V6M16 2.500V6"/></svg><span>Calendar</span></button><button aria-label="Pick talks" data-view="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="b" x="8.500" y="2.500" width="7" height="11.500" rx="3.500"/><path d="M5 11.500a7 7 0 0 0 14 0M12 18.500v3M8.500 21.500h7"/></svg><span>Pick talks</span></button><button aria-label="Workshops" data-view="workshops"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="b" cx="9" cy="7.800" r="3.600"/><path class="b" d="M2.500 20c0-3.700 2.800-6 6.500-6s6.500 2.300 6.500 6z"/><path d="M15.800 4.400a3.600 3.600 0 0 1 0 6.800M18 14.400c2.200.8 3.500 2.800 3.500 5.600"/></svg><span>Workshops</span></button><button aria-label="Ratings" data-view="ratings"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="b" d="M7 10.500V21H4a2 2 0 0 1-2-2v-6.500a2 2 0 0 1 2-2zM7 10.500 11.200 2.800A2.800 2.800 0 0 1 14.500 6L13.700 10h5.800a2 2 0 0 1 2 2.400l-1.500 7A2 2 0 0 1 18 21H7"/><path class="k" d="M7.200 11v9.500"/></svg><span>Ratings</span></button><button aria-label="Conflicts" data-view="conflicts" id="cnav" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="b" d="M13.500 2.500 4.500 13.500H11l-1 8 9.500-11.500H13z"/></svg><span>Conflicts</span><i></i></button><div id="glow" aria-hidden="true"><div></div></div></nav><button id="find" data-tip="Search  /" aria-label="Search" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg><span>Search <kbd>/</kbd></span></button><button data-view="settings" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle class="b" cx="15" cy="7" r="3"/><circle class="b" cx="9" cy="17" r="3"/></svg><span>Settings</span></button></header>
+<nav class="row" id="tabs" aria-label="Views"><button aria-label="Today" data-view="now" id="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="b" d="M3 10.5 12 3l9 7.500V21h-6.500v-6.500h-5V21H3z"/></svg><span>Today</span><i hidden></i></button><button aria-label="Calendar" data-view="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="b" x="3" y="5" width="18" height="16" rx="3"/><path class="k" d="M3.500 10h17"/><path d="M8 2.500V6M16 2.500V6"/></svg><span>Calendar</span></button><button aria-label="Pick talks" data-view="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="b" x="8.500" y="2.500" width="7" height="11.500" rx="3.500"/><path d="M5 11.500a7 7 0 0 0 14 0M12 18.500v3M8.500 21.500h7"/></svg><span>Pick talks</span></button><button aria-label="Workshops" data-view="workshops"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="b" cx="9" cy="7.800" r="3.600"/><path class="b" d="M2.500 20c0-3.700 2.800-6 6.500-6s6.500 2.300 6.500 6z"/><path d="M15.800 4.400a3.600 3.600 0 0 1 0 6.800M18 14.400c2.200.8 3.500 2.800 3.500 5.600"/></svg><span>Workshops</span></button><button aria-label="Ratings" data-view="ratings"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="b" d="M7 10.500V21H4a2 2 0 0 1-2-2v-6.500a2 2 0 0 1 2-2zM7 10.500 11.200 2.800A2.800 2.800 0 0 1 14.500 6L13.700 10h5.800a2 2 0 0 1 2 2.400l-1.500 7A2 2 0 0 1 18 21H7"/><path class="k" d="M7.200 11v9.500"/></svg><span>Ratings</span></button><div id="glow" aria-hidden="true"><div></div></div></nav><button id="find" data-tip="Search  /" aria-label="Search" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg><span>Search <kbd>/</kbd></span></button><button data-view="settings" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle class="b" cx="15" cy="7" r="3"/><circle class="b" cx="9" cy="17" r="3"/></svg><span>Settings</span></button></header>
 <div id="newer" role="status" hidden></div>
 <main>
 <section id="pick" hidden>
@@ -246,7 +246,7 @@ details{border-top:2px solid #21401f;margin-top:22px}summary{font:400 28px/1 "Je
 const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('fp-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('fp-'+k,JSON.stringify(v));return true}catch{return false}},del(k){try{localStorage.removeItem('fp-'+k)}catch{}}};
 const COLORS={'Hardware':'#c892d6','Chaos Community Creations':'#7eae83','Art, Culture and Beauty':'#ffbc40','Ethics, Society and Politics':'#ea6f82','Science':'#15ada3','Security and Hacking':'#9fa4e8','Entertainment':'#b69d93'};
-const NAMES={ai:'AI',dprk:'North Korea',osint:'OSINT',bio:'biology',dev:'software development',infra:'infrastructure',lowlevel:'low-level tech',antifa:'anti-fascism',crypto:'cryptography',war:'war and conflict',locks:'locks',game:'game shows',mobile:'phones',fun:'fun and quirky',networks:'networks'};
+const NAMES={ai:'AI',opensource:'open source',dprk:'North Korea',osint:'OSINT',bio:'biology',dev:'software development',infra:'infrastructure',lowlevel:'low-level tech',antifa:'anti-fascism',crypto:'cryptography',war:'war and conflict',locks:'locks',game:'game shows',mobile:'phones',fun:'fun and quirky',networks:'networks'};
 const nm=t=>NAMES[t]||t;
 // Talks without a rating (new ones in an updated JSON) get their topics from keywords.
 const WORDS={ai:/\b(ai|ki|llms?|gpt|machine learning|sprachmodelle?)\b/i,exploits:/exploit|vulnerab|sicherheitslücke|\brce\b|0-?day/i,reversing:/revers/i,hardware:/hardware|chip|fpga|firmware|circuit/i,wireless:/wi-?fi|wlan|bluetooth|radio|\brf\b|gsm|5g/i,privacy:/privacy|datenschutz|gdpr|dsgvo/i,crypto:/crypto|krypto|encrypt|verschlüssel/i,policy:/\beu\b|gesetz|\blaw|regulat|politik/i,surveillance:/surveil|überwach|spyware/i,art:/\bart\b|kunst|artist/i,science:/science|wissenschaft|physi|research/i,community:/community|hackspace|hackerspace/i,maker:/\bdiy\b|build your own|basteln|selbst bauen/i,opensource:/open.?source/i,medicine:/medic|medizin|health/i,space:/satellit|space|rocket|rakete/i,game:/quiz|game ?show/i,climate:/climate|klima/i,mobility:/\btrain|bahn|\bauto|\bcar\b|vehicle/i};
@@ -377,7 +377,8 @@ const clashes=x=>openEnd(x)?[]:[...going(),...Object.values(breaks).flat()].filt
 function clashGroups(){
   const left=new Set([...going(),...Object.values(breaks).flat()].filter(x=>clashes(x).length).sort((a,b)=>a.start-b.start)),out=[];
   while(left.size){const g=[left.values().next().value];left.delete(g[0]);for(let i=0;i<g.length;i++)for(const o of clashes(g[i]))if(left.delete(o))g.push(o);out.push(g.sort((a,b)=>a.start-b.start))}
-  return out;
+  // Only what can still be decided: at least two of them are not over.
+  const T=Date.now();return out.filter(g=>g.filter(x=>x.end>T).length>1);
 }
 // Names a few entries, for messages that have to stay short.
 const few=(l,f=x=>x)=>{const c=x=>{const n=x.title||x.label||'Break';return f(n.length>44?n.slice(0,42).trim()+'…':n,x)};return l.length>3?`${l.slice(0,2).map(c).join(', ')} and ${l.length-2} more`:l.map(c).join(', ')};
@@ -426,20 +427,25 @@ function slideIn(way){if(matchMedia('(prefers-reduced-motion:reduce)').matches)r
 const line=x=>{const t=x.guid&&x,on=!t||picks[t.guid]==='go',s=t&&(was(t.guid)?rateText(t.guid)||'Attended':done[t.guid]==='full'?'Too full':out(t.guid)?'Missed':on?'':laterName(t)),tag=t?'button':'div';
   return `<${tag} class="line ${on?'':'off'}" ${t?`data-open="${esc(t.guid)}"`:''} style="--c:${t?t.color:GREY}"><span class="time">${clock(x.start)}</span><span><b>${t?'':CUP+' '}${esc(x.title||x.label||'Break')}</b><small>${esc([t?.shop?'Workshop':'',x.room,'until '+clock(x.end),s].filter(Boolean).join(', '))}${on&&clashes(x).length?' <em>Conflict</em>':''}</small></span></${tag}>`};
 const tools=n=>`<button data-view="shuffle" class="main">Shuffle my day</button><button data-sug="1">Suggest talks${n?` <i class="n tipn" aria-label="for ${n} free ${n===1?'slot':'slots'}">${n}</i>`:''}</button><button id="lunch">Find time for lunch</button><button id="addbreak">Add a break</button>`;
-// Free times of a day that are not over and have something to offer.
-function openGaps(date){const T=Date.now(),all=ranked(date);return gaps(date).filter(g=>g.end-Math.max(g.start,T)>=30*MIN).map(g=>({...g,l:ideasFor(date,g,all)})).filter(g=>g.l.length)}
+// Free times of a day that are not over. Either something suits me there, or between two things in the plan it is good for a break.
+function freeTimes(date){const T=Date.now(),all=candidates(date),plan=agenda(date);return gaps(date).filter(g=>g.end-Math.max(g.start,T)>=30*MIN).map(g=>({...g,l:ideasFor(date,g,all)})).map(g=>({...g,good:g.l.filter(x=>x.level).length})).filter(g=>g.good||plan.some(x=>x.end<=g.start)&&plan.some(x=>x.start>=g.end))}
+const openGaps=date=>freeTimes(date).filter(g=>g.good);
+const mealAt=ms=>{const h=new Date(ms+zone()).getUTCHours()+new Date(ms).getUTCMinutes()/60;return h>=11&&h<15?'Lunch':h>=17.500&&h<21?'Dinner':'Break'};
+// One tap: up to an hour, starting now if the free time is already running.
+function rest(date,g){const a=Math.max(g.start,Math.ceil(Date.now()/(5*MIN))*5*MIN),b=Math.min(g.end,a+60*MIN),name=mealAt(a);return `<div class="idea rest-tip" style="--c:${GREY}"><span class="time">${clock(a)}</span><div class="what"><b>${CUP} ${name==='Break'?'Take a break':name}</b><small>Nothing here is close to what you like. Good time to ${name==='Break'?'rest or look around':'eat'}.</small></div><button class="main" data-rest="${a}" data-end="${b}" data-date="${esc(date)}" data-name="${name}">Keep ${Math.round((b-a)/MIN)} min free</button></div>`}
+const tips=(date,g,n)=>g.good?tipList(g.l,n):rest(date,g);
 function calView(){
-  const d=day(),l=talks.filter(t=>t.day===d.date),ws=shops.filter(t=>t.day===d.date&&picks[t.guid]),wc=shops.some(t=>picks[t.guid]),rooms=[...new Set(l.map(t=>t.room))].sort(),h0=Math.floor((Math.min(...l.map(t=>t.start),...ws.map(t=>t.start),...agenda(d.date).map(b=>b.start))-midnight(d.date))/36e5)*36e5+midnight(d.date),end=Math.max(...l.map(t=>t.end),...ws.map(t=>t.end),...agenda(d.date).map(b=>b.end)),PX=small.matches?1.7:1.9,T=Date.now(),tips=openGaps(d.date),
+  const d=day(),l=talks.filter(t=>t.day===d.date),ws=shops.filter(t=>t.day===d.date&&picks[t.guid]),wc=shops.some(t=>picks[t.guid]),rooms=[...new Set(l.map(t=>t.room))].sort(),h0=Math.floor((Math.min(...l.map(t=>t.start),...ws.map(t=>t.start),...agenda(d.date).map(b=>b.start))-midnight(d.date))/36e5)*36e5+midnight(d.date),end=Math.max(...l.map(t=>t.end),...ws.map(t=>t.end),...agenda(d.date).map(b=>b.end)),PX=small.matches?1.7:1.9,T=Date.now(),slots=freeTimes(d.date),
     lane=x=>{const m=[...going(d.date),...breaksOn(d.date)].sort((a,b)=>a.start-b.start||a.end-b.end),ends=[],at=new Map();m.forEach(q=>{let i=ends.findIndex(e=>e<=q.start);if(i<0)i=ends.length;ends[i]=q.end;at.set(q,i)});const near=m.filter(q=>q===x||overlap(q,x)),n=Math.max(...near.map(q=>at.get(q)))+1;return n>1?`;left:calc(${at.get(x)/n*100}% + 3px);right:calc(${(1-(at.get(x)+1)/n)*100}% + 3px)`:''},
     box=t=>`top:${((t.start-h0)/MIN*PX).toFixed(1)}px;height:${((t.end-t.start)/MIN*PX-3).toFixed(1)}px`,
     side=t=>{const ends=[],at=new Map();ws.forEach(q=>{let i=ends.findIndex(e=>e<=q.start);if(i<0)i=ends.length;ends[i]=q.end;at.set(q,i)});const n=Math.max(...ws.filter(q=>q===t||overlap(q,t)).map(q=>at.get(q)))+1,i=at.get(t);return n>1?`;left:calc(${i/n*100}% + 1px);right:calc(${(1-(i+1)/n)*100}% + 1px)`:''},
     ev=(t,c='',mine)=>`<button class="ev ${picks[t.guid]||''} ${mine&&clashes(t).length?'hit':''} ${t.end<T?'past':''}" aria-label="${esc([t.title,t.at,t.room,{go:"I'll go",later:laterName(t)}[picks[t.guid]]].filter(Boolean).join(', '))}" data-open="${esc(t.guid)}" style="--c:${t.color};${box(t)}${mine?lane(t):t.shop?side(t):''}" title="${esc(t.title)}">${picks[t.guid]==='later'?FLAG:''}${small.matches&&!mine?'':`<span style="--l:${Math.max(1,Math.floor(((t.end-t.start)/MIN*PX-28)/17))}">${esc(t.title)}</span><small>${was(t.guid)?'Attended, ':out(t.guid)?'Missed, ':''}${t.at}${c}</small>`}</button>`,
     nl=T>h0&&T<end?`<i class="nl" style="top:${((T-h0)/MIN*PX).toFixed(1)}px"></i>`:'',
-    me=`<div class="col me">${nl}${going(d.date).map(t=>ev(t,', '+esc(t.room),1)).join('')}${breaksOn(d.date).map((b,i)=>`<button class="ev break ${clashes(b).length?'hit':''}" data-break="${i}" style="${box(b)}${lane(b)}"><b>${CUP}${esc(b.label||'Break')}</b><small>${clock(b.start)} to ${clock(b.end)}</small></button>`).join('')}${gaps(d.date).map(g=>{const q=tips.find(x=>x.start===g.start),high=(g.end-g.start)/MIN*PX,tip=q?.l[0].t;return `<button class="ev free ${q?'tips':''}" ${q?'data-gap':'data-free'}="${g.start}" data-end="${g.end}" data-date="${esc(d.date)}" style="${box(g)}"><b>Free, ${mins(g.end-g.start)}</b>${tip?high>=62?`<span style="--l:${high>=95?2:1}">${tip.at} ${esc(tip.title)}</span><small>${q.l.length>1?`and ${q.l.length-1} more that fit`:'fits in here'}</small>`:`<small>${q.l.length} ${q.l.length===1?'talk fits':'talks fit'}</small>`:`<small>from ${clock(g.start)}</small>`}</button>`}).join('')}</div>`,
+    me=`<div class="col me">${nl}${going(d.date).map(t=>ev(t,', '+esc(t.room),1)).join('')}${breaksOn(d.date).map((b,i)=>`<button class="ev break ${clashes(b).length?'hit':''}" data-break="${i}" style="${box(b)}${lane(b)}"><b>${CUP}${esc(b.label||'Break')}</b><small>${clock(b.start)} to ${clock(b.end)}</small></button>`).join('')}${gaps(d.date).map(g=>{const q=slots.find(x=>x.start===g.start),high=(g.end-g.start)/MIN*PX,tip=q?.good&&q.l[0].t;return `<button class="ev free ${tip?'tips':''}" ${q?'data-gap':'data-free'}="${g.start}" data-end="${g.end}" data-date="${esc(d.date)}" style="${box(g)}"><b>Free, ${mins(g.end-g.start)}</b>${tip?high>=62?`<span style="--l:${high>=95?2:1}">${tip.shop?'Workshop: ':''}${openEnd(tip)?'':tip.at+' '}${esc(tip.title)}</span><small>${(n=>n>1?`and ${n-1} more for you`:'fits you')(q.l.filter(x=>x.level).length)}</small>`:`<small>${(n=>`${n} ${n===1?'idea':'ideas'} for you`)(q.l.filter(x=>x.level).length)}</small>`:`<small>${q?(n=>n==='Break'?'time for a break':'time for '+n.toLowerCase())(mealAt(Math.max(g.start,T))):`from ${clock(g.start)}`}</small>`}</button>`}).join('')}</div>`,
     lanes=rooms.map(q=>`<div class="col lane">${small.matches?'':nl}${l.filter(t=>t.room===q).map(t=>ev(t)).join('')}${small.matches?nl:''}</div>`).join('')+(wc?`<div class="col lane">${small.matches?'':nl}${ws.map(t=>ev(t)).join('')}${small.matches?nl:''}</div>`:''),heads=rooms.map(q=>`<b class="lane">${esc(q)}</b>`).join('')+(wc?'<b class="lane">workshops</b>':'');
   const old=$('cal'),x=old?.dataset.d===d.date?[old.scrollLeft,old.scrollTop]:null,hours=[];for(let h=h0;h<=end;h+=36e5)hours.push(h);
   $('calendar').innerHTML=`${dayNav('calday',d.date)}
-  <div class="row wide tools">${tools(tips.length)}</div><button id="dayplan" class="main">Plan this day</button>
+  <div class="row wide tools">${tools(slots.filter(g=>g.good).length)}</div><button id="dayplan" class="main">Plan this day</button>
   <div class="key"><span style="--k:#9fa4e8;--s:inset 0 0 0 2px var(--hot),inset 0 0 0 4px #001300">I'll go</span><span class="flagged">${FLAG}${wc?'Watch later or maybe':'Watch later'}</span><span style="--k:#2b2d45">Not picked</span><span class="wide dim hint">Tap a talk for details, or free time to see what fits in. Dashed outlines mark conflicts.</span></div>
   <div id="cal" data-d="${esc(d.date)}" tabindex="0" aria-label="Calendar"><div class="grid" style="--n:${rooms.length+1+wc};--r:${rooms.length+wc};--h:${((end-h0)/MIN+15)*PX}px;--hr:${60*PX}px;--off:0px"><b></b>${small.matches?heads+'<b>My day</b>':'<b>My day</b>'+heads}
   <div class="hours">${hours.map(h=>h===h0?'':`<span style="top:${(h-h0)/MIN*PX}px">${clock(h)}</span>`).join('')}${nl}</div>${small.matches?lanes+me:me+lanes}</div></div>`;
@@ -461,7 +467,7 @@ function open(g){
 // Every window gets the same small cross in its corner.
 new MutationObserver(()=>{if($('dlg').querySelector('.x'))return;const b=document.createElement('button');b.className='x';b.dataset.close='';b.setAttribute('aria-label','Close');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';$('dlg').prepend(b)}).observe($('dlg'),{childList:true});
 function breakForm(i,start,len){
-  const b=breaksOn(day().date)[i],t0=b?.start??start??midnight(day().date)+12*36e5,n=b?(b.end-b.start)/MIN:len||45,name=b?.label||(new Date(t0+zone()).getUTCHours()<15?'Lunch':'Break');
+  const b=breaksOn(day().date)[i],t0=b?.start??start??midnight(day().date)+12*36e5,n=b?(b.end-b.start)/MIN:len||45,name=b?.label||(mealAt(t0)==='Break'&&new Date(t0+zone()).getUTCHours()<15?'Lunch':mealAt(t0));
   const lens=[...new Set([15,30,45,60,90,120,n])].sort((x,y)=>x-y),names=[...new Set(['Lunch','Dinner','Break','Meet friends','Hang out',name])];
   $('dlg').innerHTML=`<h3>${b?'Change this break':'Add a break'}</h3><div class="row"><label class="f">Starts at<input type="time" id="bstart" step="300" value="${clock(t0)}"></label><label class="f">Length<select id="blen">${lens.map(x=>`<option value="${x}" ${x===n?'selected':''}>${x} min</option>`).join('')}</select></label><label class="f">What for<select id="bname">${names.map(x=>`<option ${x===name?'selected':''}>${esc(x)}</option>`).join('')}</select></label></div>
   <div class="row"><button id="bsave" class="main" data-i="${i}">Save</button>${b?`<button data-unbreak="${i}">Remove break</button>`:''}</div>`;
@@ -547,6 +553,10 @@ function solve(i){
 const mins=ms=>{const n=Math.max(0,Math.ceil(ms/MIN));return n<60?`${n} min`:n<1440?`${Math.floor(n/60)} h${n%60?` ${n%60} min`:''}`:`${Math.floor(n/1440)} ${n<2880?'day':'days'}`};
 const folds={ask:false,ideas:false};
 $('now').addEventListener('toggle',e=>{if(e.target.dataset?.fold)folds[e.target.dataset.fold]=e.target.open},true);
+// Overlaps in the plan wait here until they are decided.
+function clashCard(){
+  const gs=clashGroups();if(!gs.length)return '';const g=gs[0],d=days.findLast(q=>midnight(q.date)+6*36e5<=g[0].start)||days[0];
+  return `<div class="slot-free clash"><p><b>${gs.length===1?'1 conflict':gs.length+' conflicts'} in your plan</b></p><h3>Where do you want to go?</h3><p class="dim">${esc(dname(d.date,1).split(' ')[0])}, ${clock(g[0].start)}</p><ul>${g.slice(0,3).map(x=>`<li style="--c:${x.guid?x.color:GREY}">${clock(x.start)} ${esc(x.title||x.label||'Break')}</li>`).join('')}${g.length>3?`<li style="--c:${GREY}">and ${g.length-3} more</li>`:''}</ul><div class="row"><button class="main" data-view="conflicts">${gs.length===1?'Solve it':`Solve all ${gs.length}`}</button></div></div>`}
 function nowView(){
   const T=Date.now(),all=days.flatMap(d=>agenda(d.date)),open=all.filter(x=>x.t?!out(x.t.guid):true),live=open.filter(x=>x.start<=T&&x.end>T),cur=live.find(x=>!(x.t&&openEnd(x.t)))||live[0],nxt=open.find(x=>x.start>T);
   const ask=going().filter(t=>t.end<=T&&(!done[t.guid]||was(t.guid)&&!rated(t.guid).mood&&t.end>T-24*36e5)).sort((a,b)=>b.start-a.start),until=Math.min(nxt?nxt.start:Infinity,T+120*MIN),name=x=>x.t?x.t.title:x.b.label||'Break';
@@ -556,9 +566,9 @@ function nowView(){
   const ideas=every().filter(t=>(!t.shop||picks[t.guid]==='later')&&picks[t.guid]!=='go'&&!done[t.guid]&&t.start>=T-10*MIN&&t.start<=T+90*MIN).map(t=>({t,ok:!all.some(x=>overlap(x.t||x.b,t)),s:(picks[t.guid]==='later'?1e6:0)+fit(t)})).sort((a,b)=>b.ok-a.ok||b.s-a.s).slice(0,4);
   const shown=new Set([cur,nxt,...(cur?also(cur,1):[]),...also(nxt)]),dayEnd=nxt?midnight(new Date(nxt.start+zone()-6*36e5).toISOString().slice(0,10))+30*36e5:0,rest2=nxt?all.filter(x=>x.start>=nxt.start&&x.start<dayEnd&&!shown.has(x)):[];
   // Free time today, or on the day of the next talk: say so and offer something right away.
-  const here=days.find(d=>T>midnight(d.date)+6*36e5&&T<midnight(d.date)+30*36e5)?.date||(nxt&&days.find(d=>nxt.start<midnight(d.date)+30*36e5)?.date),slots=here&&Object.values(p).some(v=>v>0)?openGaps(here).slice(0,2):[];
-  const slot=g=>`<div class="slot-free"><p><b>${g.start<=T?`You are free until ${clock(g.end)}`:`Free from ${span(g)}`}</b>${T<midnight(here)+6*36e5?`, ${esc(dname(here,1).split(' ')[0])}`:''}</p><h3>How about this?</h3>${g.l.slice(0,2).map(idea).join('')}<div class="row"><button data-gap="${g.start}" data-end="${g.end}" data-date="${esc(here)}">${g.l.length>2?`See all ${g.l.length} that fit`:'Use the time differently'}</button></div></div>`,free=slots.filter(g=>g.start<=T),later=slots.filter(g=>g.start>T);
-  $('now').innerHTML=`<div class="board"><div>${free.map(slot).join('')}${cur?[cur,...also(cur,1)].map(x=>box(x,1)).join(''):''}${nxt?[nxt,...also(nxt)].map(x=>box(x)).join(''):cur?'':'<div class="empty"><h2>Nothing planned</h2><p style="margin:12px 0 18px">Pick talks or look at your recommendations.</p><button class="main" data-view="recommendations">See recommendations</button></div>'}${later.map(slot).join('')}</div><div class="rest">${rest2.length?`<h2 class="sub">After that</h2>${rest2.map(x=>line(x.t||x.b)).join('')}`:''}
+  const here=days.find(d=>T>midnight(d.date)+6*36e5&&T<midnight(d.date)+30*36e5)?.date||(nxt&&days.find(d=>nxt.start<midnight(d.date)+30*36e5)?.date),slots=here&&Object.values(p).some(v=>v>0)?freeTimes(here).slice(0,2):[];
+  const slot=g=>`<div class="slot-free"><p><b>${g.start<=T?`You are free until ${clock(g.end)}`:`Free from ${span(g)}`}</b>${T<midnight(here)+6*36e5?`, ${esc(dname(here,1).split(' ')[0])}`:''}</p><h3>${g.good?'How about this?':'Time for you'}</h3>${tips(here,g,2)}<div class="row"><button data-gap="${g.start}" data-end="${g.end}" data-date="${esc(here)}">${g.l.length>(g.good?1:0)?'More for this time':'Use the time differently'}</button></div></div>`,free=slots.filter(g=>g.start<=T&&g.good),later=slots.filter(g=>!free.includes(g));
+  $('now').innerHTML=`<div class="board"><div>${free.map(slot).join('')}${cur?[cur,...also(cur,1)].map(x=>box(x,1)).join(''):''}${nxt?[nxt,...also(nxt)].map(x=>box(x)).join(''):cur?'':'<div class="empty"><h2>Nothing planned</h2><p style="margin:12px 0 18px">Pick talks or look at your recommendations.</p><button class="main" data-view="recommendations">See recommendations</button></div>'}${clashCard()}${later.map(slot).join('')}</div><div class="rest">${rest2.length?`<h2 class="sub">After that</h2>${rest2.map(x=>line(x.t||x.b)).join('')}`:''}
   ${ask.length?`<details data-fold="ask" ${folds.ask?'open':''}><summary>How was it? (${ask.length})</summary>${ask.map(t=>`<div class="item" style="--c:${t.color}"><div class="time">${t.at}</div><div><h3>${esc(t.title)}</h3><p class="dim">${esc(t.room)}</p></div><div class="row ask">${moods(t)}<button data-sheet="${esc(t.guid)}">More</button></div></div>`).join('')}</details>`:''}
   ${ideas.length?`<details data-fold="ideas" ${folds.ideas?'open':''}><summary>Also starting soon (${ideas.length})</summary>${ideas.map(({t,ok})=>`<div class="item" style="--c:${t.color}"><div class="time">${t.at}</div><div><h3>${esc(t.title)}</h3>${about(t)}<p class="why">${ok?'Fits your plan':'Overlaps your plan'}${picks[t.guid]==='later'?`, on your ${laterName(t)} list`:''}</p><p class="dim">${esc(t.room)}</p></div><div class="row"><button data-fill="${esc(t.guid)}">${ok?'Go here':'Go here instead'}</button></div></div>`).join('')}</details>`:''}</div></div>`;
 }
@@ -639,31 +649,37 @@ function goRound(i){pos.round=i;pos.cur=null;save();render()}
 function profile(){
   const df={},p={};talks.forEach(t=>t.tags.forEach(k=>df[k]=(df[k]||0)+1));
   const idf=k=>Math.log(1+talks.length/(df[k]||1));
-  for(const t of talks){const q=rated(t.guid),w=was(t.guid)?({up:4,ok:1.5,down:-2}[q.mood]??2.5)*(q.depth==='deep'&&q.mood!=='down'?.6:1):done[t.guid]==='full'||picks[t.guid]==='go'?2:picks[t.guid]==='later'?1.2:0;if(w)t.tags.forEach(k=>p[k]=(p[k]||0)+w*idf(k)/Math.sqrt(t.tags.length))}
+  for(const t of talks){const q=rated(t.guid),w=was(t.guid)?({up:5,ok:0,down:-3}[q.mood]??1)*(q.depth==='deep'&&q.mood==='up'?.7:1):done[t.guid]==='no'?0:done[t.guid]==='full'||picks[t.guid]==='go'?1:picks[t.guid]==='later'?.6:0;if(w)t.tags.forEach(k=>p[k]=(p[k]||0)+w*idf(k)/Math.sqrt(t.tags.length))}
   return {p,idf};
 }
-// All talks of a day, best match first.
-function ranked(date){
-  const {p,idf}=profile(),norm=Math.hypot(...Object.values(p))||1;
-  return talks.filter(t=>t.day===date).map(t=>{
-    const v=t.tags.map(idf),fit=t.tags.reduce((s,k,i)=>s+(p[k]||0)*v[i],0)/(norm*(Math.hypot(...v)||1));
-    const why=t.tags.filter(k=>p[k]>0).sort((a,b)=>p[b]-p[a]).slice(0,2);
-    const like=talks.filter(o=>picks[o.guid]&&rated(o.guid).mood!=='down'&&o!==t&&o.day!==date).map(o=>({o,s:o.tags.filter(k=>t.tags.includes(k)).reduce((s,k)=>s+idf(k),0)})).sort((a,b)=>b.s-a.s)[0];
-    return {t,fit,why,like:like?.s>0?like.o:null,s:.65*Math.min(1,fit*1.4)+.35*(t.score-3)/7};
+// The talks of a day, or other events, best match first. The reason names a talk only if it was liked or is still planned, and is really similar.
+function ranked(date,from=talks){
+  const {p,idf}=profile(),norm=Math.hypot(...Object.values(p))||1,topics=t=>t.topics||t.tags,size=l=>Math.hypot(...l.map(idf))||1;
+  const known=talks.map(o=>({o,liked:was(o.guid)&&rated(o.guid).mood==='up'})).filter(x=>x.liked||picks[x.o.guid]==='go'&&!done[x.o.guid]);
+  return from.filter(t=>t.day===date).map(t=>{
+    const l=topics(t),fit=l.reduce((s,k)=>s+(p[k]||0)*idf(k),0)/(norm*size(l));
+    const why=l.filter(k=>p[k]>0).sort((a,b)=>p[b]*idf(b)-p[a]*idf(a)).slice(0,2);
+    const like=t.shop?null:known.filter(x=>x.o!==t).map(x=>({...x,s:x.o.tags.filter(k=>l.includes(k)).reduce((s,k)=>s+idf(k)**2,0)/(size(l)*size(x.o.tags))*(x.liked?1.3:1)})).filter(x=>x.s>=.45).sort((a,b)=>b.s-a.s)[0];
+    return {t,fit,why,like:like?.o||null,liked:!!like?.liked,s:.65*Math.min(1,fit*1.4)+.35*(t.score-3)/7};
   }).sort((a,b)=>b.s-a.s);
 }
+const GOOD=.25,GREAT=.42;
 // What fits into free time from start to end: first what waits on "Watch later" or as a maybe, then the best matches.
-function ideasFor(date,g,all=ranked(date)){
-  const T=Date.now(),fits=t=>t.start>=g.start&&t.end<=g.end&&t.start>T&&picks[t.guid]!=='go'&&!done[t.guid];
-  return [...shops.filter(t=>t.day===date&&picks[t.guid]==='later'&&fits(t)).map(t=>({t,s:.5})),...all.filter(x=>fits(x.t))].map(x=>({...x,s:x.s+(picks[x.t.guid]==='later'?1:0)})).sort((a,b)=>b.s-a.s);
+function ideasFor(date,g,all=candidates(date)){
+  const T=Date.now(),later=t=>picks[t.guid]==='later',fits=t=>picks[t.guid]!=='go'&&!done[t.guid]&&(openEnd(t)?t.start<=Math.max(g.start,T)&&t.end>=g.end:t.start>=g.start&&t.end<=g.end&&t.start>T);
+  return all.filter(x=>fits(x.t)).map(x=>({...x,level:x.fit>=GREAT?3:x.fit>=GOOD?2:later(x.t)?1:0,s:x.s+(later(x.t)?1:0)-(x.t.shop?.15:0)})).sort((a,b)=>!!b.level-!!a.level||b.s-a.s);
 }
-const reason=x=>picks[x.t.guid]==='later'?`On your ${laterName(x.t)} list`:x.like?`Because you picked “${x.like.title}”`:x.why?.length?`Matches your interest in ${x.why.map(nm).join(' and ')}`:TIERS[x.t.tier]||'';
-const idea=x=>`<div class="idea" style="--c:${x.t.color}"><button class="what" data-open="${esc(x.t.guid)}"><span class="time">${x.t.at}</span><span><b>${esc(x.t.title)}</b><small>${esc(x.t.room)}, until ${clock(x.t.end)}</small><small class="why">${esc(reason(x))}</small></span></button><button class="main" data-take="${esc(x.t.guid)}">I'll go</button></div>`;
+const SHOPMARK='<i class="fits shopmark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.800" r="3.600"/><path d="M2.500 20c0-3.700 2.800-6 6.500-6s6.500 2.300 6.500 6zM15.800 4.400a3.600 3.600 0 0 1 0 6.800M18 14.400c2.200.8 3.500 2.800 3.500 5.600"/></svg>Workshop</i>';
+const candidates=date=>[...ranked(date),...ranked(date,shops)];
+const reason=x=>x.level<2&&picks[x.t.guid]!=='later'?'':picks[x.t.guid]==='later'?`On your ${laterName(x.t)} list`:x.like?x.liked?`Because you liked “${x.like.title}”`:`Similar to “${x.like.title}” in your plan`:x.why.length?`You like ${x.why.map(nm).join(' and ')}`:'';
+const idea=x=>{const {t}=x,why=reason(x),text=t.n?.short||brief(t.abs,110);return `<div class="idea ${t.shop?'shop':''}" style="--c:${t.color}"><span class="time">${openEnd(t)?'open':t.at}</span><button class="what" data-open="${esc(t.guid)}"><b>${esc(t.title)}</b>${text?`<span lang="${t.n?'de':esc(t.lang)}">${esc(text)}</span>`:''}<small>${x.level>1?`<i class="fits">${x.level>2?'Great match':'Good match'}</i>`:''}${t.shop?SHOPMARK:''}${esc(t.room.split('\t')[0].trim())}, until ${clock(t.end)}${openEnd(t)?', drop by any time':''}</small>${why?`<small>${esc(why)}</small>`:''}</button><button class="main" data-take="${esc(t.guid)}">I'll go</button></div>`};
+// The good ones first. What merely happens at that time is there too, but says so.
+function tipList(l,n,extra=0){const good=l.filter(x=>x.level).slice(0,n),other=l.filter(x=>!x.level).slice(0,extra);return good.map(idea).join('')+(other.length?`<p class="other">${good.length?'Also on then, but not your usual topics':'This is on then, but not your usual topics'}</p>${other.map(idea).join('')}`:'')}
 const span=g=>`${clock(g.start)} to ${clock(g.end)}`;
 function gapSheet(date,start,end){
   const g={start:Math.max(start,Math.min(end,Date.now())),end},l=ideasFor(date,{start,end});
-  $('dlg').innerHTML=`<h3>Free from ${span(g)}</h3><p class="dim">${esc(dname(date,1))}, ${Math.round((g.end-g.start)/MIN)} min. ${l.length?'These fit in, best match first.':'No talk fits in here completely.'}</p>${l.slice(0,5).map(idea).join('')}
-  <div class="row"><button data-free="${g.start}" data-end="${end}" data-date="${esc(date)}">Make it a break</button><button data-alltips="${esc(date)}">Suggestions for the whole day</button></div>`;
+  $('dlg').innerHTML=`<h3>Free from ${span(g)}</h3><p class="dim">${esc(dname(date,1))}, ${Math.round((g.end-g.start)/MIN)} min. ${l.length?'':'Nothing else fits in here completely.'}</p>${l.some(x=>x.level)?'':rest(date,{start,end})}${tipList(l,5,4)}
+  <div class="row"><button data-free="${g.start}" data-end="${end}" data-date="${esc(date)}">${l.some(x=>x.level)?'Make it a break':'Plan the break myself'}</button><button data-alltips="${esc(date)}">Suggestions for the whole day</button></div>`;
   $('dlg').scrollTop=0;if(!$('dlg').open)$('dlg').showModal();
 }
 function recommend(date){
@@ -682,13 +698,13 @@ function recView(){
   const i=days.findIndex(d=>d.date===pos.day); if(!days.some(d=>d.date===recDay)) recDay=days[Math.min(i+1,days.length-1)].date;
   const {p}=profile(),top=Object.entries(p).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,6),{list:rec,meal}=recommend(recDay);
   // Free time comes first. What is offered there is not repeated in the list of the day below.
-  const free=openGaps(recDay),offered=new Set(free.flatMap(g=>g.l.slice(0,3).map(x=>x.t))),rest=rec.filter(x=>!offered.has(x.t));
+  const free=freeTimes(recDay),offered=new Set(free.flatMap(g=>g.l.filter(x=>x.level).slice(0,3).map(x=>x.t))),rest=rec.filter(x=>!offered.has(x.t));
   const pause=(b,fresh)=>({at:b.start,html:`<div class="item" style="--c:${GREY}"><div class="time">${clock(b.start)}</div><div><h3>${CUP} ${fresh?'Lunch':esc(b.label||'Break')}</h3><p class="dim">Until ${clock(b.end)}${fresh?', placed where you miss the least':''}</p></div><div class="row">${fresh?`<button data-meal="${b.start}" data-end="${b.end}">Keep free</button>`:''}</div></div>`});
   el.innerHTML=`${dayNav('rec',recDay)}
   <div class="head"><div><h2>Your ${esc(dname(recDay,1).split(' ')[0])}</h2><p class="dim">Based on ${n} ${n===1?'pick':'picks'}. The suggestions fit around what you already planned.</p></div></div>
   <div class="bars">${top.map(([k,v])=>`<div class="meter" style="grid-template-columns:minmax(0,1fr) 1fr"><span>${esc(nm(k))}</span><i style="--v:${Math.round(v/top[0][1]*100)}%"></i></div>`).join('')}</div>
-  ${free.map(g=>`<div class="slot-free"><h3>Free from ${span({start:Math.max(g.start,Math.min(g.end,Date.now())),end:g.end})}</h3>${g.l.slice(0,3).map(idea).join('')}<div class="row"><button data-gap="${g.start}" data-end="${g.end}" data-date="${esc(recDay)}">${g.l.length>3?`See all ${g.l.length} that fit`:'Use the time differently'}</button></div></div>`).join('')}
-  ${free.length&&rest.length?'<h2 class="sub">The whole day</h2>':''}${(rest.length?[...rest.map(x=>({at:x.t.start,html:item(x.t,`<p class="why">${x.like?`Because you picked “${esc(x.like.title)}”`:`Matches your interest in ${esc(x.why.map(nm).join(' and '))}`}</p>`,x.alt?`<p class="dim">At the same time: ${esc(x.alt.t.title)} (${x.alt.t.at}, ${esc(x.alt.t.room)})</p>`:'')})),...breaksOn(recDay).map(b=>pause(b)),...(meal?[pause(meal,1)]:[])].sort((a,b)=>a.at-b.at).map(x=>x.html):[]).join('')||(free.length?'':'<div class="empty"><p>No good match on this day yet. Pick a few more talks or try another day.</p></div>')}`;
+  ${free.map(g=>`<div class="slot-free"><h3>Free from ${span({start:Math.max(g.start,Math.min(g.end,Date.now())),end:g.end})}</h3>${tips(recDay,g,3)}<div class="row"><button data-gap="${g.start}" data-end="${g.end}" data-date="${esc(recDay)}">${g.l.length>(g.good?1:0)?'More for this time':'Use the time differently'}</button></div></div>`).join('')}
+  ${free.length&&rest.length?'<h2 class="sub">The whole day</h2>':''}${(rest.length?[...rest.map(x=>({at:x.t.start,html:item(x.t,`<p class="why">${esc(reason({...x,level:2}))}</p>`,x.alt?`<p class="dim">At the same time: ${esc(x.alt.t.title)} (${x.alt.t.at}, ${esc(x.alt.t.room)})</p>`:'')})),...breaksOn(recDay).map(b=>pause(b)),...(meal?[pause(meal,1)]:[])].sort((a,b)=>a.at-b.at).map(x=>x.html):[]).join('')||(free.length?'':'<div class="empty"><p>No good match on this day yet. Pick a few more talks or try another day.</p></div>')}`;
 }
 const item=(t,a='',b='')=>`<div class="item" style="--c:${t.color}"><div class="time">${t.at}</div><div><h3>${esc(t.title)}</h3>${about(t)}${a}<p class="dim">${esc([t.room,t.mins+' min',lang(t),t.tier>=0?TIERS[t.tier]:'',t.norec?'not recorded':''].filter(Boolean).join(', '))}</p>${b}</div><div class="row">${acts(t)}${navBtn(t.room)}</div></div>`;
 // Workshops can be put into the plan and then show up in the calendar and in conflicts. They stay out of Pick talks and the recommendations.
@@ -699,6 +715,7 @@ function readShops(json){
     return {shop:true,tags:[],score:6,tier:-1,n:null,norec:true,track:'',guid:String(e.guid||e.id),id:e.id,iso:e.date,day:d.date,room,start,end:start+mins*MIN,mins,at:String(e.date).slice(11,16),title:e.title,lang:e.language,type:e.type,url:/^https:\/\//.test(e.url)?e.url:'',who:(e.persons||[]).map(p=>p.public_name||p.name).filter(Boolean).join(', '),
       about:String(e.abstract||'').trim(),desc:String(e.description||'').trim(),abs:String(e.abstract||e.description||'').replace(/\[([^\]]*)\]\([^)]*\)+/g,'$1').replace(/[*_`#>]+/g,'').replace(/\s+/g,' ').trim().slice(0,900)}})))
     .filter(t=>t.start&&t.title&&!talks.some(x=>x.guid===t.guid)).sort((a,b)=>a.start-b.start||a.room.localeCompare(b.room));
+  for(const t of l)t.topics=Object.keys(WORDS).filter(k=>WORDS[k].test(t.title+' '+t.abs));
   for(const t of l){if(!rooms.includes(t.room))rooms.push(t.room);t.color=pal[rooms.indexOf(t.room)%pal.length]}
   return l;
 }
@@ -834,14 +851,14 @@ addEventListener('phone-saved',e=>toast(e.detail?'Your data is saved.':'The file
 let view='pick',lastView='';
 const VIEWS=['now','workshops','shuffle','conflicts','pick','calendar','recommendations','plan','settings','ratings'];
 const views={workshops:shopView,now:nowView,shuffle:shuffleView,conflicts:conflictView,pick:pickView,calendar:calView,recommendations:recView,plan:planView,ratings:ratingsView,settings:()=>{}};
-const parent={shuffle:'calendar',recommendations:'calendar',plan:'settings'};
+const parent={conflicts:'now',shuffle:'calendar',recommendations:'calendar',plan:'settings'};
 function render(){
   // New data that arrives during a swipe is drawn when the finger is up.
   if(drag?.lock){drag.late=true;return}
   const came=lastView!==view;lastView=view;
   for(const v of VIEWS) $(v).hidden=v!==view;
-  document.querySelectorAll('header [data-view]').forEach(b=>{b.setAttribute('aria-current',b.dataset.view===(parent[view]||view));if(b.id==='cnav'){const n=clashCount();b.querySelector('i').textContent=n;b.setAttribute('aria-label',`Conflicts, ${n} open`);b.hidden=!n&&view!=='conflicts'}});
-  pill();const hn=$('cnav').hidden+$('cnav').textContent+$('title').textContent;if(hn!==headed){headed=hn;fitHeader()}
+  document.querySelectorAll('header [data-view]').forEach(b=>{b.setAttribute('aria-current',b.dataset.view===(parent[view]||view));if(b.id==='home'){const n=clashCount(),i=b.querySelector('i');i.textContent=n;i.hidden=!n;b.setAttribute('aria-label',n?`Today, ${n} ${n===1?'conflict':'conflicts'}`:'Today')}});
+  pill();const hn=$('home').textContent+$('title').textContent;if(hn!==headed){headed=hn;fitHeader()}
   views[view]();fitDays();hoverAgain();if(came&&view==='workshops')askShops();
   if(came&&small.matches)place(view);
   if(!$('finder').hidden)found(1);
@@ -913,6 +930,7 @@ document.addEventListener('click',async e=>{
   if(d.days){dayList(d.days);return}
   if(d.full){unfold(b);return}
   if(d.gap){gapSheet(d.date,+d.gap,+d.end);return}
+  if(d.rest){if($('dlg').open)$('dlg').close();addBreak(d.date,+d.rest,+d.end,d.name);render();return}
   if(d.take){if($('dlg').open)$('dlg').close();const before=snap(),t=get(d.take);choose(d.take,'go');toast(`${few([t])} is in your plan.`,before,clashes(t).length);return}
   if(d.alltips){$('dlg').close();pos.day=d.alltips;save();suggest();return}
   if(d.free){if($('dlg').open)$('dlg').close();if(d.date&&d.date!==pos.day){pos.day=d.date;pos.round=0;pos.cur=null;save()}breakForm(-1,+d.free,Math.min(60,Math.floor((+d.end-d.free)/MIN)));return}
