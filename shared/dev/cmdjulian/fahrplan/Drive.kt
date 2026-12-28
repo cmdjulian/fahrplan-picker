@@ -44,6 +44,9 @@ class Drive(dir: File, private val settings: Settings, private val login: Google
 
     private val synced = File(dir, "picks-synced.json")
 
+    /** The file the last fetched picks came from. */
+    @Volatile private var found: String? = null
+
     /** After signing in or out, nothing is known about the stored picks. */
     fun forget() {
         synchronized(LOCK) { synced.delete() }
@@ -54,7 +57,11 @@ class Drive(dir: File, private val settings: Settings, private val login: Google
         when (op) {
             "get" -> fetch().let { JSONObject().put("state", it.state).put("tag", it.tag).put("base", if (it.known) base()?.let(::JSONObject) else null).put("stale", it.stale) }
             "put" -> JSONObject().put("saved", put(body, tag.ifEmpty { null }))
-            "base" -> JSONObject().also { setBase(body) }
+            "base" -> JSONObject().also {
+                setBase(body)
+                // From now on the synced copy belongs to this file, also if this device never uploads anything.
+                found?.let { file -> settings.set("driveFile" to file, "driveLost" to null) }
+            }
             else -> error("Unknown request.")
         }
     }.getOrElse { JSONObject().put("error", if (it is Problem) it.message else "No connection.") }
@@ -152,6 +159,8 @@ class Drive(dir: File, private val settings: Settings, private val login: Google
     fun fetch(): Shared {
         lastUsed = System.currentTimeMillis()
         val (file, revision) = find() ?: return Shared(null, null)
+        found = file
+        if (settings["driveFile"] == file) settings["driveCheck"]?.let { check(file, it.substringBefore(' '), it.substringAfter(' ', "")) }
         // A change of another device that this one has overwritten by accident is combined first, see put.
         val wanted = settings["driveLost"]?.takeIf { settings["driveFile"] == file } ?: revision
         val (status, state) = call("GET", "$api/drive/v3/files/$file/revisions/$wanted?alt=media")
@@ -161,34 +170,47 @@ class Drive(dir: File, private val settings: Settings, private val login: Google
         }
         if (status != 200) throw problem(status)
         if (!state.has("picks")) throw Problem("The copy in Google Drive is damaged.")
-        return Shared(state, "$file:$revision", known = settings["driveFile"] == file, stale = wanted != revision)
+        return Shared(state, "$file:${if (wanted == revision) revision else LOST}", known = settings["driveFile"] == file, stale = wanted != revision)
     }
 
     /** Returns false if the stored picks are no longer the ones with this tag. */
     fun put(state: String, tag: String?): Boolean {
         lastUsed = System.currentTimeMillis()
         val (file, revision) = tag?.split(':') ?: return create(state)
+        if (revision == LOST) {
+            // The overwritten change is part of the picks here now. The newest version still has to be looked at.
+            settings.set("driveLost" to null)
+            return false
+        }
         if (find() != file to revision) return false
+        // Noted before the upload, so it is not forgotten if the connection breaks.
+        settings.set("driveFile" to file, "driveLost" to null, "driveCheck" to revision)
         val (status, body) = call("PATCH", "$api/upload/drive/v3/files/$file?uploadType=media&fields=headRevisionId", state)
         if (status == 404) return false
         if (status != 200) throw problem(status)
         // Drive cannot refuse to overwrite a newer version, but it lists all of them. If another device was faster,
         // its version is right before this one. It is then read again and combined.
-        val before = revisions(file).substringBefore(body.getString("headRevisionId"), "").trim().substringAfterLast(' ')
-        if (before.isNotEmpty() && before != revision) {
-            settings.set("driveFile" to file, "driveLost" to before)
-            return false
-        }
-        settings.set("driveFile" to file, "driveLost" to null)
+        val mine = body.getString("headRevisionId")
+        settings.set("driveCheck" to "$revision $mine")
+        if (check(file, revision, mine)) return false
         setBase(state)
         return true
     }
 
-    private fun revisions(file: String): String {
+    /** Finds out whether the last upload has overwritten a version nobody here has seen, and remembers it. */
+    private fun check(file: String, before: String, mine: String): Boolean {
         val (status, body) = call("GET", "$api/drive/v3/files/$file/revisions?pageSize=1000&fields=revisions(id)")
-        if (status != 200) return ""
-        val all = body.getJSONArray("revisions")
-        return (0 until all.length()).joinToString(" ") { all.getJSONObject(it).getString("id") }
+        if (status != 200) throw problem(status)
+        val ids = body.getJSONArray("revisions").let { all -> (0 until all.length()).map { all.getJSONObject(it).getString("id") } }
+        val last = if (mine in ids) {
+            ids.getOrNull(ids.indexOf(mine) - 1)
+        } else {
+            // It is not known whether the upload arrived. If there are several new versions, the first may be the overwritten one.
+            ids.drop(ids.indexOf(before) + 1).takeIf { before in ids && it.size > 1 }?.first()
+        }
+        val lost = last?.takeIf { it != before }
+        settings.set("driveLost" to lost, "driveCheck" to null)
+        return lost != null
     }
 
     private fun create(state: String): Boolean {
@@ -203,7 +225,7 @@ class Drive(dir: File, private val settings: Settings, private val login: Google
             call("DELETE", "$api/drive/v3/files/$id")
             return false
         }
-        settings.set("driveFile" to id, "driveLost" to null)
+        settings.set("driveFile" to id, "driveLost" to null, "driveCheck" to null)
         setBase(state)
         return true
     }
@@ -216,12 +238,11 @@ class Drive(dir: File, private val settings: Settings, private val login: Google
         return if (first.first == 401) send(verb, url, body, type, login.token(rejected = token)) else first
     }
 
-    private fun send(verb: String, url: String, body: String?, type: String, token: String) =
-        open(url, if (verb == "PATCH") "POST" else verb).apply {
-            if (verb == "PATCH") setRequestProperty("X-HTTP-Method-Override", "PATCH")
-            if (body != null) setRequestProperty("Content-Type", type)
-            setRequestProperty("Authorization", "Bearer $token")
-        }.answer(body)
+    private fun send(verb: String, url: String, body: String?, type: String, token: String) = open(url, if (verb == "PATCH") "POST" else verb).apply {
+        if (verb == "PATCH") setRequestProperty("X-HTTP-Method-Override", "PATCH")
+        if (body != null) setRequestProperty("Content-Type", type)
+        setRequestProperty("Authorization", "Bearer $token")
+    }.answer(body)
 
     /** What the page shows about the sign-in. */
     fun account(ready: Boolean): JSONObject = JSONObject().put("ready", ready).put("signedIn", signedIn).put("error", settings["error"])
@@ -239,10 +260,13 @@ class Drive(dir: File, private val settings: Settings, private val login: Google
         private const val EDGE = "picks-boundary-5f3c"
         private val LOCK = Any()
 
+        /** In place of a revision: these picks are an overwritten version, not the newest one. */
+        private const val LOST = "lost"
+
         /** Whether the page is on screen. It then does the syncing. */
         @Volatile var visible = false
 
-        @Volatile private var lastUsed = 0L
+        @Volatile internal var lastUsed = 0L
 
         @Volatile var onAccount: () -> Unit = {}
 

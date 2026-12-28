@@ -11,12 +11,20 @@ SOURCE = sys.argv[3] if len(sys.argv) > 3 else EVENT["schedule"]
 WORKSHOPS = sys.argv[4] if len(sys.argv) > 4 else EVENT["workshops"]
 FEEDS = {"/latest.json": {"url": SOURCE, "at": 0.0, "body": b""}, "/workshops-latest.json": {"url": WORKSHOPS, "at": 0.0, "body": b""}}
 lock = threading.Lock()
+saving = threading.Lock()
 # Holds the Google login, so it must stay outside of the served folder.
 drive = Drive(os.environ.get("FAHRPLAN_HOME") or os.path.expanduser("~/.config/fahrplan-picker"))
 HOSTS = {f"localhost:{PORT}", f"127.0.0.1:{PORT}"}
 
 def valid(state):
     return isinstance(state, dict) and isinstance(state.get("picks"), dict)
+
+def stored_time(target):
+    try:
+        with open(target) as f:
+            return json.load(f).get("at") or 0
+    except (OSError, ValueError, AttributeError):
+        return 0
 
 def replace(name, data):
     target = os.path.join(ROOT, name)
@@ -60,6 +68,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(cache["body"])
 
+    def do_HEAD(self):
+        if self.headers.get("Host") not in HOSTS:
+            return self.send_error(403)
+        super().do_HEAD()
+
     def do_POST(self):
         self.do_PUT()
 
@@ -78,12 +91,16 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if not valid(data):
             return self.send_error(400)
         target = os.path.join(ROOT, "picks.json")
-        # Keep the previous version of every change, so picks can always be restored.
-        if os.path.exists(target):
-            history = os.path.join(ROOT, "picks-history")
-            os.makedirs(history, exist_ok=True)
-            shutil.copy2(target, os.path.join(history, f"picks-{time.time_ns()}.json"))
-        replace("picks.json", data)
+        with saving:
+            # The page says which version it has seen. If another window was faster, it has to combine both first.
+            if self.headers.get("X-Was") not in (None, str(stored_time(target))):
+                return self.send_error(409)
+            # Keep the previous version of every change, so picks can always be restored.
+            if os.path.exists(target):
+                history = os.path.join(ROOT, "picks-history")
+                os.makedirs(history, exist_ok=True)
+                shutil.copy2(target, os.path.join(history, f"picks-{time.time_ns()}.json"))
+            replace("picks.json", data)
         self.send_response(204)
         self.end_headers()
 
