@@ -1,0 +1,31 @@
+{
+  "id": "40c3",
+  "name": "40C3",
+  "schedule": "https://cfp.cccv.de/40c3/schedule/export/schedule.json",
+  "workshops": "https://api.events.ccc.de/congress/2026/schedule.json",
+  "map": "https://40c3.c3nav.de/l/",
+  "places": {
+    "access": "access",
+    "distribute": "distribute",
+    "fork": "fork",
+    "inspect": "inspect",
+    "modify": "modify",
+    "c3lounge": "c3lounge",
+    "Sendezentrum Bühne": "sendezentrum",
+    "Sendezentrum Workshop-Tisch": "sendezentrum",
+    "Hexenhaus": "haecksen",
+    "Workshop Room 1 + 2": "bitsundbaeume-aboutfreedom",
+    "Workshop Room 1": "bitsundbaeume-aboutfreedom",
+    "Workshop Room 2": "bitsundbaeume-aboutfreedom",
+    "Speakers’ Corner": "bitsundbaeume-aboutfreedom",
+    "Wikipaka-Workshopraum": "wikipaka",
+    "House of Tea workshop space": "hot",
+    "Maus": "c3kidspace",
+    "Elefant": "c3kidspace",
+    "Einhorn": "c3kidspace",
+    "CDC Square": "cdc",
+    "CDC Circle": "cdc",
+    "Digital Freedom Room": "rdf"
+  },
+  "ratings": "The talk ratings are Claude's prediction from title, abstract and speaker, made before the talks took place. For days 2 to 4 they are based on title and teaser only."
+}

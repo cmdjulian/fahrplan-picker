@@ -32,9 +32,11 @@ class ScheduleCheck : JobService() {
             if (runCatching { drive(this).syncInBackground(Store(this)) }.getOrDefault(false)) Reminders.schedule(this)
             val updates = updates(this)
             val told = Store(this)
-            if (updates.check()) updates.found?.version?.takeIf { it != told.toldUpdate }?.let {
-                told.toldUpdate = it
-                Installer.tell(this, it)
+            if (updates.check()) {
+                updates.found?.version?.takeIf { it != told.toldUpdate }?.let {
+                    told.toldUpdate = it
+                    Installer.tell(this, it)
+                }
             }
             jobFinished(params, false)
         }
@@ -47,7 +49,8 @@ class ScheduleCheck : JobService() {
         val open = PendingIntent.getActivity(this, 1, Intent(this, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         Reminders.channels(this)
         getSystemService(NotificationManager::class.java).notify(
-            "schedule", 3,
+            "schedule",
+            3,
             Notification.Builder(this, Reminders.CHANGES).setSmallIcon(R.drawable.ic_note).setColor(0xFFFFBC40.toInt()).setAutoCancel(true)
                 .setContentTitle("The schedule has changed").setContentText("Open the app to see if your talks changed.").setContentIntent(open).build(),
         )

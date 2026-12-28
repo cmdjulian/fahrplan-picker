@@ -23,8 +23,7 @@ internal object Mouse {
     private val ask = linker.downcallHandle(send, FunctionDescriptor.of(ADDRESS, ADDRESS, ADDRESS))
     private val askPoint = linker.downcallHandle(send, FunctionDescriptor.of(point, ADDRESS, ADDRESS))
 
-    private fun named(function: String, name: String) =
-        linker.downcallHandle(objc.find(function).get(), byName).invokeWithArguments(Arena.global().allocateFrom(name)) as MemorySegment
+    private fun named(function: String, name: String) = linker.downcallHandle(objc.find(function).get(), byName).invokeWithArguments(Arena.global().allocateFrom(name)) as MemorySegment
 
     private val application = named("objc_getClass", "NSApplication")
     private val shared = named("sel_registerName", "sharedApplication")

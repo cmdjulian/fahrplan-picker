@@ -60,6 +60,18 @@ The ratings and short summaries are predictions written by Claude from title, ab
 ./gradlew -p desktop run
 ```
 
+**Checks:** the same ones as in CI, see [tests/README.md](tests/README.md) for how the browser tests work.
+
+```bash
+npm ci && npx playwright install --only-shell chromium webkit
+npm run lint && npm test                          # the page and the website, in both browsers
+python3 -B -m unittest discover -s tests/python   # serve.py and drive.py
+./gradlew -p desktop check                        # shared and Mac code, and ktlint for all Kotlin
+./gradlew -p android :app:detektRelease :app:testDebugUnitTest
+```
+
+`scripts/smoke-android.sh` and `scripts/smoke-mac.sh` start the finished apps. The first needs a running emulator, the second opens windows. Nothing is released unless all checks pass, and the apps that get published are started too.
+
 **The next congress:** everything about the event is in `event.json`. Once the new schedule is online, run
 
 ```bash
@@ -70,7 +82,7 @@ It fills in the usual CCC addresses, loads the talks and workshops, and puts the
 
 The Mac app's file keeps the name `40C3 Talk Picker.app` until nobody uses version 1.5.0 or older any more, because their updater looks for it.
 
-**Release:** push a tag such as `v1.2.3`. The pipeline builds and signs the APK, builds the DMG and publishes both with a `latest.json`, which the installed apps check. The same tag publishes the website on GitHub Pages.
+**Release:** push a tag such as `v1.2.3`. The pipeline runs all checks, builds and signs the APK, builds the DMG and publishes both with a `latest.json`, which the installed apps check. The same tag publishes the website on GitHub Pages.
 
 APKs are signed with `scripts/sign-apk.sh`. `signing/lineage.bin` proves that the release key replaces the first debug key, so early installs can be updated. It holds no secret.
 

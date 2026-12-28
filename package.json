@@ -1,0 +1,23 @@
+{
+  "name": "fahrplan-picker-tests",
+  "private": true,
+  "description": "Browser tests and linting of the 40C3 talk picker. The apps need none of this.",
+  "type": "module",
+  "engines": {
+    "node": "^22.13.0 || >=24"
+  },
+  "scripts": {
+    "test": "playwright test",
+    "test:chromium": "playwright test --project=chromium",
+    "test:webkit": "playwright test --project=webkit",
+    "lint": "eslint --max-warnings=0 .",
+    "fixtures": "node tests/browser/fixtures/make.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.1",
+    "eslint": "10.17.0",
+    "eslint-plugin-html": "8.2.1",
+    "globals": "17.15.1"
+  }
+}

@@ -15,3 +15,9 @@ local.properties
 __pycache__/
 .DS_Store
 .idea/
+
+# Tests
+node_modules/
+test-results/
+playwright-report/
+blob-report/

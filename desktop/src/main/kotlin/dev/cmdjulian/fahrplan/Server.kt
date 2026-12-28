@@ -13,15 +13,17 @@ import java.util.concurrent.Executors
 import kotlin.concurrent.thread
 
 /** Serves the page on this computer only, keeps the picks in a file and does what the page cannot do itself. */
-class Server(private val home: File) {
+class Server(private val home: File, feeds: Map<String, String> = FEEDS) {
     private val picks = File(home, "picks.json")
     private val settings = FileSettings(File(home, "settings.json"))
     private val login: DesktopLogin
     private val drive: Drive
     private val updates: Updates
-    val event = Event(resource("event.json")!!.decodeToString())
-    private val feeds = mapOf("latest.json" to Feed(event.schedule), "workshops-latest.json" to Feed(event.workshops))
-    val address = "http://127.0.0.1:$PORT/"
+    val event = EVENT
+    private val feeds = feeds.mapValues { Feed(it.value) }
+    private val http: HttpServer
+    private val host: String
+    val address get() = "http://$host/"
 
     init {
         home.mkdirs()
@@ -30,22 +32,26 @@ class Server(private val home: File) {
         login = DesktopLogin(home, google, ::browse)
         drive = Drive(home, settings, login, google.optString("api", "https://www.googleapis.com"))
         updates = Updates(Server::class.java.getResource("/version")!!.readText().trim(), "dmg", System.getProperty("fahrplan.updates") ?: Updates.SOURCE)
-        HttpServer.create(InetSocketAddress(InetAddress.getByName("127.0.0.1"), PORT), 0).apply {
+        http = HttpServer.create(InetSocketAddress(InetAddress.getByName("127.0.0.1"), PORT), 0)
+        host = "127.0.0.1:${http.address.port}"
+        http.apply {
             executor = Executors.newFixedThreadPool(8) { Thread(it).apply { isDaemon = true } }
             createContext("/") { exchange -> exchange.use { runCatching { handle(it) }.onFailure { e -> runCatching { exchange.send(500, e.javaClass.simpleName) } } } }
             start()
         }
     }
 
+    internal fun stop() = http.stop(0)
+
     private fun handle(exchange: HttpExchange) {
         val headers = exchange.requestHeaders
         val path = exchange.requestURI.path.trimStart('/').ifEmpty { "index.html" }
         // Other sites open in a browser must neither read nor change anything here.
-        if (headers.getFirst("Host") != HOST) return exchange.send(403)
-        if (exchange.requestMethod != "GET" && headers.getFirst("Origin") != "http://$HOST") return exchange.send(403)
+        if (headers.getFirst("Host") != host) return exchange.send(403)
+        if (exchange.requestMethod != "GET" && headers.getFirst("Origin") != "http://$host") return exchange.send(403)
         when (exchange.requestMethod to path) {
             "GET" to "picks.json" -> synchronized(this) { if (picks.exists()) exchange.json(picks.readText()) else exchange.send(404) }
-            "PUT" to "picks.json" -> exchange.send(if (save(exchange.body())) 204 else 400)
+            "PUT" to "picks.json" -> exchange.send(save(exchange.body(), headers.getFirst("X-Was")))
             "GET" to "app" -> exchange.json(JSONObject().put("desktop", true).put("account", drive.account(login.ready)).put("update", updates.json()).toString())
             "POST" to "app" -> JSONObject(exchange.body()).let { exchange.json(run(it.getString("op"), it.optJSONArray("a") ?: JSONArray()).toString()) }
             else -> {
@@ -57,13 +63,16 @@ class Server(private val home: File) {
         }
     }
 
-    private fun save(text: String): Boolean = synchronized(this) {
-        if (runCatching { JSONObject(text).getJSONObject("picks") }.isFailure) return false
+    /** Returns the status to answer with. The page says which version it has seen in [was]. If another window was faster, it has to combine both first. */
+    private fun save(text: String, was: String?): Int = synchronized(this) {
+        if (runCatching { JSONObject(text).getJSONObject("picks") }.isFailure) return 400
+        val stored = runCatching { JSONObject(picks.readText()).optLong("at") }.getOrDefault(0)
+        if (was != null && was != stored.toString()) return 409
         // Every earlier version is kept, so picks can always be restored.
         if (picks.exists()) picks.copyTo(File(home, "history/picks-${System.currentTimeMillis()}.json"), overwrite = true)
         File(home, "history").listFiles()?.sortedByDescending { it.name }?.drop(500)?.forEach { it.delete() }
         replace(picks, text)
-        true
+        204
     }
 
     private fun run(op: String, a: JSONArray): JSONObject {
@@ -121,11 +130,14 @@ class Server(private val home: File) {
     }
 
     companion object {
-        /** Fixed, because the web view keeps its data per address. */
-        const val PORT = 8047
-        private const val HOST = "127.0.0.1:$PORT"
+        /** Fixed, because the web view keeps its data per address. Only tests set another one, or 0 for any free port. */
+        val PORT: Int = Integer.getInteger("fahrplan.port", 8047)
         private val TYPES = mapOf("html" to "text/html; charset=utf-8", "css" to "text/css", "json" to "application/json", "woff2" to "font/woff2")
         private val NAMES = Regex("[a-z0-9-]+\\.[a-z0-9]+|fonts/[a-z0-9]+\\.[a-z0-9]+")
+
+        // After NAMES, which resource() needs.
+        private val EVENT = Event(resource("event.json")!!.decodeToString())
+        private val FEEDS = mapOf("latest.json" to EVENT.schedule, "workshops-latest.json" to EVENT.workshops)
 
         private fun resource(path: String): ByteArray? = if (NAMES.matches(path)) Server::class.java.getResource("/web/$path")?.readBytes() else null
 

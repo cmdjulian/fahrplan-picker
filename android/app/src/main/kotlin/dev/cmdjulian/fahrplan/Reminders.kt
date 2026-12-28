@@ -116,10 +116,11 @@ class Reminders : BroadcastReceiver() {
 
         private fun ask(context: Context, entry: Entry, next: Entry?) {
             context.getSystemService(NotificationManager::class.java).cancel(entry.guid, GO_ID)
+            val then = next?.let { "\nNext at ${time(it.start)}: ${listOf(it.room, it.title).filter(String::isNotEmpty).joinToString(", ")}" }.orEmpty()
             val note = Notification.Builder(context, ASK)
                 .setContentTitle("Were you there?")
                 .setContentText(entry.title)
-                .setStyle(Notification.BigTextStyle().bigText(entry.title + (next?.let { "\nNext at ${time(it.start)}: ${listOf(it.room, it.title).filter(String::isNotEmpty).joinToString(", ")}" } ?: "")))
+                .setStyle(Notification.BigTextStyle().bigText(entry.title + then))
                 .addAction(answer(context, "I was there", WAS_THERE, entry.guid))
                 .addAction(answer(context, "Too full", FULL, entry.guid))
                 .addAction(answer(context, "Missed it", MISSED, entry.guid))
@@ -139,7 +140,10 @@ class Reminders : BroadcastReceiver() {
         }
 
         fun openNow(context: Context): PendingIntent = PendingIntent.getActivity(
-            context, 0, Intent(context, MainActivity::class.java).putExtra("view", "now"), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            context,
+            0,
+            Intent(context, MainActivity::class.java).putExtra("view", "now"),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
         fun time(ms: Long): String = CLOCK.format(Instant.ofEpochMilli(ms))

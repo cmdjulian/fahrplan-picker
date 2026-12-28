@@ -1,0 +1,17 @@
+root = true
+
+# Kotlin code style, read by ktlint and IntelliJ. The same as in the owner's other projects, apart from the line length:
+# this code is written in long lines, and ktlint cannot break them by itself.
+[*.{kt,kts}]
+indent_size = 4
+indent_style = space
+max_line_length = 200
+ij_kotlin_name_count_to_use_star_import = 2147483647
+ij_kotlin_name_count_to_use_star_import_for_members = 2147483647
+ij_kotlin_packages_to_use_import_on_demand = unset
+ij_kotlin_allow_trailing_comma = true
+ij_kotlin_allow_trailing_comma_on_call_site = true
+ktlint_code_style = intellij_idea
+# Short branches of a when stay together, also if one of them needs several lines.
+ktlint_standard_blank-line-between-when-conditions = disabled
+ktlint_function_signature_body_expression_wrapping = default
