@@ -462,7 +462,7 @@ function lunch(){
   if(g){addBreak(d,g.start,Math.min(g.end,g.start+60*MIN),'Lunch');return render()}
   shuf={i:0};go('shuffle');toast('No free half hour around noon. Here are ways to make room.');
 }
-function open(g){
+function showTalk(g){
   const t=get(g);if(!t)return;if(t.shop)return openShop(g);const other=talks.filter(o=>o.day===t.day&&overlap(o,t));
   $('dlg').innerHTML=`<h3>${esc(t.title)}</h3>${where(t)}${picks[t.guid]==='go'&&!done[t.guid]?leaveNote(t):''}<p class="dim">${esc([lang(t),t.who,t.norec?'not recorded':''].filter(Boolean).join(', '))}</p><p>${tier(t)}</p>${about(t,'window')}${t.n?.why?`<p class="dim">${esc(t.n.why)}</p>`:''}<div class="row">${acts(t)}</div>${other.length?`<p><b>At the same time</b></p><div class="alts">${other.map(o=>`<button data-alt="${esc(o.guid)}" style="--c:${o.color}">${esc(o.title)}<br><span class="dim">${esc([o.at,o.room,{go:"I'll go",later:'Watch later'}[picks[o.guid]]].filter(Boolean).join(', '))}</span></button>`).join('')}</div>`:''}`;
   $('dlg').scrollTop=0;
@@ -796,7 +796,7 @@ function similar(q){
   for(const w of words()){if(w.includes(q))continue;let d=apart(q,w,max);if(d>max&&w.length>q.length&&q.length>4)d=apart(q,w.slice(0,q.length),max);if(d>max&&w.length>q.length+1&&q.length>4)d=apart(q,w.slice(0,q.length+1),max);if(d<=max)out.push([d,w])}
   const best=Math.min(...out.map(x=>x[0]));return out.filter(x=>x[0]===best).map(x=>x[1]).slice(0,40)}
 const WEIGHT=[60,45,14,6,5,20,20];
-function find(){
+function runSearch(){
   const on=Object.entries(query.f).filter(([k,v])=>v&&FILTERS[k]),ms=matcher(query);busy=days.flatMap(d=>agenda(d.date)).filter(x=>!(x.t&&(out(x.t.guid)||openEnd(x.t))));
   const pool=every().filter(t=>on.every(([k,v])=>FILTERS[k][2](t,v))).map(t=>({t,f:FIELDS(t)})),T=Date.now();
   const rank=(terms,like)=>pool.map(({t,f})=>{let s=0;for(const m of terms){let best=0;f.forEach((x,i)=>{const h=x&&m.exec(x);if(!h)return;const start=!h.index||!/[\p{L}\p{N}]/u.test(x[h.index-1]);best=Math.max(best,(WEIGHT[i]??20)*(start?1.6:1))});if(!best)return null;s+=best}return {t,s,ms:terms,like}}).filter(Boolean);
@@ -815,7 +815,7 @@ function found(keep){
   const recent=store.get('recent',[]),chip=(q,c='')=>`<button data-ask="${esc(q)}">${esc(q)}</button>`;
   const idle=!query.q.trim()&&!set.length;
   $('chips').innerHTML=set.length&&$('filters').hidden?set.map(([k,v])=>`<button class="on" data-unfilter="${k}" aria-label="Remove filter ${esc(FILTERS[k][0])}">${esc(FILTERS[k][1]().find(x=>x[0]===v)?.[1]||v)} ×</button>`).join(''):idle&&recent.length?'<span>Recent</span>'+recent.map(q=>chip(q)).join(''):'';
-  let x;try{x=find()}catch(e){el.innerHTML=`<p class="dim">This regular expression is not complete or not valid yet. ${esc(e.message)}</p>`;return}
+  let x;try{x=runSearch()}catch(e){el.innerHTML=`<p class="dim">This regular expression is not complete or not valid yet. ${esc(e.message)}</p>`;return}
   if(!keep)sel=0;
   if(!x.l){el.innerHTML='<p class="dim">Search titles, people, topics and descriptions. Small typos are fine. Several words must all occur, words in "quotes" belong together.</p>';return}
   const T=Date.now(),spot=({t,ms,like})=>{if(!ms||ms.every(m=>m.test(t.title)||m.test(t.who)))return esc(t.n?.short||'');for(const v of [t.n?.short,t.n?.long,t.abs]){const m=v&&ms.map(m=>m.exec(v)).find(Boolean);if(m){const a=Math.max(0,m.index-50),b=m.index+m[0].length+90;return (a?'…':'')+lit(v.slice(a,b),ms,like)+(b<v.length?'…':'')}}return esc(t.n?.short||'')};
@@ -939,12 +939,12 @@ document.addEventListener('click',async e=>{
   if(d.alltips){$('dlg').close();pos.day=d.alltips;save();suggest();return}
   if(d.free){if($('dlg').open)$('dlg').close();if(d.date&&d.date!==pos.day){pos.day=d.date;pos.round=0;pos.cur=null;save()}breakForm(-1,+d.free,Math.min(60,Math.floor((+d.end-d.free)/MIN)));return}
   if(b.closest('#dlg')&&!b.closest('.daylist')){
-    if(d.alt){open(d.alt);return}
+    if(d.alt){showTalk(d.alt);return}
     if(d.view||d.sug||b.id==='lunch'||b.id==='addbreak'){$('dlg').close();if(d.view)go(d.view);else if(d.sug)suggest();else if(b.id==='lunch')lunch();else breakForm(-1);return}
-    if(b.id==='newsok'||b.id==='newsclash'||d.peek){store.set('news',{...store.get('news',{}),seen:true});$('dlg').close();if(d.peek)open(d.peek);if(b.id==='newsclash')go('conflicts');return}
+    if(b.id==='newsok'||b.id==='newsclash'||d.peek){store.set('news',{...store.get('news',{}),seen:true});$('dlg').close();if(d.peek)showTalk(d.peek);if(b.id==='newsclash')go('conflicts');return}
 if(d.act)choose(d.g,d.act);if(d.unbreak!==undefined){const before=snap(),q=day().date;breaks={...breaks,[q]:breaksOn(q).filter((_,i)=>i!==+d.unbreak)};save();render();toast('Break removed.',before)}
     if(d.sheet){rateSheet(d.sheet);return}
-    if(d.open){open(d.open);return}
+    if(d.open){showTalk(d.open);return}
     if(d.mood){setRating(d.g,{mood:rated(d.g).mood===d.mood?'':d.mood});rateSheet(d.g);return}
     if(d.away!==undefined){if(d.away)mark(d.g,d.away,true);else{const before=snap();delete done[d.g];save();render();toast('Answer deleted.',before)}}
     if(d.been)mark(d.g,d.been);
@@ -979,7 +979,7 @@ if(d.act)choose(d.g,d.act);if(d.unbreak!==undefined){const before=snap(),q=day()
   if(b.id==='apply'){apply();return}
   if(d.act){if(s)pos.cur=d.g;choose(d.g,d.act)}
   else if(d.view){closeFinder();go(d.view)}
-  else if(d.open) open(d.open);
+  else if(d.open) showTalk(d.open);
   else if(d.calday){pos.day=d.calday;pos.round=0;pos.cur=null;save();render()}
   else if(d.break) breakForm(+d.break);
   else if(b.id==='addbreak') breakForm(-1);

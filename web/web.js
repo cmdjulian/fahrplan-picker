@@ -13,7 +13,7 @@ export async function read(url) {
 }
 
 export function google(store, client = CLIENT) {
-  let error = null, library = null, waiting = false, timer = 0;
+  let error = null, library = null, timer = 0;
   const token = () => { const t = store.get('google', null); return t?.token && t.until > Date.now() + 60e3 ? t.token : null };
   const changed = () => { clearTimeout(timer); const t = store.get('google', null); if (token()) timer = setTimeout(changed, t.until - 60e3 - Date.now()); dispatchEvent(new Event('phone-account')) };
   // Google gives a website access for about an hour. Then it has to be asked again, and only a click may open its window.
@@ -29,9 +29,10 @@ export function google(store, client = CLIENT) {
   const prepare = () => { if (client && (location.hash === '#settings' || store.get('google', null))) load().catch(() => {}) };
 
   async function signIn() {
-    if (waiting) return;
-    waiting = true;
-    const done = e => { waiting = false; error = e; changed() };
+    // Google does not always tell when its window is gone. After a while the button works again.
+    error = null;
+    const retry = setTimeout(() => done('Waiting for Google. If its window is gone, click again.'), 10e3);
+    const done = e => { clearTimeout(retry); error = e; changed() };
     try { await load() } catch (e) { return done(e.message) }
     self.google.accounts.oauth2.initTokenClient({
       client_id: client, scope: SCOPE, prompt: store.get('google', null) ? '' : 'select_account',
