@@ -56,8 +56,6 @@ class ScheduleCheck : JobService() {
     companion object {
         const val FILE = "latest.json"
         const val WORKSHOPS = "workshops-latest.json"
-        private const val SOURCE = "https://cfp.cccv.de/40c3/schedule/export/schedule.json"
-        private const val ALL_EVENTS = "https://api.events.ccc.de/congress/2026/schedule.json"
         private const val JOB = 2
         private const val OLD_JOB = 1
 
@@ -84,19 +82,20 @@ class ScheduleCheck : JobService() {
             digest.joinToString("") { "%02x".format(it) }
         }.getOrNull()
 
-        fun download(context: Context) = download(context, SOURCE, FILE)
+        fun download(context: Context) = download(context, FILE) { it.schedule }
 
         /** The workshops are only in the feed with every event of the congress. */
-        fun downloadWorkshops(context: Context) = download(context, ALL_EVENTS, WORKSHOPS)
+        fun downloadWorkshops(context: Context) = download(context, WORKSHOPS) { it.workshops }
 
         /** Replaces the downloaded copy only when the download is complete. */
         @Synchronized
-        private fun download(context: Context, source: String, name: String): Boolean = runCatching {
+        private fun download(context: Context, name: String, source: (Event) -> String): Boolean = runCatching {
+            val event = Event(context.assets.open("event.json").bufferedReader().use { it.readText() })
             val part = File(context.cacheDir, "$name.part")
             val kept = File(context.cacheDir, name)
             // Names the copy that is already here, so an unchanged schedule is not sent again. That saves battery.
             val tag = File(context.cacheDir, "$name.etag")
-            val connection = (URL(source).openConnection() as HttpURLConnection).apply {
+            val connection = (URL(source(event)).openConnection() as HttpURLConnection).apply {
                 connectTimeout = 10_000
                 readTimeout = 30_000
                 // The schedule server only recognises its own strong tags without the quotes.

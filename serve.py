@@ -5,8 +5,10 @@ from drive import Drive
 ROOT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.dirname(os.path.abspath(__file__))
 PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 8040
 # Fixed addresses the page's /latest.json and /workshops-latest.json are fetched from.
-SOURCE = sys.argv[3] if len(sys.argv) > 3 else "https://cfp.cccv.de/40c3/schedule/export/schedule.json"
-WORKSHOPS = sys.argv[4] if len(sys.argv) > 4 else "https://api.events.ccc.de/congress/2026/schedule.json"
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "event.json")) as f:
+    EVENT = json.load(f)
+SOURCE = sys.argv[3] if len(sys.argv) > 3 else EVENT["schedule"]
+WORKSHOPS = sys.argv[4] if len(sys.argv) > 4 else EVENT["workshops"]
 FEEDS = {"/latest.json": {"url": SOURCE, "at": 0.0, "body": b""}, "/workshops-latest.json": {"url": WORKSHOPS, "at": 0.0, "body": b""}}
 lock = threading.Lock()
 # Holds the Google login, so it must stay outside of the served folder.

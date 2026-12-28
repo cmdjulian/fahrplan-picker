@@ -227,7 +227,7 @@ details{border-top:2px solid #21401f;margin-top:22px}summary{font:400 28px/1 "Je
   <div id="phone" hidden><h3>On this phone</h3><div class="opts"><button id="allow" hidden>Allow notifications</button><button id="remind" aria-pressed="true">Talk reminders</button><label>Remind me before a talk<select id="lead"><option value="0">When to leave</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><button id="live" aria-pressed="true">Next talk on the lock screen</button><button id="preview">Preview the lock screen</button><button id="widget">Add the widget</button></div></div>
   <div><h3>Schedule</h3><p id="info" class="dim"></p><p id="checked" class="dim"></p>
     <div class="opts"><button id="latest" hidden>Check for a new schedule</button><button id="changes" hidden>Show the last changes</button><label class="pickfile">Load a new schedule JSON<input type="file" id="file" accept=".json,application/json"></label><button id="reset" hidden>Back to the built-in schedule</button></div></div>
-  <div><h3>About</h3><p class="dim">The talk ratings are Claude's prediction from title, abstract and speaker, made before the talks took place. For days 2 to 4 they are based on title and teaser only.</p><div class="opts"><button id="version" hidden>Version<small></small></button></div></div>
+  <div><h3>About</h3><p class="dim" id="ratinginfo"></p><div class="opts"><button id="version" hidden>Version<small></small></button></div></div>
   </div>
 </section>
 <p id="status" role="status">Loading the schedule…</p>
@@ -272,12 +272,15 @@ function parse(json){
   if(!list.length) throw Error('No talks found in this file.');
   return {list,cut,title:c.title,version:json.schedule.version};
 }
+// "41st Chaos Communication Congress" is 41C3.
+let shown='';
+const eventName=x=>{const m=/(\d+)(?:st|nd|rd|th) Chaos Communication Congress|\b(\d+)C3\b/i.exec(x||'');return m?(m[1]||m[2])+'C3':x||EVENT.name||'Fahrplan'};
 function use(p){
   talks=p.list; days=[...new Set(talks.map(t=>t.day))].map(date=>{
     const rounds=[]; for(const t of talks.filter(t=>t.day===date)){const r=rounds.at(-1); if(r&&t.start-r[0].start<=25*6e4) r.push(t); else rounds.push([t])}
     return {date,rounds}});
   if(!days.some(d=>d.date===pos.day)) pos={day:days[0].date,round:0};
-  $('title').textContent=(/40th|40C3/.test(p.title)?'40C3':p.title||'Fahrplan')+' talk picker';
+  shown=eventName(p.title);$('title').textContent=document.title=shown+' talk picker';
   $('info').textContent=`${talks.length} talks, schedule version ${String(p.version).slice(0,60)}${p.cut?`. Main stages only: ${p.cut} events in other rooms are hidden`:''}.`;
 }
 const get=g=>talks.find(t=>t.guid===g)||shops.find(t=>t.guid===g), day=()=>days.find(d=>d.date===pos.day), overlap=(a,b)=>a!==b&&a.start<b.end&&b.start<a.end;
@@ -359,12 +362,12 @@ async function share(){
   finally{sharing=false;if(again){again=false;shareSoon()}}
 }
 const tier=t=>t.tier<0?'<span class="tier t3">Not rated yet</span>':`<span class="tier t${t.tier}">${TIERS[t.tier]}</span>`;
-// Places c3nav knows, checked on 27 December 2026. Workshop rooms it does not know lead to the area they are in.
-const NAV='https://40c3.c3nav.de/l/',PLACES={access:'access',distribute:'distribute',fork:'fork',inspect:'inspect',modify:'modify',c3lounge:'c3lounge','Sendezentrum Bühne':'sendezentrum','Sendezentrum Workshop-Tisch':'sendezentrum',Hexenhaus:'haecksen','Workshop Room 1 + 2':'bitsundbaeume-aboutfreedom','Workshop Room 1':'bitsundbaeume-aboutfreedom','Workshop Room 2':'bitsundbaeume-aboutfreedom','Speakers’ Corner':'bitsundbaeume-aboutfreedom','Wikipaka-Workshopraum':'wikipaka','House of Tea workshop space':'hot',Maus:'c3kidspace',Elefant:'c3kidspace',Einhorn:'c3kidspace','CDC Square':'cdc','CDC Circle':'cdc','Digital Freedom Room':'rdf'};
+// The congress this app is for, see event.json: name, addresses, and the places c3nav knows.
+let EVENT={name:'',map:'',places:{}};
 const PIN='<svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.500s7-6.200 7-11.500a7 7 0 0 0-14 0c0 5.300 7 11.500 7 11.500z"/><circle cx="12" cy="10" r="2.500"/></svg>';
-const place40=r=>Object.hasOwn(PLACES,r)&&$('title').textContent.startsWith('40C3')?NAV+PLACES[r]+'/':'';
-const navPill=r=>place40(r)?`<a class="nav" href="${place40(r)}" target="_blank" rel="noopener" aria-label="Find ${esc(r)} in c3nav">${PIN}${esc(r)}</a>`:`<span>${esc(r||'')}</span>`;
-const navBtn=r=>place40(r)?`<a class="btn" href="${place40(r)}" target="_blank" rel="noopener">${PIN}Open in c3nav</a>`:'';
+const placeOf=r=>Object.hasOwn(EVENT.places,r)&&EVENT.name===shown?EVENT.map+EVENT.places[r]+'/':'';
+const navPill=r=>placeOf(r)?`<a class="nav" href="${placeOf(r)}" target="_blank" rel="noopener" aria-label="Find ${esc(r)} in c3nav">${PIN}${esc(r)}</a>`:`<span>${esc(r||'')}</span>`;
+const navBtn=r=>placeOf(r)?`<a class="btn" href="${placeOf(r)}" target="_blank" rel="noopener">${PIN}Open in c3nav</a>`:'';
 const where=t=>`<div class="where"><b>${esc(t.room)}</b><span>${esc(`${dname(t.day).split(' ')[0]} ${t.at} to ${clock(t.end)}`)}</span>${navBtn(t.room)}</div>`;
 const lang=t=>({de:'German',en:'English'})[t.lang]||t.lang||'';
 
@@ -843,7 +846,7 @@ document.addEventListener('keydown',e=>{
 function exportData(){
   const plan=every().filter(t=>picks[t.guid]||done[t.guid]).sort((a,b)=>a.start-b.start).map(t=>{const {mood,depth}=rated(t.guid);return {kind:t.shop?'workshop':'talk',guid:t.guid,title:t.title,speakers:t.who,room:t.room,start:t.iso,end:new Date(t.end).toISOString(),url:t.url,choice:{go:'going',later:t.shop?'maybe':'watch later'}[picks[t.guid]]||null,attended:was(t.guid)?true:out(t.guid)?false:null,too_full:done[t.guid]==='full',liked:{up:'yes',ok:'okay',down:'no'}[mood]||null,depth:{basic:'too basic',right:'just right',deep:'too deep'}[depth]||null}});
   const pauses=Object.values(breaks).flat().sort((a,b)=>a.start-b.start).map(b=>({label:b.label||'Break',start:new Date(b.start).toISOString(),end:new Date(b.end).toISOString()}));
-  const {plan:_,...raw}=state(),text=JSON.stringify({app:'40C3 talk picker',exported:new Date().toISOString(),plan,breaks:pauses,raw},null,2),name=`40c3-plan-${new Date(Date.now()+zone()).toISOString().slice(0,10)}.json`;
+  const {plan:_,...raw}=state(),text=JSON.stringify({app:shown+' talk picker',exported:new Date().toISOString(),plan,breaks:pauses,raw},null,2),name=`${shown.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,40)}-plan-${new Date(Date.now()+zone()).toISOString().slice(0,10)}.json`;
   if(self.Phone)return Phone.saveFile(name,text);
   if(app?.saveFile)return app.saveFile(name,text);
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);toast(`Saved as ${name}.`);
@@ -1010,7 +1013,7 @@ if(d.act)choose(d.g,d.act);if(d.unbreak!==undefined){const before=snap(),q=day()
   else if(b.id==='remind'){Phone.setRemind(!Phone.remind());const on=Phone.remind();b.setAttribute('aria-pressed',on);$('lead').disabled=!on;toast(on?remindText(Phone.lead()):'Reminders are off. The lock screen display and the widget keep working.')}
   else if(b.id==='live'){Phone.setLive(!Phone.live());b.setAttribute('aria-pressed',Phone.live());toast(Phone.live()?'The next talk shows on the lock screen from an hour before it starts.':'The lock screen display is off.')}
   else if(b.id==='preview') toast(Phone.preview()?'Lock your phone now. The preview stays for two minutes.':'Pick a talk first and allow notifications.')
-  else if(b.id==='widget'){if(!Phone.widget())toast('Hold your finger on the home screen, choose Widgets, then 40C3.')}
+  else if(b.id==='widget'){if(!Phone.widget())toast('Hold your finger on the home screen, choose Widgets, then '+(EVENT.name||'Talk picker')+'.')}
   else if(b.id==='reset'){store.del('schedule');store.del('news');location.reload()}
 });
 document.addEventListener('keydown',e=>{if(view==='pick'&&$('finder').hidden&&!e.target.closest('input,.scroll')&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}});
@@ -1097,7 +1100,7 @@ async function connect(){
   }
   if(site){
     remote={ok:'Your picks are saved in this browser.',get:async()=>Object.fromEntries(['picks','skipped','breaks','done','accepted','at'].map(k=>[k,store.get(k,k==='at'?0:{})])),
-      put:async b=>{if(store.get('at',0)<b.at)throw Error('save')},fresh:site.schedule,shops:site.workshops};
+      put:async b=>{if(store.get('at',0)<b.at)throw Error('save')},fresh:()=>site.read(EVENT.schedule),shops:()=>site.read(EVENT.workshops)};
     addEventListener('storage',e=>{if(e.key==='fp-at')pull()});
   }
   else if(!self.Phone&&['localhost','127.0.0.1'].includes(location.hostname)) remote={ok:app?.saveFile?'Your picks are saved on this Mac.':'Your picks are saved in this browser and in picks.json.',
@@ -1141,8 +1144,13 @@ addEventListener('hashchange',()=>{if($('dlg').open)$('dlg').close();closeFinder
 (async()=>{
   try{
     const load=async u=>{const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);return r.json()};
-    const [s,n]=await Promise.all([load('schedule.json'),load('notes.json')]);
+    const [s,n,e]=await Promise.all([load('schedule.json'),load('notes.json'),load('event.json').catch(()=>null)]);
+    if(e)EVENT={...EVENT,...e};$('ratinginfo').textContent=EVENT.ratings||'';
+    // A new congress starts with its own schedule. Picks and ratings of the last one stay in the saved data, they belong to other talks.
+    if(e){if(store.get('event','40c3')!==e.id)['schedule','workshops','news','pos'].forEach(store.del);store.set('event',e.id)}
     n.forEach(x=>notes.set(x.id,x)); let p=parse(s); base=p.list; base.forEach(t=>t.n&&notes.set(t.guid,t.n));
+    // The short numbers start again with every event, so from here on only the full id finds a rating.
+    n.forEach(x=>typeof x.id==='number'&&notes.delete(x.id));
     const own=store.get('schedule',null),ownShops=store.get('workshops',null); if(own) try{p=parse(own);$('reset').hidden=false}catch{store.del('schedule')}
     // A schedule saved by an older version has only the start of each text. The one that came with the app has all of it.
     const refill=(l,from)=>l.forEach(t=>{const b=!t.desc&&from.find(x=>x.guid===t.guid);if(b&&b.desc){t.desc=b.desc;if(b.about.length>t.about.length)t.about=b.about}});refill(p.list,base);

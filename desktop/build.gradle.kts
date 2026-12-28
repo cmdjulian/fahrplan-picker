@@ -22,7 +22,7 @@ kotlin.sourceSets["main"].kotlin.srcDir(web.resolve("shared"))
 // The page and its data are the same files as in the browser and in the Android app.
 tasks.processResources {
     from(web) {
-        include("index.html", "schedule.json", "notes.json", "workshops.json", "fonts/**")
+        include("index.html", "event.json", "schedule.json", "notes.json", "workshops.json", "fonts/**")
         into("web")
     }
     val version = appVersion

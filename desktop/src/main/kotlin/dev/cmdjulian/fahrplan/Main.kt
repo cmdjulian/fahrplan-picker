@@ -25,6 +25,7 @@ import kotlin.system.exitProcess
 
 /** The same page as in the browser and on the phone, in a window of its own. */
 fun main(args: Array<String>) {
+    // The folder keeps its first name, so the picks are still found after a new congress.
     val home = System.getProperty("fahrplan.home")?.let(::File) ?: File(System.getProperty("user.home"), "Library/Application Support/40C3 Talk Picker")
     val server = runCatching { Server(home) }.getOrElse {
         System.err.println("Could not start on port ${Server.PORT}. Is the app already running? ${it.message}")
@@ -32,7 +33,7 @@ fun main(args: Array<String>) {
     }
     nucleusApplication(args) {
         NucleusDecoratedWindowTheme(isDark = true) {
-            DecoratedWindow(onCloseRequest = ::exitApplication, state = rememberWindowState(size = DpSize(1180.dp, 860.dp)), title = "40C3 Talk Picker") {
+            DecoratedWindow(onCloseRequest = ::exitApplication, state = rememberWindowState(size = DpSize(1180.dp, 860.dp)), title = "${server.event.name} Talk Picker") {
                 Column(Modifier.fillMaxSize().background(Color(0xFF001300))) {
                     TitleBar {}
                     // The library's own WebView lies below the window's surface, which takes the fingers of a touchscreen and hands

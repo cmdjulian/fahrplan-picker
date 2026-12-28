@@ -92,7 +92,7 @@ class NextWidget : AppWidgetProvider() {
             setTextViewText(
                 R.id.time,
                 when {
-                    shown == null -> "40C3"
+                    shown == null -> context.applicationInfo.loadLabel(context.packageManager)
                     current != null -> "Now, until ${Reminders.time(shown.end)}"
                     else -> "Next, ${Reminders.day(shown.start, now)}${Reminders.time(shown.start)}"
                 },

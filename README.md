@@ -48,6 +48,7 @@ The ratings and short summaries are predictions written by Claude from title, ab
 | `shared/` | Kotlin code shared by both apps: Google Drive sync and updates |
 | `android/` | Android app: the page in a WebView, reminders, lock screen, widget |
 | `desktop/` | Mac app: a Compose window with the system's web view and a small local server |
+| `event.json` | The congress the app is for: name, schedule addresses, c3nav places |
 | `web/web.js` | What the website needs on top of the page: Google sign-in and Drive sync without a server. `scripts/build-web.sh <folder>` puts the website together |
 | `serve.py` | Runs the picker in a browser: `python3 serve.py`, then http://localhost:8040. To sync, put the secret of a Google desktop client into `~/.config/fahrplan-picker/config.json` as `clientSecret` (and `clientId`, if it is your own). The apps need none of this |
 | `drive.py` | Google Drive sync for `serve.py` |
@@ -58,6 +59,16 @@ The ratings and short summaries are predictions written by Claude from title, ab
 ./gradlew -p android assembleDebug
 ./gradlew -p desktop run
 ```
+
+**The next congress:** everything about the event is in `event.json`. Once the new schedule is online, run
+
+```bash
+./new-event.sh 41C3
+```
+
+It fills in the usual CCC addresses, loads the talks and workshops, and puts the old ratings aside, because they belong to other talks. Then add the rooms c3nav knows to `places` in `event.json`, and new ratings to `notes.psv` if you like. Everything works without both. Picks and ratings of the last congress stay in everyone's saved data. For another event, pass the addresses too: `./new-event.sh NAME SCHEDULE_URL WORKSHOPS_URL`.
+
+The Mac app's file keeps the name `40C3 Talk Picker.app` until nobody uses version 1.5.0 or older any more, because their updater looks for it.
 
 **Release:** push a tag such as `v1.2.3`. The pipeline builds and signs the APK, builds the DMG and publishes both with a `latest.json`, which the installed apps check. The same tag publishes the website on GitHub Pages.
 

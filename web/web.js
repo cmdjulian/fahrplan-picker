@@ -5,14 +5,12 @@
 const CLIENT = '338384309285-vmho2kice14fo4pjnl6u2tc80hgbk5t4.apps.googleusercontent.com';
 const SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 const API = 'https://www.googleapis.com', NAME = 'picks.json', TYPE = 'application/json; charset=UTF-8';
-const SCHEDULE = 'https://cfp.cccv.de/40c3/schedule/export/schedule.json', EVENTS = 'https://api.events.ccc.de/congress/2026/schedule.json';
 
-async function read(url) {
+export async function read(url) {
   const r = await fetch(url, { cache: 'no-cache', signal: AbortSignal.timeout(60e3) });
   if (!r.ok) throw Error('The schedule server did not answer.');
   return r.json();
 }
-export const schedule = () => read(SCHEDULE), workshops = () => read(EVENTS);
 
 export function google(store, client = CLIENT) {
   let error = null, library = null, waiting = false, timer = 0;

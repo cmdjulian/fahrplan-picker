@@ -16,7 +16,7 @@ class Updater(private val updates: Updates, private val home: File) {
             return updates.failed("Drag the new version from the opened window to your Applications.")
         }
         val next = File(app.parentFile, ".${app.name}.new")
-        runCatching { unpack(dmg, app.name, next) }.onFailure {
+        runCatching { unpack(dmg, next) }.onFailure {
             next.deleteRecursively()
             return updates.failed("The update could not be unpacked.")
         }
@@ -27,12 +27,14 @@ class Updater(private val updates: Updates, private val home: File) {
         exitProcess(0)
     }
 
-    private fun unpack(dmg: File, name: String, next: File) {
+    private fun unpack(dmg: File, next: File) {
         val mount = File(home, "update").apply { mkdirs() }
         command("/usr/bin/hdiutil", "attach", "-nobrowse", "-readonly", "-noautoopen", "-mountpoint", mount.path, dmg.path)
         try {
             next.deleteRecursively()
-            command("/usr/bin/ditto", File(mount, name).path, next.path)
+            // The app may be named after another congress by now.
+            val app = mount.listFiles().orEmpty().single { it.name.endsWith(".app") }
+            command("/usr/bin/ditto", app.path, next.path)
         } finally {
             command("/usr/bin/hdiutil", "detach", "-force", mount.path)
         }

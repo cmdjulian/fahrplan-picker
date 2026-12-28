@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Refresh schedule.json and notes.json.
-# Usage: ./update.sh [schedule.json file or URL]   (default: 40C3 main programme)
+# Usage: ./update.sh [schedule.json file or URL]   (default: the address in event.json)
 set -euo pipefail
 cd "$(dirname "$0")"
-src="${1:-https://cfp.cccv.de/40c3/schedule/export/schedule.json}"
+src="${1:-$(jq -r .schedule event.json)}"
 raw="$(mktemp)"; trap 'rm -f "$raw"' EXIT
-case "$src" in http://*|https://*) curl -fsSL -m 60 "$src" -o "$raw" ;; *) cat "$src" > "$raw" ;; esac
+case "$src" in http://*|https://*|file://*) curl -fsSL -m 60 "$src" -o "$raw" ;; *) cat "$src" > "$raw" ;; esac
 
 # Keep the export's own structure, drop the fields the page doesn't use.
 jq -c '{schedule:{version:.schedule.version, conference:{title:.schedule.conference.title, tracks:[.schedule.conference.tracks[]?|{name,color}],
@@ -15,7 +15,7 @@ jq -e '[.schedule.conference.days[].rooms[][]]|length>0' schedule.json.new >/dev
 mv schedule.json.new schedule.json
 
 # Workshops are only in the feed with every event. Without a connection the last copy stays.
-if curl -fsSL -m 60 https://api.events.ccc.de/congress/2026/schedule.json -o "$raw"; then
+if curl -fsSL -m 60 "$(jq -r .workshops event.json)" -o "$raw"; then
   jq -c '{schedule:{conference:{days:[.schedule.conference.days[]|{date, rooms:(.rooms|with_entries(.key as $room|.value|=map(select("\(.type) \($room)"|test("workshop";"i"))
     |{id,guid,date,duration,title,language,type,url,abstract:(.abstract//""),description:(.description//""),persons:[.persons[]?|{public_name:(.public_name//.name)}]}))|with_entries(select(.value|length>0)))}]}}}' "$raw" > workshops.json.new
   mv workshops.json.new workshops.json

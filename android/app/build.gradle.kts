@@ -1,3 +1,5 @@
+import groovy.json.JsonSlurper
+
 plugins { id("com.android.application") }
 
 // The release pipeline passes the version of the tag, for example 1.2.3.
@@ -12,6 +14,7 @@ android {
         minSdk = 29
         targetSdk = 36
         versionName = appVersion
+        manifestPlaceholders["eventName"] = (JsonSlurper().parse(web.resolve("event.json")) as Map<*, *>)["name"].toString()
         versionCode = appVersion.split('.').fold(0) { all, part -> all * 1000 + part.toInt() }
     }
     sourceSets["main"].kotlin.directories.add(web.resolve("shared").path)
@@ -48,7 +51,7 @@ abstract class WebFiles : DefaultTask() {
 }
 
 val webFiles = tasks.register<WebFiles>("webFiles") {
-    files.from(listOf("index.html", "schedule.json", "notes.json", "workshops.json").map(web::resolve))
+    files.from(listOf("index.html", "event.json", "schedule.json", "notes.json", "workshops.json").map(web::resolve))
     // For testing the updater: -PtestConfig=/path/to/test.json
     providers.gradleProperty("testConfig").orNull?.let { files.from(it) }
     fonts = web.resolve("fonts")

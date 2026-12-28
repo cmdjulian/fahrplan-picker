@@ -19,10 +19,8 @@ class Server(private val home: File) {
     private val login: DesktopLogin
     private val drive: Drive
     private val updates: Updates
-    private val feeds = mapOf(
-        "latest.json" to Feed("https://cfp.cccv.de/40c3/schedule/export/schedule.json"),
-        "workshops-latest.json" to Feed("https://api.events.ccc.de/congress/2026/schedule.json"),
-    )
+    val event = Event(resource("event.json")!!.decodeToString())
+    private val feeds = mapOf("latest.json" to Feed(event.schedule), "workshops-latest.json" to Feed(event.workshops))
     val address = "http://127.0.0.1:$PORT/"
 
     init {
