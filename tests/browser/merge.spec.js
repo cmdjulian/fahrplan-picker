@@ -61,6 +61,22 @@ test.describe('merging', () => {
     expect(m.picks).toEqual({'not-in-the-schedule': 'go', 4711: 'later', z: 'front row'});
     expect(m.done).toEqual({z: 'yes:up.deep.loud'});
     expect(m.breaks).toEqual({[DAY]: [{...lunch, color: 'red'}]});
+    expect(m.future).toEqual({x: 1});
+  });
+
+  test('data of a later version is kept, saved and synced', async ({app}) => {
+    const base = plan({a: 'go'}, {future: {b: 1, a: [1, 2]}, note: 'old'});
+    // The other device changed it, this one a pick. The order of the keys is no change.
+    const both = await merge(base, plan({a: 'go', c: 'go'}, {future: {a: [1, 2], b: 1}, note: 'old'}), plan({a: 'go'}, {future: {a: [1, 2], b: 2}, note: 'old'}));
+    expect(both).toMatchObject({picks: {a: 'go', c: 'go'}, future: {a: [1, 2], b: 2}, note: 'old'});
+    expect(await app.X('([a,b])=>canon(a)===canon(b)', [base, plan({a: 'go'}, {note: 'old', future: {a: [1, 2], b: 1}})])).toBe(true);
+    await app.X("s=>{adopt(s);choose(talks[0].guid,'go')}", {...base, at: Date.now()});
+    await expect.poll(() => app.server.picks()?.note).toBe('old');
+    await app.reload();
+    expect(await app.X('()=>state()')).toMatchObject({future: base.future, note: 'old'});
+    await app.X("()=>choose(talks[1].guid,'go')");
+    await expect.poll(() => Object.keys(app.server.picks().picks).length).toBe(3);
+    expect(app.server.picks()).toMatchObject({future: base.future, note: 'old'});
   });
 
   test('ratings of old versions', async ({app}) => {

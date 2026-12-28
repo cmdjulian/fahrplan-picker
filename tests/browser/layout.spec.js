@@ -271,3 +271,30 @@ test('a tap never marks anything', async ({newApp}) => {
   await expect(phone.page.locator('#calendar .dayno')).toHaveText('Day 2');
   await expect(phone.page.locator('.over')).toHaveCount(0);
 });
+
+for (const width of [1440, 900, 821]) test(`the calendar has no scroll area of its own, and date and rooms stay in sight: ${width} px`, async ({app, page}) => {
+  await page.setViewportSize({width, height: 800});
+  await app.open('calendar');
+  const look = () => page.evaluate(() => {
+    const place = e => {const {top, bottom, left, right} = e.getBoundingClientRect(); return {top, bottom, left, right}};
+    return {
+      areas: [...document.querySelectorAll('main, main *')].filter(e => /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 1 && e.checkVisibility()).map(e => e.id || e.className),
+      sideways: document.documentElement.scrollWidth > innerWidth, y: scrollY, date: place(document.querySelector('#calendar .daynav')), rooms: [...document.querySelectorAll('#cal .grid>b')].map(place),
+    };
+  });
+  expect(await look()).toMatchObject({areas: [], sideways: false, y: 0});
+  // The mouse may be anywhere, on the calendar or next to it.
+  for (const x of [width / 2, 3]) {
+    const before = (await look()).y;
+    await page.mouse.move(x, 500);
+    await page.mouse.wheel(0, 400);
+    await expect.poll(async () => (await look()).y).toBeGreaterThan(before + 300);
+  }
+  const {date, rooms} = await look();
+  expect(date.top).toBe(0);
+  for (const room of rooms) {expect(Math.abs(room.top - date.bottom)).toBeLessThan(1); expect(room.right).toBeLessThanOrEqual(width)}
+  // Changing a pick draws the calendar again and must not move it.
+  const y = (await look()).y;
+  await app.X('()=>render()');
+  expect((await look()).y).toBe(y);
+});

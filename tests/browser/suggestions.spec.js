@@ -271,3 +271,10 @@ test.describe('texts of the organisers', () => {
     expect(Object.fromEntries(saved.map(e => [e.guid, e.description]))).toEqual(Object.fromEntries(talks.map(t => [t.guid, (t.description ?? '').trim()])));
   });
 });
+
+test('a workshop that loses a conflict moves to Maybe, and says so', async ({app, page}) => {
+  await app.open();
+  await app.X("()=>{picks={};breaks={};done={};const s=shops.find(s=>!openEnd(s)&&s.start>Date.now()&&talks.some(t=>overlap(s,t))),t=talks.find(t=>overlap(s,t));picks[s.guid]=picks[t.guid]='go';save();go('conflicts')}");
+  const missed = page.locator('#conflicts .lost li');
+  await expect(missed.filter({hasText: 'Moves to Maybe'})).toHaveCount(1);
+});

@@ -155,10 +155,11 @@ test('a plan that arrives during a swipe does not leave a view out of place', as
   await page.route('**/picks.json', async route => {await wait; await route.continue()});
   await page.goto(`${server.url}/`);
   await expect.poll(() => app.view()).toBe('pick');
-  // Only from here on, so that a mistake above still counts.
-  test.fail(true, 'The plan switches to Today although a finger holds Pick talks, which then keeps its shift to the side.');
   await app.swipe(330, 80, {y: 820, hold: async () => {
     release();
     await expect.poll(() => app.X('()=>Object.keys(picks).length')).toBeGreaterThan(0);
   }});
+  // The plan makes Today the first tab, and the finished swipe leads on from Pick talks.
+  await expect.poll(() => app.view()).toBe('workshops');
+  expect(await page.evaluate(() => [...document.querySelectorAll('main>section')].filter(e => e.style.cssText || !e.hidden).map(e => e.id))).toEqual(['workshops']);
 });
