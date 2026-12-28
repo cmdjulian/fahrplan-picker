@@ -12,6 +12,7 @@ import java.io.File
 import java.net.URI
 import java.nio.file.Files
 import java.nio.file.attribute.PosixFilePermissions
+import java.util.concurrent.CopyOnWriteArrayList
 
 class DesktopLoginTest {
     @TempDir
@@ -19,7 +20,7 @@ class DesktopLoginTest {
     private val google = FakeDrive()
     private val file by lazy { File(home, "google.json") }
     private var opened = ""
-    private val results = mutableListOf<String?>()
+    private val results = CopyOnWriteArrayList<String?>()
     private val login by lazy {
         val config = JSONObject().put("clientId", "client").put("clientSecret", "made-up-secret").put("tokenUrl", "${google.address}/token").put("signInUrl", "https://accounts.example.org/auth")
         DesktopLogin(home, config) { opened = it }
@@ -42,6 +43,13 @@ class DesktopLoginTest {
         assertEquals("S256", asked["code_challenge_method"])
         assertEquals(Drive.SCOPE, asked["scope"])
         return asked.getValue("redirect_uri") to asked.getValue("state")
+    }
+
+    /** The browser gets its answer a moment before the app is told. */
+    private fun assertResults(expected: List<String?>) {
+        val end = System.nanoTime() + 5_000_000_000
+        while (results.size < expected.size && System.nanoTime() < end) Thread.sleep(10)
+        assertEquals(expected, results)
     }
 
     private fun visit(url: String) = URI(url).toURL().readText()
@@ -100,7 +108,7 @@ class DesktopLoginTest {
         val (back, state) = start()
         google.renewal = { 200 to """{"access_token": "new", "refresh_token": "refresh", "expires_in": 3600, "scope": "openid ${Drive.SCOPE}"}""" }
         assertTrue("You are signed in" in visit("$back/?state=$state&code=abc"))
-        assertEquals(listOf<String?>(null), results)
+        assertResults(listOf<String?>(null))
         assertEquals("new", login.token(null))
     }
 
@@ -111,7 +119,7 @@ class DesktopLoginTest {
         assertEquals(emptyList<String?>(), results)
         assertFalse(login.signedIn)
         assertTrue("cancelled" in visit("$back/?state=$state&error=access_denied"))
-        assertEquals(listOf<String?>("The sign-in was cancelled."), results)
+        assertResults(listOf<String?>("The sign-in was cancelled."))
     }
 
     @Test
