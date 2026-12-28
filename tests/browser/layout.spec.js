@@ -289,6 +289,12 @@ for (const width of [1440, 900, 821]) test(`the calendar has no scroll area of i
     await page.mouse.move(x, 500);
     await page.mouse.wheel(0, 400);
     await expect.poll(async () => (await look()).y).toBeGreaterThan(before + 300);
+    // Some browsers scroll smoothly, so this waits until the page stands still.
+    await page.evaluate(() => new Promise(done => {
+      let last = scrollY, still = 0;
+      const step = () => {still = scrollY === last ? still + 1 : 0; last = scrollY; if (still > 20) done(); else requestAnimationFrame(step)};
+      step();
+    }));
   }
   const {date, rooms} = await look();
   expect(date.top).toBe(0);
