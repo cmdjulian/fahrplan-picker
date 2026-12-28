@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Collects the files of the website in a new folder. Usage: scripts/build-web.sh <folder>
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out="${1:?folder}"
+mkdir -p "$out"
+cp index.html schedule.json notes.json workshops.json web/web.js "$out/"
+cp -R fonts "$out/"

@@ -18,7 +18,9 @@ Pick your talks for the 40th Chaos Communication Congress, solve overlaps and al
 
 ## Install
 
-Get the newest version from the [releases](https://github.com/cmdjulian/fahrplan-picker/releases/latest). The apps tell you when there is a newer one and install it for you.
+**In the browser, nothing to install:** [cmdjulian.github.io/fahrplan-picker](https://cmdjulian.github.io/fahrplan-picker/)
+
+Get the newest version of the apps from the [releases](https://github.com/cmdjulian/fahrplan-picker/releases/latest). The apps tell you when there is a newer one and install it for you.
 
 **Android (10 or later):** open the `.apk` and allow your browser to install apps. Play Protect may suggest a scan, because it does not know the app.
 
@@ -29,6 +31,8 @@ Get the newest version from the [releases](https://github.com/cmdjulian/fahrplan
 Without an account everything stays on your device. To sync, open Settings, choose **Sign in with Google** and pick your account, on every device. That is all.
 
 The plan is kept in a hidden folder that Google Drive offers every app. The app cannot see any other file in your Drive, and nobody else can see your plan. Changes made on several devices are combined. See the [privacy policy](docs/privacy.md).
+
+On the website Google allows access for one hour at a time. After that the page asks you to continue, and your picks stay in the browser meanwhile.
 
 Versions up to 1.0.1 synced with GitHub. After the update your plan is still on the device. Sign in with Google once and it is uploaded.
 
@@ -44,6 +48,7 @@ The ratings and short summaries are predictions written by Claude from title, ab
 | `shared/` | Kotlin code shared by both apps: Google Drive sync and updates |
 | `android/` | Android app: the page in a WebView, reminders, lock screen, widget |
 | `desktop/` | Mac app: a Compose window with the system's web view and a small local server |
+| `web/web.js` | What the website needs on top of the page: Google sign-in and Drive sync without a server. `scripts/build-web.sh <folder>` puts the website together |
 | `serve.py` | Runs the picker in a browser: `python3 serve.py`, then http://localhost:8040. To sync, put the secret of a Google desktop client into `~/.config/fahrplan-picker/config.json` as `clientSecret` (and `clientId`, if it is your own). The apps need none of this |
 | `drive.py` | Google Drive sync for `serve.py` |
 | `update.sh` | Rebuilds `schedule.json`, `workshops.json` and `notes.json`, optionally from another event's pretalx export |
@@ -54,7 +59,7 @@ The ratings and short summaries are predictions written by Claude from title, ab
 ./gradlew -p desktop run
 ```
 
-**Release:** push a tag such as `v1.2.3`. The pipeline builds and signs the APK, builds the DMG and publishes both with a `latest.json`, which the installed apps check.
+**Release:** push a tag such as `v1.2.3`. The pipeline builds and signs the APK, builds the DMG and publishes both with a `latest.json`, which the installed apps check. The same tag publishes the website on GitHub Pages.
 
 APKs are signed with `scripts/sign-apk.sh`. `signing/lineage.bin` proves that the release key replaces the first debug key, so early installs can be updated. It holds no secret.
 

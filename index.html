@@ -137,7 +137,7 @@ dialog::backdrop{background:#000b}dialog h3{font-size:32px;margin-bottom:8px}dia
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 #glow{display:none}#tabs{flex:1}#tabs svg,#gear svg,#find svg{display:none}main{padding-bottom:80px}
 #settings p{margin:0}
-#newer{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:4px max(16px,calc(50vw - 620px)) 8px;padding:10px 14px;border-radius:14px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--hot);flex:none}#newer span{flex:1 1 180px}
+#newer,#resume{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:4px max(16px,calc(50vw - 620px)) 8px;padding:10px 14px;border-radius:14px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--hot);flex:none}#newer span,#resume span{flex:1 1 180px}
 .opts{overflow:hidden}.sets{margin-top:16px}.sets>*{background:var(--panel);border-radius:16px;margin:0 0 18px;padding:16px 0 4px;overflow:hidden}.sets h3{font-size:27px;margin:0;padding:0 16px 8px}.sets p{padding:0 16px 10px;font-size:15px}.sets .opts:not(:first-child){border-top:1px solid #21401f}
 .opts>*{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;min-height:54px;box-sizing:border-box;padding:8px 16px;border:0;border-radius:0;text-align:left;font:400 16px/1.3 "Atkinson Hyperlegible",system-ui,sans-serif;cursor:pointer}
 .opts>*+*{border-top:1px solid #21401f}.opts>[aria-pressed=true]{background:none;color:var(--ink)}.opts select{width:auto;flex:none}.opts>:has(select:disabled){opacity:.45}
@@ -199,6 +199,7 @@ details{border-top:2px solid #21401f;margin-top:22px}summary{font:400 28px/1 "Je
 <header><h1 id="title">40C3 talk picker</h1>
 <nav class="row" id="tabs" aria-label="Views"><button aria-label="Today" data-view="now" id="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="b" d="M3 10.5 12 3l9 7.500V21h-6.500v-6.500h-5V21H3z"/></svg><span>Today</span><i hidden></i></button><button aria-label="Calendar" data-view="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="b" x="3" y="5" width="18" height="16" rx="3"/><path class="k" d="M3.500 10h17"/><path d="M8 2.500V6M16 2.500V6"/></svg><span>Calendar</span></button><button aria-label="Pick talks" data-view="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="b" x="8.500" y="2.500" width="7" height="11.500" rx="3.500"/><path d="M5 11.500a7 7 0 0 0 14 0M12 18.500v3M8.500 21.500h7"/></svg><span>Pick talks</span></button><button aria-label="Workshops" data-view="workshops"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="b" cx="9" cy="7.800" r="3.600"/><path class="b" d="M2.500 20c0-3.700 2.800-6 6.500-6s6.500 2.300 6.500 6z"/><path d="M15.800 4.400a3.600 3.600 0 0 1 0 6.800M18 14.400c2.200.8 3.500 2.800 3.500 5.600"/></svg><span>Workshops</span></button><button aria-label="Ratings" data-view="ratings"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="b" d="M7 10.500V21H4a2 2 0 0 1-2-2v-6.500a2 2 0 0 1 2-2zM7 10.500 11.200 2.800A2.800 2.800 0 0 1 14.500 6L13.700 10h5.800a2 2 0 0 1 2 2.400l-1.500 7A2 2 0 0 1 18 21H7"/><path class="k" d="M7.200 11v9.500"/></svg><span>Ratings</span></button><div id="glow" aria-hidden="true"><div></div></div></nav><button id="find" data-tip="Search  /" aria-label="Search" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg><span>Search <kbd>/</kbd></span></button><button data-view="settings" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle class="b" cx="15" cy="7" r="3"/><circle class="b" cx="9" cy="17" r="3"/></svg><span>Settings</span></button></header>
 <div id="newer" role="status" hidden></div>
+<div id="resume" role="status" hidden><span><b>Sync is paused</b> Google asks again after an hour.</span><button id="resumenow" class="main">Keep syncing</button></div>
 <main>
 <section id="pick" hidden>
   <div id="days"></div>
@@ -1001,6 +1002,7 @@ if(d.act)choose(d.g,d.act);if(d.unbreak!==undefined){const before=snap(),q=day()
   else if(b.id==='changes'){const n=store.get('news',null);if(n){store.set('news',{...n,seen:false});showNews()}}
   else if(b.id==='allow') Phone.ask();
   else if(b.id==='signin'){b.disabled=true;$('cloud').textContent='Waiting for Google…';app.signIn()}
+  else if(b.id==='resumenow'){b.disabled=true;app.signIn()}
   else if(b.id==='updatenow') app.installUpdate();
   else if(b.id==='updatelater'){store.set('laterUpdate',updateState().latest);updateRow()}
   else if(b.id==='version'){store.del('laterUpdate');updateRow();app.checkUpdate();byUpdate=true}
@@ -1082,6 +1084,8 @@ function updateRow(){
 }
 async function connect(){
   app=self.Phone||(['localhost','127.0.0.1'].includes(location.hostname)?await desktop():null);
+  // The published website has no app or server around it, but a script of its own.
+  const site=app?null:await import('./web.js').catch(()=>null);if(site)app=site.google(store);
   if(self.Phone){
     $('phone').hidden=false;$('lead').value=Phone.lead();$('live').setAttribute('aria-pressed',Phone.live());$('remind').setAttribute('aria-pressed',Phone.remind());$('lead').disabled=!Phone.remind();
     remote={ok:'Your picks are saved on this phone.',get:async()=>JSON.parse(Phone.load()||'null'),put:async b=>{if(!Phone.save(JSON.stringify(b)))throw Error('save')},fresh:async()=>{Phone.latest();return null},shops:async()=>{Phone.workshops();return null}};
@@ -1091,7 +1095,12 @@ async function connect(){
     addEventListener('phone-schedule',async()=>{try{arrived(await(await fetch('latest.json')).json())}catch(e){missed(e)}});
     addEventListener('phone-offline',()=>missed());
   }
-  if(!self.Phone&&['localhost','127.0.0.1'].includes(location.hostname)) remote={ok:app?.saveFile?'Your picks are saved on this Mac.':'Your picks are saved in this browser and in picks.json.',
+  if(site){
+    remote={ok:'Your picks are saved in this browser.',get:async()=>Object.fromEntries(['picks','skipped','breaks','done','accepted','at'].map(k=>[k,store.get(k,k==='at'?0:{})])),
+      put:async b=>{if(store.get('at',0)<b.at)throw Error('save')},fresh:site.schedule,shops:site.workshops};
+    addEventListener('storage',e=>{if(e.key==='fp-at')pull()});
+  }
+  else if(!self.Phone&&['localhost','127.0.0.1'].includes(location.hostname)) remote={ok:app?.saveFile?'Your picks are saved on this Mac.':'Your picks are saved in this browser and in picks.json.',
     get:async()=>{const r=await fetch('picks.json');return r.ok?r.json():null},
     put:async b=>{const r=await fetch('picks.json',{method:'PUT',body:JSON.stringify(b)});if(!r.ok)throw Error(r.status)},
     fresh:async()=>{const r=await fetch('latest.json');if(!r.ok)throw Error('The schedule server did not answer.');return r.json()},
@@ -1101,7 +1110,7 @@ async function connect(){
     const call=!self.Phone?async(op,body='',tag='')=>{const q=await app.cloud(op,body,tag);if(q.error)throw Error(q.error);return q}:(op,body='',tag='')=>new Promise((ok,no)=>{const id=++last,t=setTimeout(()=>{calls.delete(id);no(Error('No answer.'))},90e3);calls.set(id,q=>{clearTimeout(t);q.error?no(Error(q.error)):ok(q)});Phone.cloud(id,op,body,tag)});
     addEventListener('phone-cloud',e=>{const f=calls.get(e.detail.id);calls.delete(e.detail.id);f?.(e.detail)});
     const account=()=>{
-      const a=JSON.parse(app.account()),was=!!cloud;$('account').hidden=!a.ready;$('signin').hidden=a.signedIn;$('signin').disabled=false;$('signout').hidden=!a.signedIn;$('why').hidden=!a.ready||a.signedIn;
+      const a=JSON.parse(app.account()),was=!!cloud;$('account').hidden=!a.ready;$('signin').hidden=a.signedIn;$('signin').disabled=false;$('signout').hidden=!a.signedIn;$('why').hidden=!a.ready||a.signedIn;$('resume').hidden=!a.again||a.signedIn;$('resumenow').disabled=false;
       cloud=a.signedIn?{get:()=>call('get'),put:async(s,tag)=>(await call('put',JSON.stringify(s),tag||'')).saved,base:s=>call('base',JSON.stringify(s))}:null;
       if(cloud&&!was){$('cloud').textContent='Signed in. Syncing…';share()}
       else if(!cloud)$('cloud').textContent=a.error||(a.ready?'Sign in to sync your plan with your other devices.':'');
@@ -1115,7 +1124,7 @@ async function connect(){
       get:async()=>{const q=await doc.get();if(q.exists)return JSON.parse(JSON.stringify(q.data()));if(q.metadata?.fromCache)throw Error('offline');return null},put:b=>doc.set(b)}}
   }
   // Published as an artifact, the page brings a copy of the picks; it is only used when nothing newer is saved.
-  if(!self.Phone&&!['localhost','127.0.0.1'].includes(location.hostname)) try{const q=await fetch('picks.json'),seed=q.ok?await q.json():null;if(seed&&seed.at>at){adopt(seed);route()}}catch{}
+  if(!self.Phone&&!site&&!['localhost','127.0.0.1'].includes(location.hostname)) try{const q=await fetch('picks.json'),seed=q.ok?await q.json():null;if(seed&&seed.at>at){adopt(seed);route()}}catch{}
   if(!remote) return;
   $('latest').hidden=!remote.fresh;
   await pull();showNews();check();share();
