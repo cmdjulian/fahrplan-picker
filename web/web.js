@@ -2,7 +2,7 @@
 // Only the published website has this file next to index.html. The apps and serve.py bring their own sync.
 
 // The public id of the Google web client. It is no secret, Google accepts it only from the website's own address.
-const CLIENT = '';
+const CLIENT = '338384309285-vmho2kice14fo4pjnl6u2tc80hgbk5t4.apps.googleusercontent.com';
 const SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 const API = 'https://www.googleapis.com', NAME = 'picks.json', TYPE = 'application/json; charset=UTF-8';
 const SCHEDULE = 'https://cfp.cccv.de/40c3/schedule/export/schedule.json', EVENTS = 'https://api.events.ccc.de/congress/2026/schedule.json';
