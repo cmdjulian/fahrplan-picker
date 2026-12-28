@@ -126,12 +126,11 @@ dialog::backdrop{background:#000b}dialog h3{font-size:32px;margin-bottom:8px}dia
 .pickfile input{position:absolute;opacity:0;width:1px;height:1px}.pickfile:focus-within{outline:3px solid #fff}.pickfile{position:relative}
 .item .row.ask{align-items:center}
 @media(max-width:820px){button{padding-inline:11px}header .row,.head .row{gap:6px}header .row button{font-size:15px;padding-inline:9px}#detail{grid-template-columns:minmax(0,1fr)}.item{grid-template-columns:62px minmax(0,1fr)}.item .row{grid-column:2}.item .time{font-size:27px}}
-/* The name of an icon under the mouse. The Mac window shows no title attributes. */
-@media(hover:hover){body>header button{position:relative}body>header button:hover{background:#1a4220;border-color:var(--ink);color:var(--ink)}body>header button[aria-current=true]:hover{background:#ffd27a;border-color:#ffd27a;color:#001300}
+/* The name of an icon under the mouse, only in the wide layout. The Mac window shows no title attributes. */
+@media(hover:hover) and (pointer:fine) and (min-width:821px){body>header button{position:relative}body>header button:hover{background:#1a4220;border-color:var(--ink);color:var(--ink)}body>header button[aria-current=true]:hover{background:#ffd27a;border-color:#ffd27a;color:#001300}
   body>header button::after{content:attr(aria-label);position:absolute;z-index:20;top:calc(100% + 9px);left:50%;transform:translate(-50%,-4px);background:var(--ink);color:#0b140b;font:700 15px/1 "Atkinson Hyperlegible",system-ui,sans-serif;padding:8px 10px;border-radius:7px;white-space:pre;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .1s,transform .1s}
   body>header #find::after{content:attr(data-tip)}body>header #gear::after{left:auto;right:0;transform:translateY(-4px)}
   body>header button:is(:hover,:focus-visible)::after{opacity:1;visibility:visible;transform:translate(-50%)}body>header #gear:is(:hover,:focus-visible)::after{transform:none}}
-@media(hover:hover) and (max-width:820px){body>header #tabs button::after{top:auto;bottom:calc(100% + 9px)}body>header #tabs #cnav::after{left:auto;right:6px;transform:none}#tabs button:hover,#find:hover,#gear:hover{color:var(--hot)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 #glow{display:none}#tabs{flex:1}#tabs svg,#gear svg,#find svg{display:none}main{padding-bottom:80px}
 #settings p{margin:0}
