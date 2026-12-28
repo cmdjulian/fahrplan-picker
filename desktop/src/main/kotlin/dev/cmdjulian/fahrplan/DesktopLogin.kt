@@ -48,7 +48,8 @@ class DesktopLogin(home: File, config: JSONObject, private val browse: (String) 
                 }.getOrElse { "Google did not complete the sign-in." }
             }
             val text = if (error == null) "You are signed in. You can close this window and go back to the app." else error
-            val page = "<!doctype html><meta charset=utf-8><title>Talk picker</title><body style='background:#001300;color:#ebedf0;font:20px system-ui;padding:15vh 10vw'><h1>$text</h1>".toByteArray()
+            val page =
+                "<!doctype html><meta charset=utf-8><title>Talk picker</title><body style='background:#001300;color:#ebedf0;font:20px system-ui;padding:15vh 10vw'><h1>$text</h1>".toByteArray()
             exchange.responseHeaders.set("Content-Type", "text/html; charset=utf-8")
             exchange.sendResponseHeaders(200, page.size.toLong())
             exchange.use { it.responseBody.write(page) }

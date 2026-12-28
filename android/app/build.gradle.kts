@@ -1,6 +1,9 @@
 import groovy.json.JsonSlurper
 
-plugins { id("com.android.application") }
+plugins {
+    id("com.android.application")
+    id("dev.detekt")
+}
 
 // The release pipeline passes the version of the tag, for example 1.2.3.
 val appVersion = providers.gradleProperty("appVersion").getOrElse("0.0.1")
@@ -17,12 +20,22 @@ android {
         manifestPlaceholders["eventName"] = (JsonSlurper().parse(web.resolve("event.json")) as Map<*, *>)["name"].toString()
         versionCode = appVersion.split('.').fold(0) { all, part -> all * 1000 + part.toInt() }
     }
+    buildTypes { debug { enableUnitTestCoverage = true } }
+    testOptions.unitTests {
+        // The classes of Android do nothing in unit tests. What a test needs of them, FakePhone provides.
+        isReturnDefaultValues = true
+        all { it.useJUnitPlatform() }
+    }
     sourceSets["main"].kotlin.directories.add(web.resolve("shared").path)
 }
 
 dependencies {
     // Sign-in with a Google account that is on the phone.
     implementation("com.google.android.gms:play-services-auth:22.0.0")
+    testImplementation(platform("org.junit:junit-bom:6.1.3"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testImplementation("org.json:json:20261213")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 /** Puts the page and its data into the app. They are the same files as in the browser and in the Mac app. */
@@ -58,3 +71,9 @@ val webFiles = tasks.register<WebFiles>("webFiles") {
 }
 
 androidComponents.onVariants { it.sources.assets?.addGeneratedSourceDirectory(webFiles, WebFiles::target) }
+
+detekt {
+    buildUponDefaultConfig = true
+    config.setFrom(web.resolve("config/detekt/detekt.yml"))
+    basePath = web
+}

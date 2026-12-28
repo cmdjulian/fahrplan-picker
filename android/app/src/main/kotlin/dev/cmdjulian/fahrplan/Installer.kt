@@ -63,7 +63,8 @@ class Installer : BroadcastReceiver() {
             val open = PendingIntent.getActivity(context, 2, Intent(context, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             Reminders.channels(context)
             context.getSystemService(NotificationManager::class.java).notify(
-                "update", 5,
+                "update",
+                5,
                 Notification.Builder(context, Reminders.CHANGES).setSmallIcon(R.drawable.ic_note).setColor(0xFFFFBC40.toInt()).setAutoCancel(true)
                     .setContentTitle("Version $version is available").setContentText("Open the app to update it.").setContentIntent(open).build(),
             )

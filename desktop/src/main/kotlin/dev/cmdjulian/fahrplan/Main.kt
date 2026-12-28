@@ -41,7 +41,10 @@ fun main(args: Array<String>) {
                     val state = rememberWebViewState(server.address)
                     val page = remember { defaultWebViewFactory(WebViewFactoryParam(state)) }
                     NativeView(factory = { PageView.of(page) }, modifier = Modifier.fillMaxSize(), placedAsOverlay = true)
-                    LaunchedEffect(page) { page.loadUrl(server.address, emptyMap()); page.focus() }
+                    LaunchedEffect(page) {
+                        page.loadUrl(server.address, emptyMap())
+                        page.focus()
+                    }
                     DisposableEffect(page) { onDispose { page.destroy() } }
                     // Tells the page where the mouse is, see Mouse. The page fills the window down to its lower edge.
                     LaunchedEffect(page) {

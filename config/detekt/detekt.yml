@@ -1,0 +1,37 @@
+# Only what differs from detekt's own rules. ktlint takes care of the formatting.
+style:
+  MaxLineLength:
+    active: false
+  # Status codes, time spans and sizes are clearer where they are used.
+  MagicNumber:
+    active: false
+  # Early returns keep the sync readable: each one is a case in which nothing may be written.
+  ReturnCount:
+    active: false
+  ThrowsCount:
+    active: false
+  StringShouldBeRawString:
+    active: false
+  # Java interfaces need it, for example those of JUnit.
+  ForbiddenVoid:
+    ignoreUsageInGenerics: true
+
+complexity:
+  TooManyFunctions:
+    active: false
+  CyclomaticComplexMethod:
+    allowedComplexity: 20
+  ComplexCondition:
+    allowedConditions: 5
+  LargeClass:
+    excludes: ["**/test/**"]
+
+exceptions:
+  # Whatever goes wrong on the way to Google, the picks on the device stay as they are.
+  TooGenericExceptionCaught:
+    active: false
+
+potential-bugs:
+  # `!!` marks what was checked just before.
+  UnsafeCallOnNullableType:
+    active: false

@@ -1,9 +1,8 @@
 name: Website
 
-# The website shows released versions, like the apps. It can also be published by hand.
+# Part of every release, so the website shows released versions like the apps. It can also be published by hand.
 on:
-  push:
-    tags: ['v*']
+  workflow_call:
   workflow_dispatch:
 
 permissions:

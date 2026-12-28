@@ -4,12 +4,11 @@ import android.content.Context
 import org.json.JSONObject
 
 private class Prefs(context: Context) : Settings {
-    private val prefs = context.getSharedPreferences("sync", Context.MODE_PRIVATE)
+    private val stored = context.getSharedPreferences("sync", Context.MODE_PRIVATE)
 
-    override fun get(name: String): String? = prefs.getString(name, null)
+    override fun get(name: String): String? = stored.getString(name, null)
 
-    override fun set(vararg values: Pair<String, String?>) =
-        prefs.edit().apply { values.forEach { (name, value) -> if (value == null) remove(name) else putString(name, value) } }.apply()
+    override fun set(vararg values: Pair<String, String?>) = stored.edit().apply { values.forEach { (name, value) -> if (value == null) remove(name) else putString(name, value) } }.apply()
 }
 
 fun login(context: Context) = PhoneLogin(context, Prefs(context))

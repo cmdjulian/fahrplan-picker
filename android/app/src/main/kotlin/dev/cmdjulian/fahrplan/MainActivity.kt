@@ -71,7 +71,7 @@ class MainActivity : Activity() {
             }
         }
         setContentView(frame)
-        web.loadUrl(HOME + (intent.getStringExtra("view")?.let { "#$it" } ?: ""))
+        web.loadUrl(HOME + intent.getStringExtra("view")?.let { "#$it" }.orEmpty())
         if (Build.VERSION.SDK_INT >= 33 && savedInstanceState == null) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
     }
 

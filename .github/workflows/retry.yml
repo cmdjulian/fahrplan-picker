@@ -1,0 +1,31 @@
+name: Retry without a runner
+
+# GitHub sometimes finds no free Mac and gives up after 15 minutes. Only then the missing jobs are started again.
+on:
+  workflow_run:
+    workflows: [CI, Release]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  retry:
+    if: github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.run_attempt < 4
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      checks: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN: ${{ github.event.workflow_run.id }}
+    steps:
+      - run: |
+          gh api --paginate "repos/$GH_REPO/actions/runs/$RUN/jobs?filter=latest" \
+            --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out") | select(.name != "All checks") | .id' > jobs
+          test -s jobs || { echo "Nothing to repeat."; exit 0; }
+          while read -r job; do
+            gh api "repos/$GH_REPO/check-runs/$job/annotations" --jq '.[].message' | grep -q "not acquired by Runner" || { echo "Job $job failed for another reason."; exit 0; }
+          done < jobs
+          gh run rerun "$RUN" --failed
