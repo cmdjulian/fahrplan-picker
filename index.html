@@ -30,7 +30,7 @@ header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-cont
 #rounds .done{border-color:var(--hot);color:var(--hot)}
 #rounds .done[aria-current=true]{color:#001300}
 .daynav{display:flex;align-items:center;gap:4px;margin:4px 0 10px -10px}.daynav button{border:0;background:none;min-height:52px}.daynav .mo{display:inline-block}.daynav .go{width:46px;padding:0;color:var(--hot);flex:none}.daynav .go:disabled{color:var(--dim)}.daynav svg{display:block;margin:auto;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.800;stroke-linecap:round;stroke-linejoin:round}.daynav button.over{background:#0c260f}
-.daynav .name{display:flex;align-items:center;gap:12px;padding:4px 10px;font:400 clamp(30px,4.200vw,46px)/1 "Jersey 10","Hack",monospace;text-align:left}.daynav .name svg{width:18px;height:18px;margin:4px 0 0;color:var(--dim)}
+.daynav .name{display:flex;align-items:center;gap:12px;padding:4px 10px;font:400 clamp(30px,4.200vw,46px)/1 "Jersey 10","Hack",monospace;text-align:left}.daynav .name svg{flex:none;width:18px;height:18px;margin:4px 0 0;color:var(--dim)}
 .stack{display:grid;flex:none}.stack>span{grid-area:1/1;white-space:nowrap}.stack .off{visibility:hidden}.short .daynav .mo,.tiny .daynav .wk{display:none}.daynav i{min-width:30px;box-sizing:border-box;text-align:center}
 .dayno{min-width:54px;text-align:center;font-variant-numeric:tabular-nums;font:700 14px/1 "Atkinson Hyperlegible",system-ui,sans-serif;background:var(--ink);color:#0b140b;border-radius:6px;padding:6px 8px;white-space:nowrap;flex:none}
 .daylist{display:grid;gap:8px;margin-top:14px;clear:both}.daylist button{display:flex;align-items:center;gap:14px;text-align:left;font:400 27px/1 "Jersey 10","Hack",monospace;min-height:58px}.daylist i,.daynav i{margin-left:auto;font:700 14px/1.500 "Atkinson Hyperlegible",sans-serif}
@@ -59,6 +59,9 @@ header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-cont
 #detail .txt{font-size:17px;max-width:66ch}
 .meter{display:grid;grid-template-columns:92px 1fr 32px;gap:10px;align-items:center;margin:6px 0}
 .meter i{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--hot) var(--v),#2b4a2e var(--v))}
+.about .fold{min-height:36px;padding:5px 12px;font-size:15px;margin:8px 0 2px;border-color:var(--line)}.about p+p{margin-top:10px}.about.open .fold:first-child{margin:4px 0 12px}.full{max-width:70ch;overflow-wrap:anywhere;line-height:1.5}.full>*+*{margin-top:12px}.full ul,.full ol{padding-left:22px}.full li+li{margin-top:5px}.full a{color:inherit;text-decoration:underline}.full code{font-size:.92em}
+.card .about{flex:1}.card .fold{border-color:currentColor;background:none;color:inherit}.about.detail{font-size:17px;max-width:66ch}
+.slot-free{border:3px solid var(--hot);border-radius:18px;padding:18px 20px;margin:0 0 16px;background:var(--panel)}.slot-free h3{font-size:30px;margin:2px 0 4px}.idea{--t:78px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;border-top:1px solid #21401f;padding:8px 0}.idea .what{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;text-align:left;border:0;background:none;padding:4px 0;font-weight:400}.idea .time{font-size:25px;color:var(--c)}.idea b{display:block;line-height:1.3}.idea small{display:block;font-size:15px;color:var(--dim)}.idea .why{color:var(--hot)}.idea .main{white-space:nowrap}.idea .what.over b{text-decoration:underline}
 .item{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:6px 18px;align-items:start;padding:18px 0;border-top:2px solid #21401f}
 .item .time{font-size:32px;color:var(--c)}
 .item h3{font-size:27px;margin-bottom:4px}
@@ -104,7 +107,7 @@ kbd{font:600 12px/1 ui-monospace,Menlo,monospace;border:1px solid var(--line);bo
 #toast{z-index:30!important}
 .filters{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:0 0 6px}.filters label{display:grid;gap:4px;font-size:14px;color:var(--dim)}.filters select{width:100%;min-width:0;font:inherit;font-size:16px;min-height:44px}.filters select.on{border-color:var(--hot);color:var(--hot)}
 mark{background:#ffbc4055;color:inherit;border-radius:3px}
-.ev.free{background:none;border:2px dashed var(--line);color:var(--dim)}
+.ev.free{background:none;border:2px dashed var(--line);color:var(--dim)}.ev.free.tips{border-color:var(--hot);color:var(--ink)}.ev.free.tips b{color:var(--hot)}
 .key{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 12px}.tools{margin:0 0 12px}.key .hint{margin-left:auto}.key .hint::before{display:none!important}#dayplan{margin:4px 0 10px}.key .flagged{display:inline-flex;align-items:center;gap:7px}.key .flag{width:11px;height:16px;fill:#fff}.key span:not(.flagged)::before{content:"";display:inline-block;width:18px;height:14px;border-radius:4px;margin-right:7px;vertical-align:-1px;background:var(--k);box-shadow:var(--s,none)}
 .next{background:var(--c);color:#0b140b;border-radius:14px;padding:clamp(20px,4vw,40px);margin:14px 0 26px}
 .next .big{font:400 clamp(44px,11vw,92px)/.95 "Jersey 10",monospace;margin:6px 0 12px;overflow-wrap:anywhere}
@@ -116,7 +119,7 @@ h2.sub{font-size:36px;margin:28px 0 12px}
 .duel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:18px;margin:18px 0}
 .side{display:flex;flex-direction:column;gap:12px;background:var(--panel);border-radius:14px;padding:14px;box-shadow:inset 0 0 0 2px var(--line)}
 .side.best{box-shadow:inset 0 0 0 4px var(--hot)}.side .card{flex:none;cursor:default}.side .card h3{font-size:27px}.side .end{margin-top:auto;display:grid;gap:10px}
-.n{font-style:normal;background:#ed6a7e;color:#001300;border-radius:9px;padding:0 6px;font-size:13px}.lost{border-top:2px dashed var(--line);padding-top:10px;font-size:15px}.lost ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}.lost li{border-left:6px solid var(--c);padding-left:10px;overflow-wrap:anywhere}.lost small{display:block;opacity:.75;font-size:14px}
+.tipn{background:var(--hot)!important}.n{font-style:normal;background:#ed6a7e;color:#001300;border-radius:9px;padding:0 6px;font-size:13px}.lost{border-top:2px dashed var(--line);padding-top:10px;font-size:15px}.lost ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}.lost li{border-left:6px solid var(--c);padding-left:10px;overflow-wrap:anywhere}.lost small{display:block;opacity:.75;font-size:14px}
 .leave{margin-bottom:12px}.side .main{min-height:54px;font-size:18px}.prog{height:12px;border-radius:6px;margin-top:12px;background:linear-gradient(90deg,var(--hot) var(--v),#2b4a2e var(--v))}
 .me .ev.hit{outline:3px dashed #fff;outline-offset:-4px;box-shadow:inset 0 0 0 5px #001300;padding:7px 9px}
 .swap li button{min-height:36px;padding:4px 10px;font-size:15px;margin-left:6px}
@@ -178,7 +181,7 @@ details{border-top:2px solid #21401f;margin-top:22px}summary{font:400 28px/1 "Je
   main>section{position:absolute;inset:0;overflow:hidden auto;padding:0 16px 24px;box-sizing:border-box;touch-action:pan-y;overscroll-behavior:contain;background:var(--bg)}
   #status:not([hidden]){padding:16px}
   #toast{bottom:68px;width:auto;flex-wrap:wrap;gap:8px 12px}#toast span{flex:1 1 100%}
-  .daynav{margin:0 -10px;justify-content:space-between}.daynav .name{gap:8px;padding:4px 0;font-size:27px}.daynav .go{width:42px}.daynav .name svg{width:15px;height:15px}
+  .daynav{margin:0 -10px;justify-content:space-between}.daynav .name{gap:6px;padding:4px 0;font-size:26px}.daynav{gap:0}.daynav .go{width:40px}.daynav .name svg{width:15px;height:15px}
   .head{margin:8px 0;align-items:center}.next{padding:18px;margin:8px 0 14px}.next .big{font-size:48px}
   #pick .head .row{display:grid;grid-template-columns:repeat(3,1fr);width:100%}#pick .head button{padding-inline:4px;font-size:15px}
   .slot{padding-top:34px}
@@ -262,7 +265,7 @@ function parse(json){
     const abs=String(e.abstract||'').replace(/\[([^\]]*)\]\([^)]*\)+/g,'$1').replace(/[*_`#>]+/g,'').replace(/\s+/g,' ').trim();
     const tags=n?.tags||[...new Set([...(BYTRACK[e.track]||[]),...Object.keys(WORDS).filter(k=>WORDS[k].test(text))])];
     const s=n?n.buzz+n.quality:6;
-    return {iso:e.date,guid:String(e.guid||e.id),id:e.id,day,room,start,end:start+((h||0)*60+(m||0))*6e4,at:String(e.date).slice(11,16),mins:(h||0)*60+(m||0),title:e.title,who:(e.persons||[]).map(p=>p.public_name||p.name).filter(Boolean).join(', '),lang:e.language,track:e.track||'',color:col[e.track]||'#9fa4e8',type:e.type,url:/^https:\/\//.test(e.url)?e.url:'',norec:!!e.do_not_record,abs,n,tags,score:s,
+    return {iso:e.date,guid:String(e.guid||e.id),id:e.id,day,room,start,end:start+((h||0)*60+(m||0))*6e4,at:String(e.date).slice(11,16),mins:(h||0)*60+(m||0),title:e.title,who:(e.persons||[]).map(p=>p.public_name||p.name).filter(Boolean).join(', '),lang:e.language,track:e.track||'',color:col[e.track]||'#9fa4e8',type:e.type,url:/^https:\/\//.test(e.url)?e.url:'',norec:!!e.do_not_record,abs,about:String(e.abstract||'').trim(),desc:String(e.description||'').trim(),n,tags,score:s,
       tier:!n?-1:n.buzz===5&&n.quality>=4?0:s>=8?1:s>=6?2:3};
   }).filter(t=>t.start&&t.title).sort((a,b)=>a.start-b.start||a.room.localeCompare(b.room));
   if(!list.length) throw Error('No talks found in this file.');
@@ -285,6 +288,24 @@ const MOODS={up:'Liked it',ok:'It was okay',down:'Not for me'},DEPTHS={basic:'To
 const OLD={more:'up',good:'up',deep:'deep',nope:'down'};
 const rated=g=>{const w=was(g)?String(done[g]).slice(4).split('.').map(x=>OLD[x]||x):[];return {mood:w.find(x=>MOODS[x])||'',depth:w.find(x=>DEPTHS[x])||''}};
 const rateText=g=>{const {mood,depth}=rated(g);return [MOODS[mood],depth!=='right'&&DEPTHS[depth]].filter(Boolean).join(', ')};
+// Summary first, the organisers' whole text on request. Which talks are unfolded survives a redraw.
+const unfolded=new Set(),plain=x=>x.replace(/[^\p{L}\p{N}]+/gu,'');
+const whole=t=>!t.desc?t.about:!t.about||plain(t.desc).startsWith(plain(t.about).slice(0,80))?t.desc:t.about+'\n\n'+t.desc;
+// The texts are Markdown. Everything is escaped first, only what is built here becomes HTML.
+function rich(x){
+  const url=/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<]+[^\s<.,;:!?)])/g,mark=q=>q.replace(/(\*\*|__)(?=\S)(.+?)\1/g,'<b>$2</b>').replace(/`([^`]+)`/g,'<code>$1</code>'),
+    inline=q=>{let out='',at=0;q=esc(q);for(const m of q.matchAll(url)){out+=mark(q.slice(at,m.index))+`<a href="${m[2]||m[3]}" target="_blank" rel="noopener">${m[1]||m[3]}</a>`;at=m.index+m[0].length}return out+mark(q.slice(at))};
+  let html='',list='',para=[];const flush=()=>{if(para.length)html+=`<p>${para.map(inline).join('<br>')}</p>`;para=[]},end=()=>{flush();if(list)html+=`</${list}>`;list=''};
+  for(const raw of x.split(/\r?\n/)){const q=raw.trim(),h=/^#{1,6}\s+(.+)/.exec(q),b=/^(?:([-*•])|\d{1,2}[.)])\s+(.+)/.exec(q);
+    if(!q)end();else if(h){end();html+=`<p><b>${inline(h[1])}</b></p>`}else if(b){flush();const kind=b[1]?'ul':'ol';if(list!==kind){end();html+=`<${kind}>`;list=kind}html+=`<li>${inline(b[2])}</li>`}else{if(list)end();para.push(q)}}
+  end();return html}
+function about(t,kind='lead'){
+  const lines={lead:[t.n?.short||brief(t.abs)],window:[t.n?.short,t.n?.long||t.abs],detail:[t.n?.long||t.abs||'No description available.'],shop:[t.abs||'No description available.']}[kind].filter(Boolean),all=whole(t),more=plain(all).length>plain(lines.join('')).length+20||all&&t.n&&kind!=='shop',open=more&&unfolded.has(t.guid),
+    b=more?`<button class="fold" data-full="${esc(t.guid)}" aria-expanded="${open}">${open?'Show summary':'Full description'}</button>`:'';
+  return `<div class="about ${kind} ${open?'open':''}" data-kind="${kind}" data-of="${esc(t.guid)}">${open?`${b}<div class="full" lang="${esc(t.lang)}">${rich(all)}</div>${b}`:lines.map((x,i)=>`<p lang="${t.n&&(i===0&&kind!=='detail'||x===t.n.long)?'de':esc(t.lang)}">${esc(x)}</p>`).join('')+b}</div>`}
+function unfold(b){
+  const g=b.dataset.full,t=get(g),box=b.closest('.about');if(!t)return;unfolded.has(g)?unfolded.delete(g):unfolded.add(g);
+  const q=document.createElement('div');q.innerHTML=about(t,box.dataset.kind);const now=q.firstChild;box.replaceWith(now);now.querySelector('.fold').focus({preventScroll:true});if(now.getBoundingClientRect().top<(now.closest('dialog')?.getBoundingClientRect().top??0))now.scrollIntoView({block:'start'})}
 // The start of a text, cut between two words.
 const brief=(x,n=150)=>x.length<=n?x:x.slice(0,n+1).replace(/\s+\S*$/,'')+'…';
 const every=()=>[...talks,...shops],laterName=t=>t.shop?'Maybe':'Watch later',GREY='#a4aea7';
@@ -404,20 +425,22 @@ function dayList(k){const {list,cur}=navs[k];$('dlg').innerHTML=`<h3>Go to</h3><
 function slideIn(way){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(const e of $(view).children)if(!e.matches('.daynav,#days'))e.animate([{transform:`translateX(${way*36}px)`,opacity:.2},{transform:'none',opacity:1}],{duration:190,easing:'cubic-bezier(.2,.7,.2,1)'})}
 const line=x=>{const t=x.guid&&x,on=!t||picks[t.guid]==='go',s=t&&(was(t.guid)?rateText(t.guid)||'Attended':done[t.guid]==='full'?'Too full':out(t.guid)?'Missed':on?'':laterName(t)),tag=t?'button':'div';
   return `<${tag} class="line ${on?'':'off'}" ${t?`data-open="${esc(t.guid)}"`:''} style="--c:${t?t.color:GREY}"><span class="time">${clock(x.start)}</span><span><b>${t?'':CUP+' '}${esc(x.title||x.label||'Break')}</b><small>${esc([t?.shop?'Workshop':'',x.room,'until '+clock(x.end),s].filter(Boolean).join(', '))}${on&&clashes(x).length?' <em>Conflict</em>':''}</small></span></${tag}>`};
-const tools='<button data-view="shuffle" class="main">Shuffle my day</button><button data-sug="1">Suggest talks</button><button id="lunch">Find time for lunch</button><button id="addbreak">Add a break</button>';
+const tools=n=>`<button data-view="shuffle" class="main">Shuffle my day</button><button data-sug="1">Suggest talks${n?` <i class="n tipn" aria-label="for ${n} free ${n===1?'slot':'slots'}">${n}</i>`:''}</button><button id="lunch">Find time for lunch</button><button id="addbreak">Add a break</button>`;
+// Free times of a day that are not over and have something to offer.
+function openGaps(date){const T=Date.now(),all=ranked(date);return gaps(date).filter(g=>g.end-Math.max(g.start,T)>=30*MIN).map(g=>({...g,l:ideasFor(date,g,all)})).filter(g=>g.l.length)}
 function calView(){
-  const d=day(),l=talks.filter(t=>t.day===d.date),ws=shops.filter(t=>t.day===d.date&&picks[t.guid]),wc=shops.some(t=>picks[t.guid]),rooms=[...new Set(l.map(t=>t.room))].sort(),h0=Math.floor((Math.min(...l.map(t=>t.start),...ws.map(t=>t.start),...agenda(d.date).map(b=>b.start))-midnight(d.date))/36e5)*36e5+midnight(d.date),end=Math.max(...l.map(t=>t.end),...ws.map(t=>t.end),...agenda(d.date).map(b=>b.end)),PX=small.matches?1.7:1.9,T=Date.now(),
+  const d=day(),l=talks.filter(t=>t.day===d.date),ws=shops.filter(t=>t.day===d.date&&picks[t.guid]),wc=shops.some(t=>picks[t.guid]),rooms=[...new Set(l.map(t=>t.room))].sort(),h0=Math.floor((Math.min(...l.map(t=>t.start),...ws.map(t=>t.start),...agenda(d.date).map(b=>b.start))-midnight(d.date))/36e5)*36e5+midnight(d.date),end=Math.max(...l.map(t=>t.end),...ws.map(t=>t.end),...agenda(d.date).map(b=>b.end)),PX=small.matches?1.7:1.9,T=Date.now(),tips=openGaps(d.date),
     lane=x=>{const m=[...going(d.date),...breaksOn(d.date)].sort((a,b)=>a.start-b.start||a.end-b.end),ends=[],at=new Map();m.forEach(q=>{let i=ends.findIndex(e=>e<=q.start);if(i<0)i=ends.length;ends[i]=q.end;at.set(q,i)});const near=m.filter(q=>q===x||overlap(q,x)),n=Math.max(...near.map(q=>at.get(q)))+1;return n>1?`;left:calc(${at.get(x)/n*100}% + 3px);right:calc(${(1-(at.get(x)+1)/n)*100}% + 3px)`:''},
     box=t=>`top:${((t.start-h0)/MIN*PX).toFixed(1)}px;height:${((t.end-t.start)/MIN*PX-3).toFixed(1)}px`,
     side=t=>{const ends=[],at=new Map();ws.forEach(q=>{let i=ends.findIndex(e=>e<=q.start);if(i<0)i=ends.length;ends[i]=q.end;at.set(q,i)});const n=Math.max(...ws.filter(q=>q===t||overlap(q,t)).map(q=>at.get(q)))+1,i=at.get(t);return n>1?`;left:calc(${i/n*100}% + 1px);right:calc(${(1-(i+1)/n)*100}% + 1px)`:''},
     ev=(t,c='',mine)=>`<button class="ev ${picks[t.guid]||''} ${mine&&clashes(t).length?'hit':''} ${t.end<T?'past':''}" aria-label="${esc([t.title,t.at,t.room,{go:"I'll go",later:laterName(t)}[picks[t.guid]]].filter(Boolean).join(', '))}" data-open="${esc(t.guid)}" style="--c:${t.color};${box(t)}${mine?lane(t):t.shop?side(t):''}" title="${esc(t.title)}">${picks[t.guid]==='later'?FLAG:''}${small.matches&&!mine?'':`<span style="--l:${Math.max(1,Math.floor(((t.end-t.start)/MIN*PX-28)/17))}">${esc(t.title)}</span><small>${was(t.guid)?'Attended, ':out(t.guid)?'Missed, ':''}${t.at}${c}</small>`}</button>`,
     nl=T>h0&&T<end?`<i class="nl" style="top:${((T-h0)/MIN*PX).toFixed(1)}px"></i>`:'',
-    me=`<div class="col me">${nl}${going(d.date).map(t=>ev(t,', '+esc(t.room),1)).join('')}${breaksOn(d.date).map((b,i)=>`<button class="ev break ${clashes(b).length?'hit':''}" data-break="${i}" style="${box(b)}${lane(b)}"><b>${CUP}${esc(b.label||'Break')}</b><small>${clock(b.start)} to ${clock(b.end)}</small></button>`).join('')}${gaps(d.date).map(g=>`<button class="ev free" data-free="${g.start}" data-end="${g.end}" style="${box(g)}">Free<small>${clock(g.start)}, ${Math.round((g.end-g.start)/MIN)} min</small></button>`).join('')}</div>`,
+    me=`<div class="col me">${nl}${going(d.date).map(t=>ev(t,', '+esc(t.room),1)).join('')}${breaksOn(d.date).map((b,i)=>`<button class="ev break ${clashes(b).length?'hit':''}" data-break="${i}" style="${box(b)}${lane(b)}"><b>${CUP}${esc(b.label||'Break')}</b><small>${clock(b.start)} to ${clock(b.end)}</small></button>`).join('')}${gaps(d.date).map(g=>{const q=tips.find(x=>x.start===g.start),high=(g.end-g.start)/MIN*PX,tip=q?.l[0].t;return `<button class="ev free ${q?'tips':''}" ${q?'data-gap':'data-free'}="${g.start}" data-end="${g.end}" data-date="${esc(d.date)}" style="${box(g)}"><b>Free, ${mins(g.end-g.start)}</b>${tip?high>=62?`<span style="--l:${high>=95?2:1}">${tip.at} ${esc(tip.title)}</span><small>${q.l.length>1?`and ${q.l.length-1} more that fit`:'fits in here'}</small>`:`<small>${q.l.length} ${q.l.length===1?'talk fits':'talks fit'}</small>`:`<small>from ${clock(g.start)}</small>`}</button>`}).join('')}</div>`,
     lanes=rooms.map(q=>`<div class="col lane">${small.matches?'':nl}${l.filter(t=>t.room===q).map(t=>ev(t)).join('')}${small.matches?nl:''}</div>`).join('')+(wc?`<div class="col lane">${small.matches?'':nl}${ws.map(t=>ev(t)).join('')}${small.matches?nl:''}</div>`:''),heads=rooms.map(q=>`<b class="lane">${esc(q)}</b>`).join('')+(wc?'<b class="lane">workshops</b>':'');
   const old=$('cal'),x=old?.dataset.d===d.date?[old.scrollLeft,old.scrollTop]:null,hours=[];for(let h=h0;h<=end;h+=36e5)hours.push(h);
   $('calendar').innerHTML=`${dayNav('calday',d.date)}
-  <div class="row wide tools">${tools}</div><button id="dayplan" class="main">Plan this day</button>
-  <div class="key"><span style="--k:#9fa4e8;--s:inset 0 0 0 2px var(--hot),inset 0 0 0 4px #001300">I'll go</span><span class="flagged">${FLAG}${wc?'Watch later or maybe':'Watch later'}</span><span style="--k:#2b2d45">Not picked</span><span class="wide dim hint">Tap a talk for details, or free time to turn it into a break. Dashed outlines mark conflicts.</span></div>
+  <div class="row wide tools">${tools(tips.length)}</div><button id="dayplan" class="main">Plan this day</button>
+  <div class="key"><span style="--k:#9fa4e8;--s:inset 0 0 0 2px var(--hot),inset 0 0 0 4px #001300">I'll go</span><span class="flagged">${FLAG}${wc?'Watch later or maybe':'Watch later'}</span><span style="--k:#2b2d45">Not picked</span><span class="wide dim hint">Tap a talk for details, or free time to see what fits in. Dashed outlines mark conflicts.</span></div>
   <div id="cal" data-d="${esc(d.date)}" tabindex="0" aria-label="Calendar"><div class="grid" style="--n:${rooms.length+1+wc};--r:${rooms.length+wc};--h:${((end-h0)/MIN+15)*PX}px;--hr:${60*PX}px;--off:0px"><b></b>${small.matches?heads+'<b>My day</b>':'<b>My day</b>'+heads}
   <div class="hours">${hours.map(h=>h===h0?'':`<span style="top:${(h-h0)/MIN*PX}px">${clock(h)}</span>`).join('')}${nl}</div>${small.matches?lanes+me:me+lanes}</div></div>`;
   const c=$('cal');if(x)[c.scrollLeft,c.scrollTop]=x;
@@ -431,7 +454,7 @@ function lunch(){
 }
 function open(g){
   const t=get(g);if(!t)return;if(t.shop)return openShop(g);const other=talks.filter(o=>o.day===t.day&&overlap(o,t));
-  $('dlg').innerHTML=`<h3>${esc(t.title)}</h3>${where(t)}${picks[t.guid]==='go'&&!done[t.guid]?leaveNote(t):''}<p class="dim">${esc([lang(t),t.who,t.norec?'not recorded':''].filter(Boolean).join(', '))}</p><p>${tier(t)}</p><p>${esc(t.n?.short||'')}</p><p lang="${esc(t.lang)}">${esc(t.n?.long||t.abs)}</p>${t.n?.why?`<p class="dim">${esc(t.n.why)}</p>`:''}<div class="row">${acts(t)}</div>${other.length?`<p><b>At the same time</b></p><div class="alts">${other.map(o=>`<button data-alt="${esc(o.guid)}" style="--c:${o.color}">${esc(o.title)}<br><span class="dim">${esc([o.at,o.room,{go:"I'll go",later:'Watch later'}[picks[o.guid]]].filter(Boolean).join(', '))}</span></button>`).join('')}</div>`:''}`;
+  $('dlg').innerHTML=`<h3>${esc(t.title)}</h3>${where(t)}${picks[t.guid]==='go'&&!done[t.guid]?leaveNote(t):''}<p class="dim">${esc([lang(t),t.who,t.norec?'not recorded':''].filter(Boolean).join(', '))}</p><p>${tier(t)}</p>${about(t,'window')}${t.n?.why?`<p class="dim">${esc(t.n.why)}</p>`:''}<div class="row">${acts(t)}</div>${other.length?`<p><b>At the same time</b></p><div class="alts">${other.map(o=>`<button data-alt="${esc(o.guid)}" style="--c:${o.color}">${esc(o.title)}<br><span class="dim">${esc([o.at,o.room,{go:"I'll go",later:'Watch later'}[picks[o.guid]]].filter(Boolean).join(', '))}</span></button>`).join('')}</div>`:''}`;
   $('dlg').scrollTop=0;
   if(!$('dlg').open)$('dlg').showModal();
 }
@@ -504,7 +527,7 @@ function conflictView(){
     const bare=days.filter(d=>going(d.date).length&&!breaksOn(d.date).some(b=>b.start>=midnight(d.date)+11.5*36e5&&b.start<midnight(d.date)+15.5*36e5));ctotal=0;
     el.innerHTML=`<div class="empty"><h2>No conflicts left</h2><p style="margin:12px 0 18px">Every talk in your plan has its own time.${bare.length?` You still have no lunch on ${bare.map(d=>dname(d.date,1).split(' ')[0]).join(', ')}.`:''}</p><div class="row">${bare.map(d=>`<button data-eat="${esc(d.date)}">Find lunch on ${esc(dname(d.date,1).split(' ')[0])}</button>`).join('')}<button class="main" data-view="calendar">Open the calendar</button></div></div>`;return}
   cpos%=gs.length;const g=gs[cpos],opts=solutions(g),nm=x=>x.title||x.label||'Break',worst=Math.max(...g.flatMap(x=>clashes(x).map(o=>shared(x,o)))),d=days.find(q=>q.date===g[0].day)||days.findLast(q=>midnight(q.date)<=g[0].start);
-  const card=x=>`<div class="card" style="--c:${x.guid?x.color:GREY}"><div class="top"><b>${esc(dname(d.date).split(' ')[0])} ${clock(x.start)} to ${clock(x.end)}</b>${navPill(x.room)}</div><h3>${esc(nm(x))}</h3>${x.guid?`<p>${esc(x.n?.short||brief(x.abs))}</p><p class="who">${esc(x.who)}</p><div>${x.shop?'<span class="tier t3">Workshop</span>':tier(x)+(x.norec?' <b>Not recorded</b>':'')}</div><div class="row"><button data-open="${esc(x.guid)}">Details</button></div>`:''}</div>`;
+  const card=x=>`<div class="card" style="--c:${x.guid?x.color:GREY}"><div class="top"><b>${esc(dname(d.date).split(' ')[0])} ${clock(x.start)} to ${clock(x.end)}</b>${navPill(x.room)}</div><h3>${esc(nm(x))}</h3>${x.guid?`${about(x)}<p class="who">${esc(x.who)}</p><div>${x.shop?'<span class="tier t3">Workshop</span>':tier(x)+(x.norec?' <b>Not recorded</b>':'')}</div><div class="row"><button data-open="${esc(x.guid)}">Details</button></div>`:''}</div>`;
   const dayOf=g=>days.find(q=>q.date===g[0].day)||days.findLast(q=>midnight(q.date)<=g[0].start)||days[0],per=days.map(q=>({q,i:gs.findIndex(x=>dayOf(x)===q),n:gs.filter(x=>dayOf(x)===q).length}));
   el.innerHTML=`${dayNav('cday',d.date,per.map(({q,i,n})=>({date:q.date,v:String(i),n})))}
   <div class="head"><div><p class="dim">Where do you want to go? ${clock(g[0].start)} to ${clock(Math.max(...g.map(x=>x.end)))}. ${gs.length} ${gs.length===1?'conflict':'conflicts'} left.</p></div>${gs.length>1?'<button id="cskip">Decide later</button>':''}</div>
@@ -532,9 +555,12 @@ function nowView(){
   const {p,idf}=profile(),fit=t=>t.tags.reduce((s,k)=>s+(p[k]||0)*idf(k),0),busy=cur&&!(cur.t&&out(cur.t.guid));
   const ideas=every().filter(t=>(!t.shop||picks[t.guid]==='later')&&picks[t.guid]!=='go'&&!done[t.guid]&&t.start>=T-10*MIN&&t.start<=T+90*MIN).map(t=>({t,ok:!all.some(x=>overlap(x.t||x.b,t)),s:(picks[t.guid]==='later'?1e6:0)+fit(t)})).sort((a,b)=>b.ok-a.ok||b.s-a.s).slice(0,4);
   const shown=new Set([cur,nxt,...(cur?also(cur,1):[]),...also(nxt)]),dayEnd=nxt?midnight(new Date(nxt.start+zone()-6*36e5).toISOString().slice(0,10))+30*36e5:0,rest2=nxt?all.filter(x=>x.start>=nxt.start&&x.start<dayEnd&&!shown.has(x)):[];
-  $('now').innerHTML=`<div class="board"><div>${cur?[cur,...also(cur,1)].map(x=>box(x,1)).join(''):''}${nxt?[nxt,...also(nxt)].map(x=>box(x)).join(''):cur?'':'<div class="empty"><h2>Nothing planned</h2><p style="margin:12px 0 18px">Pick talks or look at your recommendations.</p><button class="main" data-view="recommendations">See recommendations</button></div>'}</div><div class="rest">${rest2.length?`<h2 class="sub">After that</h2>${rest2.map(x=>line(x.t||x.b)).join('')}`:''}
+  // Free time today, or on the day of the next talk: say so and offer something right away.
+  const here=days.find(d=>T>midnight(d.date)+6*36e5&&T<midnight(d.date)+30*36e5)?.date||(nxt&&days.find(d=>nxt.start<midnight(d.date)+30*36e5)?.date),slots=here&&Object.values(p).some(v=>v>0)?openGaps(here).slice(0,2):[];
+  const slot=g=>`<div class="slot-free"><p><b>${g.start<=T?`You are free until ${clock(g.end)}`:`Free from ${span(g)}`}</b>${T<midnight(here)+6*36e5?`, ${esc(dname(here,1).split(' ')[0])}`:''}</p><h3>How about this?</h3>${g.l.slice(0,2).map(idea).join('')}<div class="row"><button data-gap="${g.start}" data-end="${g.end}" data-date="${esc(here)}">${g.l.length>2?`See all ${g.l.length} that fit`:'Use the time differently'}</button></div></div>`,free=slots.filter(g=>g.start<=T),later=slots.filter(g=>g.start>T);
+  $('now').innerHTML=`<div class="board"><div>${free.map(slot).join('')}${cur?[cur,...also(cur,1)].map(x=>box(x,1)).join(''):''}${nxt?[nxt,...also(nxt)].map(x=>box(x)).join(''):cur?'':'<div class="empty"><h2>Nothing planned</h2><p style="margin:12px 0 18px">Pick talks or look at your recommendations.</p><button class="main" data-view="recommendations">See recommendations</button></div>'}${later.map(slot).join('')}</div><div class="rest">${rest2.length?`<h2 class="sub">After that</h2>${rest2.map(x=>line(x.t||x.b)).join('')}`:''}
   ${ask.length?`<details data-fold="ask" ${folds.ask?'open':''}><summary>How was it? (${ask.length})</summary>${ask.map(t=>`<div class="item" style="--c:${t.color}"><div class="time">${t.at}</div><div><h3>${esc(t.title)}</h3><p class="dim">${esc(t.room)}</p></div><div class="row ask">${moods(t)}<button data-sheet="${esc(t.guid)}">More</button></div></div>`).join('')}</details>`:''}
-  ${ideas.length?`<details data-fold="ideas" ${folds.ideas?'open':''}><summary>Also starting soon (${ideas.length})</summary>${ideas.map(({t,ok})=>`<div class="item" style="--c:${t.color}"><div class="time">${t.at}</div><div><h3>${esc(t.title)}</h3><p>${esc(t.n?.short||'')}</p><p class="why">${ok?'Fits your plan':'Overlaps your plan'}${picks[t.guid]==='later'?`, on your ${laterName(t)} list`:''}</p><p class="dim">${esc(t.room)}</p></div><div class="row"><button data-fill="${esc(t.guid)}">${ok?'Go here':'Go here instead'}</button></div></div>`).join('')}</details>`:''}</div></div>`;
+  ${ideas.length?`<details data-fold="ideas" ${folds.ideas?'open':''}><summary>Also starting soon (${ideas.length})</summary>${ideas.map(({t,ok})=>`<div class="item" style="--c:${t.color}"><div class="time">${t.at}</div><div><h3>${esc(t.title)}</h3>${about(t)}<p class="why">${ok?'Fits your plan':'Overlaps your plan'}${picks[t.guid]==='later'?`, on your ${laterName(t)} list`:''}</p><p class="dim">${esc(t.room)}</p></div><div class="row"><button data-fill="${esc(t.guid)}">${ok?'Go here':'Go here instead'}</button></div></div>`).join('')}</details>`:''}</div></div>`;
 }
 setInterval(()=>{if(view==='now'&&talks.length&&!document.hidden&&!$('now').contains(document.activeElement))render()},30000);
 function pickView(){
@@ -601,9 +627,9 @@ const meter=(l,v)=>`<div class="meter"><span>${l}</span><i style="--v:${v*20}%">
 function detail(){
   const t=get(pos.cur); if(!t) return;
   document.querySelectorAll('.slot').forEach(s=>s.classList.toggle('sel',s.dataset.slot===t.guid));
-  $('detail').innerHTML=`<div><h3>${esc(t.title)}</h3>${where(t)}<p class="txt" lang="${esc(t.lang)}">${esc(t.n?.long||t.abs||'No abstract available.')}</p></div>
+  $('detail').innerHTML=`<div><h3>${esc(t.title)}</h3>${where(t)}${about(t,'detail')}</div>
   <div><p style="margin-bottom:10px">${t.n?`${tier(t)}</p>${meter('Buzz',t.n.buzz)}${meter('Quality',t.n.quality)}<p style="margin-top:10px">${esc(t.n.why||'')}</p>`:'Not rated yet: this talk is new in the schedule.</p>'}
-  <p class="dim" style="margin-top:12px">${esc([lang(t),t.track,t.norec?'not recorded':''].filter(Boolean).join(', '))}</p>${t.url?`<p><a href="${esc(t.url)}" target="_blank" rel="noopener">Full description</a></p>`:''}</div>`;
+  <p class="dim" style="margin-top:12px">${esc([lang(t),t.track,t.norec?'not recorded':''].filter(Boolean).join(', '))}</p>${t.url?`<p><a href="${esc(t.url)}" target="_blank" rel="noopener">Talk page</a></p>`:''}</div>`;
 }
 function show(b='smooth'){const s=[...document.querySelectorAll('.slot')].find(s=>s.dataset.slot===pos.cur),d=$('deck');if(s)d.scrollTo({left:s.offsetLeft-d.firstElementChild.offsetLeft,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':b})}
 function step(n){const r=day().rounds[pos.round],i=r.findIndex(t=>t.guid===pos.cur)+n;if(r[i]){pos.cur=r[i].guid;detail();show();save()}}
@@ -616,14 +642,32 @@ function profile(){
   for(const t of talks){const q=rated(t.guid),w=was(t.guid)?({up:4,ok:1.5,down:-2}[q.mood]??2.5)*(q.depth==='deep'&&q.mood!=='down'?.6:1):done[t.guid]==='full'||picks[t.guid]==='go'?2:picks[t.guid]==='later'?1.2:0;if(w)t.tags.forEach(k=>p[k]=(p[k]||0)+w*idf(k)/Math.sqrt(t.tags.length))}
   return {p,idf};
 }
-function recommend(date){
-  const {p,idf}=profile(),mine=going(date),norm=Math.hypot(...Object.values(p))||1;
-  const all=talks.filter(t=>t.day===date).map(t=>{
+// All talks of a day, best match first.
+function ranked(date){
+  const {p,idf}=profile(),norm=Math.hypot(...Object.values(p))||1;
+  return talks.filter(t=>t.day===date).map(t=>{
     const v=t.tags.map(idf),fit=t.tags.reduce((s,k,i)=>s+(p[k]||0)*v[i],0)/(norm*(Math.hypot(...v)||1));
     const why=t.tags.filter(k=>p[k]>0).sort((a,b)=>p[b]-p[a]).slice(0,2);
     const like=talks.filter(o=>picks[o.guid]&&rated(o.guid).mood!=='down'&&o!==t&&o.day!==date).map(o=>({o,s:o.tags.filter(k=>t.tags.includes(k)).reduce((s,k)=>s+idf(k),0)})).sort((a,b)=>b.s-a.s)[0];
     return {t,fit,why,like:like?.s>0?like.o:null,s:.65*Math.min(1,fit*1.4)+.35*(t.score-3)/7};
   }).sort((a,b)=>b.s-a.s);
+}
+// What fits into free time from start to end: first what waits on "Watch later" or as a maybe, then the best matches.
+function ideasFor(date,g,all=ranked(date)){
+  const T=Date.now(),fits=t=>t.start>=g.start&&t.end<=g.end&&t.start>T&&picks[t.guid]!=='go'&&!done[t.guid];
+  return [...shops.filter(t=>t.day===date&&picks[t.guid]==='later'&&fits(t)).map(t=>({t,s:.5})),...all.filter(x=>fits(x.t))].map(x=>({...x,s:x.s+(picks[x.t.guid]==='later'?1:0)})).sort((a,b)=>b.s-a.s);
+}
+const reason=x=>picks[x.t.guid]==='later'?`On your ${laterName(x.t)} list`:x.like?`Because you picked “${x.like.title}”`:x.why?.length?`Matches your interest in ${x.why.map(nm).join(' and ')}`:TIERS[x.t.tier]||'';
+const idea=x=>`<div class="idea" style="--c:${x.t.color}"><button class="what" data-open="${esc(x.t.guid)}"><span class="time">${x.t.at}</span><span><b>${esc(x.t.title)}</b><small>${esc(x.t.room)}, until ${clock(x.t.end)}</small><small class="why">${esc(reason(x))}</small></span></button><button class="main" data-take="${esc(x.t.guid)}">I'll go</button></div>`;
+const span=g=>`${clock(g.start)} to ${clock(g.end)}`;
+function gapSheet(date,start,end){
+  const g={start:Math.max(start,Math.min(end,Date.now())),end},l=ideasFor(date,{start,end});
+  $('dlg').innerHTML=`<h3>Free from ${span(g)}</h3><p class="dim">${esc(dname(date,1))}, ${Math.round((g.end-g.start)/MIN)} min. ${l.length?'These fit in, best match first.':'No talk fits in here completely.'}</p>${l.slice(0,5).map(idea).join('')}
+  <div class="row"><button data-free="${g.start}" data-end="${end}" data-date="${esc(date)}">Make it a break</button><button data-alltips="${esc(date)}">Suggestions for the whole day</button></div>`;
+  $('dlg').scrollTop=0;if(!$('dlg').open)$('dlg').showModal();
+}
+function recommend(date){
+  const mine=going(date),all=ranked(date);
   // Picks and breaks already made are fixed; the rest is filled in around them, best match first.
   const plan=extra=>{const out=all.filter(x=>mine.includes(x.t)),block=[...breaksOn(date),...mine.filter(t=>t.shop&&!openEnd(t)),...extra];
     for(const x of all) if(!out.includes(x)&&x.fit>.12&&x.s>.38&&out.length<9&&!out.some(o=>overlap(o.t,x.t))&&!block.some(b=>overlap(b,x.t))) out.push(x); return out};
@@ -643,19 +687,19 @@ function recView(){
   <div class="bars">${top.map(([k,v])=>`<div class="meter" style="grid-template-columns:minmax(0,1fr) 1fr"><span>${esc(nm(k))}</span><i style="--v:${Math.round(v/top[0][1]*100)}%"></i></div>`).join('')}</div>
   ${(rec.length?[...rec.map(x=>({at:x.t.start,html:item(x.t,`<p class="why">${x.like?`Because you picked “${esc(x.like.title)}”`:`Matches your interest in ${esc(x.why.map(nm).join(' and '))}`}</p>`,x.alt?`<p class="dim">At the same time: ${esc(x.alt.t.title)} (${x.alt.t.at}, ${esc(x.alt.t.room)})</p>`:'')})),...breaksOn(recDay).map(b=>pause(b)),...(meal?[pause(meal,1)]:[])].sort((a,b)=>a.at-b.at).map(x=>x.html):[]).join('')||'<div class="empty"><p>No good match on this day yet. Pick a few more talks or try another day.</p></div>'}`;
 }
-const item=(t,a='',b='')=>`<div class="item" style="--c:${t.color}"><div class="time">${t.at}</div><div><h3>${esc(t.title)}</h3><p>${esc(t.n?.short||brief(t.abs))}</p>${a}<p class="dim">${esc([t.room,t.mins+' min',lang(t),t.tier>=0?TIERS[t.tier]:'',t.norec?'not recorded':''].filter(Boolean).join(', '))}</p>${b}</div><div class="row">${acts(t)}${navBtn(t.room)}</div></div>`;
+const item=(t,a='',b='')=>`<div class="item" style="--c:${t.color}"><div class="time">${t.at}</div><div><h3>${esc(t.title)}</h3>${about(t)}${a}<p class="dim">${esc([t.room,t.mins+' min',lang(t),t.tier>=0?TIERS[t.tier]:'',t.norec?'not recorded':''].filter(Boolean).join(', '))}</p>${b}</div><div class="row">${acts(t)}${navBtn(t.room)}</div></div>`;
 // Workshops can be put into the plan and then show up in the calendar and in conflicts. They stay out of Pick talks and the recommendations.
 let shopMine=false,shopDay=null,shopFree=false,shopAsked=0,shopNote='';
 function readShops(json){
   const pal=Object.values(COLORS),rooms=[],l=json.schedule.conference.days.flatMap(d=>Object.entries(d.rooms||{}).flatMap(([room,x])=>x.filter(e=>/workshop/i.test(`${e.type} ${room}`)).map(e=>{
     const [h,m]=String(e.duration).split(':').map(Number),start=Date.parse(e.date),mins=(h||0)*60+(m||0);
     return {shop:true,tags:[],score:6,tier:-1,n:null,norec:true,track:'',guid:String(e.guid||e.id),id:e.id,iso:e.date,day:d.date,room,start,end:start+mins*MIN,mins,at:String(e.date).slice(11,16),title:e.title,lang:e.language,type:e.type,url:/^https:\/\//.test(e.url)?e.url:'',who:(e.persons||[]).map(p=>p.public_name||p.name).filter(Boolean).join(', '),
-      abs:String(e.abstract||e.description||'').replace(/\[([^\]]*)\]\([^)]*\)+/g,'$1').replace(/[*_`#>]+/g,'').replace(/\s+/g,' ').trim().slice(0,900)}})))
+      about:String(e.abstract||'').trim(),desc:String(e.description||'').trim(),abs:String(e.abstract||e.description||'').replace(/\[([^\]]*)\]\([^)]*\)+/g,'$1').replace(/[*_`#>]+/g,'').replace(/\s+/g,' ').trim().slice(0,900)}})))
     .filter(t=>t.start&&t.title&&!talks.some(x=>x.guid===t.guid)).sort((a,b)=>a.start-b.start||a.room.localeCompare(b.room));
   for(const t of l){if(!rooms.includes(t.room))rooms.push(t.room);t.color=pal[rooms.indexOf(t.room)%pal.length]}
   return l;
 }
-const slimShops=l=>({schedule:{conference:{days:[...new Set(l.map(t=>t.day))].map(date=>({date,rooms:l.filter(t=>t.day===date).reduce((a,t)=>((a[t.room]??=[]).push({...strip(t),type:t.type||'',abstract:t.abs}),a),{})}))}}});
+const slimShops=l=>({schedule:{conference:{days:[...new Set(l.map(t=>t.day))].map(date=>({date,rooms:l.filter(t=>t.day===date).reduce((a,t)=>((a[t.room]??=[]).push({...strip(t),type:t.type||''}),a),{})}))}}});
 function gotShops(json){const l=readShops(json);if(!l.length)throw Error('no workshops');const old=shops.filter(t=>picks[t.guid]);shops=l;store.set('workshops',slimShops(l));shopNote=`Updated at ${clock(Date.now())}.`;
   // Picked workshops that moved or were cancelled must not go unnoticed.
   const news=old.map(o=>{const t=l.find(x=>x.guid===o.guid);return !t?`“${o.title}” is no longer in the schedule`:t.start!==o.start||t.room!==o.room?`“${t.title}” is now ${dname(t.day)} at ${t.at}, ${t.room}`:''}).filter(Boolean);
@@ -684,7 +728,7 @@ $('workshops').addEventListener('toggle',e=>{if(e.target.dataset?.fold)folds.sho
 const planned=t=>openEnd(t)?null:days.flatMap(d=>agenda(d.date)).find(x=>x.t!==t&&!(x.t&&(out(x.t.guid)||openEnd(x.t)))&&overlap(x,t));
 function openShop(g){
   const t=shops.find(x=>x.guid===g);if(!t)return;const h=planned(t);
-  $('dlg').innerHTML=`<h3>${esc(t.title)}</h3>${where(t)}<p class="dim">${esc(['Workshop',openEnd(t)?'open for hours, drop by any time':'',lang(t),t.who].filter(Boolean).join(', '))}</p>${h?`<p class="why">Overlaps “${esc(h.t?h.t.title:h.b.label||'Break')}” in your plan.</p>`:''}<div class="row">${acts(t)}</div><p lang="${esc(t.lang)}">${esc(t.abs||'No description available.')}${t.abs.length>=900?'…':''}</p><div class="row">${t.url?`<a href="${esc(t.url)}" target="_blank" rel="noopener">Open in the congress hub</a>`:''}</div>`;
+  $('dlg').innerHTML=`<h3>${esc(t.title)}</h3>${where(t)}<p class="dim">${esc(['Workshop',openEnd(t)?'open for hours, drop by any time':'',lang(t),t.who].filter(Boolean).join(', '))}</p>${h?`<p class="why">Overlaps “${esc(h.t?h.t.title:h.b.label||'Break')}” in your plan.</p>`:''}<div class="row">${acts(t)}</div>${about(t,'shop')}<div class="row">${t.url?`<a href="${esc(t.url)}" target="_blank" rel="noopener">Open in the congress hub</a>`:''}</div>`;
   $('dlg').scrollTop=0;if(!$('dlg').open)$('dlg').showModal();
 }
 function planView(){
@@ -864,6 +908,11 @@ document.addEventListener('click',async e=>{
   const d=b.dataset;
   if(d.slide){if($('dlg').open)$('dlg').close();setTimeout(()=>slideIn(+d.slide))}
   if(d.days){dayList(d.days);return}
+  if(d.full){unfold(b);return}
+  if(d.gap){gapSheet(d.date,+d.gap,+d.end);return}
+  if(d.take){if($('dlg').open)$('dlg').close();const before=snap(),t=get(d.take);choose(d.take,'go');toast(`${few([t])} is in your plan.`,before,clashes(t).length);return}
+  if(d.alltips){$('dlg').close();pos.day=d.alltips;save();suggest();return}
+  if(d.free){if($('dlg').open)$('dlg').close();if(d.date&&d.date!==pos.day){pos.day=d.date;pos.round=0;pos.cur=null;save()}breakForm(-1,+d.free,Math.min(60,Math.floor((+d.end-d.free)/MIN)));return}
   if(b.closest('#dlg')&&!b.closest('.daylist')){
     if(d.alt){open(d.alt);return}
     if(d.view||d.sug||b.id==='lunch'||b.id==='addbreak'){$('dlg').close();if(d.view)go(d.view);else if(d.sug)suggest();else if(b.id==='lunch')lunch();else breakForm(-1);return}
@@ -907,14 +956,13 @@ if(d.act)choose(d.g,d.act);if(d.unbreak!==undefined){const before=snap(),q=day()
   else if(d.view){closeFinder();go(d.view)}
   else if(d.open) open(d.open);
   else if(d.calday){pos.day=d.calday;pos.round=0;pos.cur=null;save();render()}
-  else if(d.free)breakForm(-1,+d.free,Math.min(60,Math.floor((+d.end-d.free)/MIN)))
   else if(d.break) breakForm(+d.break);
   else if(b.id==='addbreak') breakForm(-1);
   else if(d.sug) suggest();
   else if(d.shop) openShop(d.shop);
   else if(d.shopday){shopDay=d.shopday;render();toTop()}
   else if(d.shopmode){shopMine=d.shopmode==='mine';shopFree=d.shopmode==='free';render();toTop()}
-  else if(b.id==='dayplan'){$('dlg').innerHTML=`<h3>Plan ${esc(dname(day().date,1).split(' ')[0])}</h3><div class="menu">${tools}</div>`;$('dlg').showModal()}
+  else if(b.id==='dayplan'){$('dlg').innerHTML=`<h3>Plan ${esc(dname(day().date,1).split(' ')[0])}</h3><div class="menu">${tools(openGaps(day().date).length)}</div>`;$('dlg').showModal()}
   else if(d.meal){addBreak(recDay,+d.meal,+d.end,'Lunch');render()}
   else if(b.id==='lunch') lunch();
   else if(b.id==='pause'){const r=day().rounds,q=r[pos.round];skipped[rkey(q)]=1;addBreak(day().date,q[0].start,q[0].start+45*MIN);pos.round<r.length-1?goRound(pos.round+1):go('recommendations')}
@@ -987,7 +1035,7 @@ async function check(hand){
 }
 function arrived(json){try{loadSchedule(json,true);if(byHand&&store.get('news',null)?.seen!==false)toast('The schedule is up to date.');$('checked').textContent=`Schedule last checked at ${clock(Date.now())}.`}catch(e){missed(e)}}
 function missed(e){checked=0;if(byHand)toast('Could not update the schedule. '+(e?.message||'Check your connection.'))}
-const strip=t=>({id:t.id,guid:t.guid,date:t.iso,duration:`${Math.floor(t.mins/60)}:${t.mins%60}`,title:t.title,language:t.lang,track:t.track,type:t.type,url:t.url,do_not_record:t.norec,abstract:t.abs.slice(0,900),persons:t.who?[{public_name:t.who}]:[],room:t.room});
+const strip=t=>({id:t.id,guid:t.guid,date:t.iso,duration:`${Math.floor(t.mins/60)}:${t.mins%60}`,title:t.title,language:t.lang,track:t.track,type:t.type,url:t.url,do_not_record:t.norec,abstract:t.about,description:t.desc,persons:t.who?[{public_name:t.who}]:[],room:t.room});
 // What the app around the page can do. On the phone that is the Phone object, on the Mac and in the browser a few local requests.
 let app=null;
 async function desktop(){
@@ -1066,8 +1114,10 @@ addEventListener('hashchange',()=>{if($('dlg').open)$('dlg').close();closeFinder
     const [s,n]=await Promise.all([load('schedule.json'),load('notes.json')]);
     n.forEach(x=>notes.set(x.id,x)); let p=parse(s); base=p.list; base.forEach(t=>t.n&&notes.set(t.guid,t.n));
     const own=store.get('schedule',null),ownShops=store.get('workshops',null); if(own) try{p=parse(own);$('reset').hidden=false}catch{store.del('schedule')}
+    // A schedule saved by an older version has only the start of each text. The one that came with the app has all of it.
+    const refill=(l,from)=>l.forEach(t=>{const b=!t.desc&&from.find(x=>x.guid===t.guid);if(b&&b.desc){t.desc=b.desc;if(b.about.length>t.about.length)t.about=b.about}});refill(p.list,base);
     use(p);const now=Date.now(),today=days.find(d=>now>midnight(d.date)+6*36e5&&now<midnight(d.date)+30*36e5);if(today&&pos.day!==today.date){pos.day=today.date;pos.round=0;pos.cur=null}
-    try{shops=readShops(ownShops||await load('workshops.json'))}catch{}
+    try{const own=readShops(await load('workshops.json'));shops=ownShops?readShops(ownShops):own;refill(shops,own)}catch{}
     $('status').hidden=true;route();
     await connect();
   }catch(err){$('status').textContent='The schedule could not be loaded ('+err.message+'). If you opened this file directly, start a local server first: python3 serve.py'}

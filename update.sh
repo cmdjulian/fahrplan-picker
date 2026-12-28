@@ -10,14 +10,14 @@ case "$src" in http://*|https://*) curl -fsSL -m 60 "$src" -o "$raw" ;; *) cat "
 # Keep the export's own structure, drop the fields the page doesn't use.
 jq -c '{schedule:{version:.schedule.version, conference:{title:.schedule.conference.title, tracks:[.schedule.conference.tracks[]?|{name,color}],
   days:[.schedule.conference.days[]|{date, rooms:(.rooms|map_values(map({id,guid,date,duration,title,language,track,type,url,do_not_record,
-    abstract:((.abstract//"")|.[0:900]), persons:[.persons[]?|{public_name:(.public_name//.name)}]})))}]}}}' "$raw" > schedule.json.new
+    abstract:(.abstract//""), description:(.description//""), persons:[.persons[]?|{public_name:(.public_name//.name)}]})))}]}}}' "$raw" > schedule.json.new
 jq -e '[.schedule.conference.days[].rooms[][]]|length>0' schedule.json.new >/dev/null
 mv schedule.json.new schedule.json
 
 # Workshops are only in the feed with every event. Without a connection the last copy stays.
 if curl -fsSL -m 60 https://api.events.ccc.de/congress/2026/schedule.json -o "$raw"; then
   jq -c '{schedule:{conference:{days:[.schedule.conference.days[]|{date, rooms:(.rooms|with_entries(.key as $room|.value|=map(select("\(.type) \($room)"|test("workshop";"i"))
-    |{id,guid,date,duration,title,language,type,url,abstract:((if (.abstract//"")=="" then .description else .abstract end//"")|.[0:900]),persons:[.persons[]?|{public_name:(.public_name//.name)}]}))|with_entries(select(.value|length>0)))}]}}}' "$raw" > workshops.json.new
+    |{id,guid,date,duration,title,language,type,url,abstract:(.abstract//""),description:(.description//""),persons:[.persons[]?|{public_name:(.public_name//.name)}]}))|with_entries(select(.value|length>0)))}]}}}' "$raw" > workshops.json.new
   mv workshops.json.new workshops.json
 fi
 
