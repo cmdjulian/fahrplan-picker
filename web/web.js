@@ -4,6 +4,7 @@
 // The public id of the Google web client. It is no secret, Google accepts it only from the website's own address.
 const CLIENT = '338384309285-vmho2kice14fo4pjnl6u2tc80hgbk5t4.apps.googleusercontent.com';
 const SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
+const LOST = 'lost'; // in place of a revision: these picks are an overwritten version, not the newest one
 const API = 'https://www.googleapis.com', NAME = 'picks.json', TYPE = 'application/json; charset=UTF-8';
 
 export async function read(url) {
@@ -13,7 +14,7 @@ export async function read(url) {
 }
 
 export function google(store, client = CLIENT) {
-  let error = null, library = null, timer = 0;
+  let found = null, error = null, library = null, timer = 0;
   const token = () => { const t = store.get('google', null); return t?.token && t.until > Date.now() + 60e3 ? t.token : null };
   const changed = () => { clearTimeout(timer); const t = store.get('google', null); if (token()) timer = setTimeout(changed, t.until - 60e3 - Date.now()); dispatchEvent(new Event('phone-account')) };
   // Google gives a website access for about an hour. Then it has to be asked again, and only a click may open its window.
@@ -68,28 +69,45 @@ export function google(store, client = CLIENT) {
   async function get() {
     const f = await find();
     if (!f) return { state: null, tag: null, base: null, stale: false };
-    const seen = store.get('driveFile', {}), known = seen.file === f.id, wanted = known && seen.lost || f.headRevisionId;
+    found = f.id;
+    let seen = store.get('driveFile', {});
+    const known = seen.file === f.id;
+    if (known && seen.check) seen = await check(f.id, seen);
+    const wanted = known && seen.lost || f.headRevisionId;
     const r = await call('GET', `/drive/v3/files/${f.id}/revisions/${wanted}?alt=media`);
     if (r.status === 404 && wanted !== f.headRevisionId) { store.set('driveFile', { file: f.id }); return get() }
     const state = await good(r).catch(e => { throw e instanceof SyntaxError ? Error('The copy in Google Drive is damaged.') : e });
     if (!state?.picks || typeof state.picks !== 'object' || Array.isArray(state.picks)) throw Error('The copy in Google Drive is damaged.');
-    return { state, tag: `${f.id}:${f.headRevisionId}`, base: known ? store.get('driveBase', null) : null, stale: wanted !== f.headRevisionId };
+    return { state, tag: `${f.id}:${wanted === f.headRevisionId ? wanted : LOST}`, base: known ? store.get('driveBase', null) : null, stale: wanted !== f.headRevisionId };
   }
   const synced = (file, state) => { store.set('driveBase', state); store.set('driveFile', { file }); return true };
   // False if the stored picks are no longer the ones with this tag.
   async function put(text, tag) {
     if (!tag) return create(text);
-    const [file, revision] = tag.split(':'), now = await find();
+    const [file, revision] = tag.split(':');
+    // The overwritten change is part of the picks here now. The newest version still has to be looked at.
+    if (revision === LOST) { store.set('driveFile', { file }); return false }
+    const now = await find();
     if (now?.id !== file || now.headRevisionId !== revision) return false;
+    // Noted before the upload, so it is not forgotten if the connection breaks.
+    store.set('driveFile', { file, check: revision });
     const r = await call('PATCH', `/upload/drive/v3/files/${file}?uploadType=media&fields=headRevisionId`, text);
     if (r.status === 404) return false;
     const mine = (await good(r)).headRevisionId;
     // Drive cannot refuse to overwrite a newer version, but it lists all of them. If another device was faster,
     // its version is right before this one. It is then read again and combined.
-    const l = await call('GET', `/drive/v3/files/${file}/revisions?pageSize=1000&fields=revisions(id)`), ids = l.ok ? ((await l.json()).revisions || []).map(x => x.id) : [];
-    const i = ids.indexOf(mine), before = i > 0 ? ids[i - 1] : revision;
-    if (before !== revision) { store.set('driveFile', { file, lost: before }); return false }
-    return synced(file, JSON.parse(text));
+    const seen = { file, check: revision, mine };
+    store.set('driveFile', seen);
+    return (await check(file, seen)).lost ? false : synced(file, JSON.parse(text));
+  }
+  // Finds out whether the last upload has overwritten a version nobody here has seen.
+  async function check(file, { check: before, mine }) {
+    const ids = (await good(await call('GET', `/drive/v3/files/${file}/revisions?pageSize=1000&fields=revisions(id)`))).revisions.map(x => x.id), i = ids.indexOf(mine), b = ids.indexOf(before);
+    // If it is not known whether the upload arrived and there are several new versions, the first may be the overwritten one.
+    const last = i > 0 ? ids[i - 1] : i < 0 && b >= 0 && ids.length - b > 2 ? ids[b + 1] : before;
+    const seen = last === before ? { file } : { file, lost: last };
+    store.set('driveFile', seen);
+    return seen;
   }
   async function create(text) {
     if (await find()) return false;
@@ -103,7 +121,8 @@ export function google(store, client = CLIENT) {
     try {
       if (op === 'get') return await get();
       if (op === 'put') return { saved: await put(body, tag) };
-      store.set('driveBase', JSON.parse(body)); return {};
+      // From now on the synced copy belongs to this file, also if this browser never uploads anything.
+      store.set('driveBase', JSON.parse(body)); if (found) store.set('driveFile', { file: found }); return {};
     } catch (e) { return { error: e.message } }
   }
 

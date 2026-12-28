@@ -13,6 +13,7 @@ CONFIG = {
     "api": "https://www.googleapis.com",
 }
 NAME, EDGE, TYPE = "picks.json", "picks-boundary-5f3c", "application/json; charset=UTF-8"
+LOST = "lost"  # in place of a revision: these picks are an overwritten version, not the newest one
 
 class Problem(Exception):
     pass
@@ -35,6 +36,7 @@ def request(verb, url, body=None, headers=None):
 class Drive:
     def __init__(self, home):
         """home must not be the served folder, because it holds the login."""
+        self.found = None  # the file the last fetched picks came from
         self.home, self.lock, self.waiting, self.error = home, threading.RLock(), None, None
         self.config = CONFIG | (self.read("config.json") or {})
 
@@ -168,6 +170,9 @@ class Drive:
                 return {"saved": self.put(json.loads(body), tag)}
             if op == "base":
                 self.write("picks-synced.json", json.loads(body))
+                # From now on the synced copy belongs to this file, also if this device never uploads anything.
+                if self.found:
+                    self.write("drive.json", {"file": self.found})
                 return {}
             return {"error": "Unknown request."}
         except Problem as e:
@@ -197,8 +202,11 @@ class Drive:
         if not found:
             return {"state": None, "tag": None, "base": None, "stale": False}
         file, revision = found
+        self.found = file
         seen = self.read("drive.json") or {}
         known = seen.get("file") == file
+        if known and "check" in seen:
+            seen = self.check(file, seen)
         # A change of another device that this one has overwritten by accident is combined first, see put.
         wanted = known and seen.get("lost") or revision
         result = self.call("GET", f"/drive/v3/files/{file}/revisions/{wanted}?alt=media")
@@ -206,9 +214,9 @@ class Drive:
             self.write("drive.json", {"file": file})
             return self.fetch()
         state = self.good(result)
-        if not isinstance(state.get("picks"), dict):
+        if not isinstance(state, dict) or not isinstance(state.get("picks"), dict):
             raise Problem("The copy in Google Drive is damaged.")
-        return {"state": state, "tag": f"{file}:{revision}", "base": self.read("picks-synced.json") if known else None, "stale": wanted != revision}
+        return {"state": state, "tag": f"{file}:{LOST if wanted != revision else revision}", "base": self.read("picks-synced.json") if known else None, "stale": wanted != revision}
 
     def put(self, state, tag):
         """Returns False if the stored picks are no longer the ones with this tag."""
@@ -216,23 +224,40 @@ class Drive:
         if not tag:
             return self.create(state, text)
         file, revision = tag.split(":")
+        if revision == LOST:
+            # The overwritten change is part of the picks here now. The newest version still has to be looked at.
+            self.write("drive.json", {"file": file})
+            return False
         if self.find() != (file, revision):
             return False
+        # Noted before the upload, so it is not forgotten if the connection breaks.
+        self.write("drive.json", {"file": file, "check": revision})
         result = self.call("PATCH", f"/upload/drive/v3/files/{file}?uploadType=media&fields=headRevisionId", text)
         if result[0] == 404:
             return False
         mine = self.good(result)["headRevisionId"]
         # Drive cannot refuse to overwrite a newer version, but it lists all of them. If another device was faster,
         # its version is right before this one. It is then read again and combined.
-        status, answer = self.call("GET", f"/drive/v3/files/{file}/revisions?pageSize=1000&fields=revisions(id)")
-        ids = [r["id"] for r in answer.get("revisions", [])] if status == 200 else []
-        before = ids[ids.index(mine) - 1] if mine in ids[1:] else revision
-        if before != revision:
-            self.write("drive.json", {"file": file, "lost": before})
+        seen = {"file": file, "check": revision, "mine": mine}
+        self.write("drive.json", seen)
+        if "lost" in self.check(file, seen):
             return False
-        self.write("drive.json", {"file": file})
         self.write("picks-synced.json", state)
         return True
+
+    def check(self, file, seen):
+        """Finds out whether the last upload has overwritten a version nobody here has seen."""
+        revisions = self.good(self.call("GET", f"/drive/v3/files/{file}/revisions?pageSize=1000&fields=revisions(id)"))["revisions"]
+        ids, before, mine = [r["id"] for r in revisions], seen["check"], seen.get("mine")
+        if mine in ids:
+            last = ids[ids.index(mine) - 1] if ids[0] != mine else before
+        else:
+            # It is not known whether the upload arrived. If there are several new versions, the first may be the overwritten one.
+            new = ids[ids.index(before) + 1:] if before in ids else []
+            last = new[0] if len(new) > 1 else before
+        seen = {"file": file} | ({"lost": last} if last != before else {})
+        self.write("drive.json", seen)
+        return seen
 
     def create(self, state, text):
         if self.find():
