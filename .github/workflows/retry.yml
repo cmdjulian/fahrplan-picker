@@ -1,6 +1,7 @@
 name: Retry without a runner
 
 # GitHub sometimes finds no free Mac and gives up after 15 minutes. Only then the missing jobs are started again.
+# On a busy day that takes many attempts, 40 of them are about ten hours. GitHub itself allows 50.
 on:
   workflow_run:
     workflows: [CI, Release]
@@ -10,7 +11,7 @@ permissions: {}
 
 jobs:
   retry:
-    if: github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.run_attempt < 4
+    if: github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.run_attempt < 40
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
