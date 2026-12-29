@@ -1,6 +1,9 @@
 // The website without a server (web/web.js), with a stand-in for Google's sign-in and Google Drive.
-import {readFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {cpSync, readFileSync, writeFileSync} from 'node:fs';
 import {createServer} from 'node:http';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {test, expect} from '@playwright/test';
 import {events, programme} from './data.js';
 
@@ -256,7 +259,10 @@ for (const [device, userAgent, link] of [
   await loaded(page);
   await expect(page.locator('#dlg h3').first()).toHaveText(e.title);
   const button = page.getByRole('link', {name: 'Open in the app'});
-  if (link) expect((await button.getAttribute('href')).replace(id, 'ID')).toMatch(link);
+  if (link) {
+    expect((await button.getAttribute('href')).replace(id, 'ID')).toMatch(link);
+    expect((await button.boundingBox()).y, 'above the text').toBeLessThan((await page.locator('#dlg .where').boundingBox()).y);
+  }
   else await expect(button).toHaveCount(0);
   await context.close();
 });
@@ -266,4 +272,42 @@ test('the tab and the home screen have an icon', async ({page}) => {
   await page.goto(address);
   const sizes = await page.evaluate(() => Promise.all([...document.querySelectorAll('link[rel~=icon],link[rel=apple-touch-icon]')].map(async l => {const i = new Image(); i.src = l.href; await i.decode(); return i.naturalWidth > 0})));
   expect(sizes).toEqual([true, true, true]);
+});
+
+test('the page of a link passes it on to the app, and to the website without one', async ({browser, browserName}, info) => {
+  test.skip(browserName === 'webkit', 'The pages are made with Chromium.');
+  const out = info.outputPath('site'), write = (name, data) => writeFileSync(join(out, name), data);
+  cpSync(new URL('../../fonts', import.meta.url), join(out, 'fonts'), {recursive: true});
+  write('index.html', repo('index.html'));
+  for (const [name, json] of Object.entries(programme())) write(`${name}.json`, JSON.stringify(json));
+  execFileSync(process.execPath, [fileURLToPath(new URL('../../scripts/build-share.js', import.meta.url)), out]);
+  const e = events(programme().schedule)[3], id = `40c3-${e.guid.slice(0, 8)}`, html = readFileSync(join(out, 't', id, 'index.html'), 'utf8');
+  expect(html).toContain('card.png"');
+  const visit = async userAgent => {
+    const page = await browser.newPage({userAgent}), base = 'http://site.test/picker/', jumps = [];
+    const session = await page.context().newCDPSession(page);
+    await session.send('Page.enable');
+    session.on('Page.frameRequestedNavigation', n => jumps.push(n.url));
+    await page.route(`${base}**`, route => route.fulfill({contentType: 'text/html', body: route.request().url().includes('/t/') ? html : '<title>website</title>'}));
+    await page.goto(`${base}t/${id}/`);
+    await page.waitForURL(`${base}#talk=${id}`);
+    await page.close();
+    return jumps.filter(u => u.startsWith('intent:'));
+  };
+  const chrome = 'Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 Chrome/143.0 Mobile Safari/537.36';
+  const [jump, ...more] = await visit(chrome);
+  expect(more).toEqual([]);
+  expect(jump).toContain(`intent://site.test/picker/t/${id}/#Intent;scheme=https;package=dev.cmdjulian.fahrplan;`);
+  expect(decodeURIComponent(jump)).toContain(`http://site.test/picker/?app=no#talk=${id};end`);
+  expect(await visit(chrome.replace('Pixel 9', 'Pixel 9; wv')), 'inside another app').toEqual([]);
+  expect(await visit('Mozilla/5.0 (iPhone; CPU iPhone OS 27_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1')).toEqual([]);
+});
+
+test('Android without the app gets a link to it', async ({browser}) => {
+  const context = await browser.newContext({userAgent: 'Mozilla/5.0 (Linux; Android 16) Chrome/143.0 Mobile', serviceWorkers: 'block'}), page = await context.newPage();
+  await context.route('https://**', route => route.abort());
+  await page.goto(`${address}?app=no#talk=40c3-${guids[3].slice(0, 8)}`);
+  await loaded(page);
+  await expect(page.getByRole('link', {name: 'Get the app'})).toHaveAttribute('href', 'https://github.com/cmdjulian/fahrplan-picker/releases/latest');
+  await context.close();
 });

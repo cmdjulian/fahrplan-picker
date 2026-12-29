@@ -46,13 +46,22 @@ h1,h2{font-family:"Jersey 10",monospace;font-weight:400;overflow-wrap:anywhere}h
 <div class="card"><div class="top"><span id="when"></span><span class="tag" id="tag"></span></div><h2 id="room"></h2><div class="main"><h1 id="title"></h1><p id="text"></p></div></div>
 <div class="foot"><b>${esc(event.name)} talk picker</b><span id="who"></span></div>`;
 
+// Android opens a link straight in the app only if the top of the domain vouches for it, which is not ours to change. So the page
+// passes it on. Without the app Android comes back with ?app=no. Browsers inside other apps cannot do this, and one that ignores it
+// goes on to the website.
+const jump = id => `const site = new URL('../../', location.href), talk = '#talk=${id}', stay = () => location.replace(site + talk);
+if (/Android/.test(navigator.userAgent) && !/; wv\\)/.test(navigator.userAgent)) {
+  location.replace('intent://' + location.host + location.pathname + '#Intent;scheme=https;package=dev.cmdjulian.fahrplan;S.browser_fallback_url=' + encodeURIComponent(site + '?app=no' + talk) + ';end');
+  setTimeout(stay, 1500);
+} else stay();`;
+
 const landing = t => {
   const url = `${event.site}t/${t.id}/`, about = [`${t.when}, ${t.room}`, t.text].filter(Boolean).join(' · ');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(t.title)}</title>
 <meta name="description" content="${esc(about)}"><link rel="icon" href="../../icon.png"><link rel="canonical" href="${esc(url)}"><meta name="theme-color" content="${t.color}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="${esc(event.name)} talk picker"><meta property="og:title" content="${esc(t.title)}"><meta property="og:description" content="${esc(about)}"><meta property="og:url" content="${esc(url)}">
 <meta property="og:image" content="${esc(url)}card.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(`${t.title}, ${t.when}, ${t.room}`)}">
-<meta name="twitter:card" content="summary_large_image"><script>location.replace('../../#talk=${t.id}')</script></head>
+<meta name="twitter:card" content="summary_large_image"><script>${jump(t.id)}</script></head>
 <body style="background:#001300;color:#ebedf0;font:18px system-ui;padding:10vh 8vw"><h1>${esc(t.title)}</h1><p>${esc(about)}</p><p><a style="color:#ffbc40" href="../../#talk=${t.id}">Open in the talk picker</a></p></body></html>
 `;
 };

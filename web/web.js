@@ -13,10 +13,13 @@ export async function read(url) {
   return r.json();
 }
 
-// Opens a shared talk in the app. Without the app Android goes to the download. An iPhone has none, so it stays here.
+const PAGE = 'https://github.com/cmdjulian/fahrplan-picker/releases/latest';
+// Opens a shared talk in the app. On Android the page of the link has already tried that, see scripts/build-share.js, and says
+// with ?app=no that there is no app which knows it. An iPhone has none, so it stays here.
 export function appLink(id) {
   if (!/^[\w-]+$/.test(id)) return null;
-  if (/Android/.test(navigator.userAgent)) return `intent://${location.host}${location.pathname}t/${id}/#Intent;scheme=https;package=dev.cmdjulian.fahrplan;S.browser_fallback_url=${encodeURIComponent('https://github.com/cmdjulian/fahrplan-picker/releases/latest')};end`;
+  if (/Android/.test(navigator.userAgent)) return new URLSearchParams(location.search).get('app') === 'no' ? PAGE
+    : `intent://${location.host}${location.pathname}t/${id}/#Intent;scheme=https;package=dev.cmdjulian.fahrplan;S.browser_fallback_url=${encodeURIComponent(PAGE)};end`;
   // An iPad calls itself Macintosh too, but only there "standalone" exists. Macs can have a touchscreen by now.
   return /Macintosh/.test(navigator.userAgent) && !('standalone' in navigator) ? `talkpicker://talk/${id}` : null;
 }

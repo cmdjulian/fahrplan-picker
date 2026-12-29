@@ -129,7 +129,7 @@ h2.sub{font-size:36px;margin:28px 0 12px}
 label.f{display:grid;gap:5px;flex:1 1 130px}input[type=time],input[type=text],select{box-sizing:border-box;font:16px/1.2 inherit;font-family:inherit;min-height:44px;padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
 dialog{background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:22px;width:min(560px,calc(100vw - 32px));max-height:86vh;overflow:auto}
 dialog::backdrop{background:#000b}
-.plain{display:none;position:fixed;z-index:50;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 100vmax #000b}.plain[open]{display:block}dialog h3{font-size:32px;margin-bottom:8px}dialog p,dialog .row{margin-top:12px}
+.plain{display:none;position:fixed;z-index:50;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 100vmax #000b}.plain[open]{display:block}dialog h3{font-size:32px;margin-bottom:8px}dialog p,dialog .row{margin-top:12px}dialog .inapp{margin:12px 0 16px}
 .pickfile input{position:absolute;opacity:0;width:1px;height:1px}.pickfile:focus-within{outline:3px solid #fff}.pickfile{position:relative}
 .item .row.ask{align-items:center}
 @media(max-width:820px){button{padding-inline:11px}header .row,.head .row{gap:6px}header .row button{font-size:15px;padding-inline:9px}#detail{grid-template-columns:minmax(0,1fr)}.item{grid-template-columns:62px minmax(0,1fr)}.item .row{grid-column:2}.item .time{font-size:27px}}
@@ -655,7 +655,8 @@ function showShared(){
 // The website offers the app for a talk that came by a link. At the start that is known a moment after the talk is shown.
 function offerApp(){
   const d=$('dlg'),link=d.open&&d.dataset.shared&&!d.querySelector('.inapp')&&appLink?.(d.dataset.shared);
-  if(link)d.querySelector('.row').insertAdjacentHTML('beforebegin',`<p class="inapp"><a class="btn" href="${esc(link)}">Open in the app</a></p>`);
+  // Above the text, which is often longer than the screen.
+  if(link)d.querySelector('.where').insertAdjacentHTML('beforebegin',`<p class="inapp"><a class="btn main" href="${esc(link)}">${/^https/.test(link)?'Get the app':'Open in the app'}</a></p>`);
 }
 $('dlg').addEventListener('close',()=>{delete $('dlg').dataset.shared});
 // A click next to a window closes it. It has to start there too, so marking text up to the edge does not.
