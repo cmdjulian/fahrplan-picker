@@ -4,5 +4,5 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 out="${1:?folder}"
 mkdir -p "$out"
-cp event.json index.html schedule.json notes.json workshops.json web/web.js web/sw.js "$out/"
+cp event.json index.html schedule.json notes.json workshops.json web/web.js web/sw.js web/icon.png web/icon-home.png "$out/"
 cp -R fonts "$out/"

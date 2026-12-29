@@ -49,7 +49,7 @@ h1,h2{font-family:"Jersey 10",monospace;font-weight:400;overflow-wrap:anywhere}h
 const landing = t => {
   const url = `${event.site}t/${t.id}/`, about = [`${t.when}, ${t.room}`, t.text].filter(Boolean).join(' · ');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(t.title)}</title>
-<meta name="description" content="${esc(about)}"><link rel="canonical" href="${esc(url)}"><meta name="theme-color" content="${t.color}">
+<meta name="description" content="${esc(about)}"><link rel="icon" href="../../icon.png"><link rel="canonical" href="${esc(url)}"><meta name="theme-color" content="${t.color}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="${esc(event.name)} talk picker"><meta property="og:title" content="${esc(t.title)}"><meta property="og:description" content="${esc(about)}"><meta property="og:url" content="${esc(url)}">
 <meta property="og:image" content="${esc(url)}card.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(`${t.title}, ${t.when}, ${t.room}`)}">
 <meta name="twitter:card" content="summary_large_image"><script>location.replace('../../#talk=${t.id}')</script></head>

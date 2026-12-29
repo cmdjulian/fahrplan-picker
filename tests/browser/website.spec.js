@@ -11,7 +11,7 @@ const guids = events(programme().schedule).map(e => e.guid);
 
 let site, address;
 test.beforeAll(async () => {
-  const files = {'index.html': repo('index.html'), 'web.js': repo('web/web.js'), 'sw.js': repo('web/sw.js')};
+  const files = {'index.html': repo('index.html'), 'web.js': repo('web/web.js'), 'sw.js': repo('web/sw.js'), 'icon.png': repo('web/icon.png'), 'icon-home.png': repo('web/icon-home.png')};
   for (const [name, json] of Object.entries(programme())) files[`${name}.json`] = JSON.stringify(json);
   // Under load WebKit lets a request past context.route now and then, and the real schedule would open a window over the page.
   files['event.json'] = JSON.stringify({...programme().event, schedule: 'http://127.0.0.1:9/schedule.json', workshops: 'http://127.0.0.1:9/workshops.json'});
@@ -259,4 +259,11 @@ for (const [device, userAgent, link] of [
   if (link) expect((await button.getAttribute('href')).replace(id, 'ID')).toMatch(link);
   else await expect(button).toHaveCount(0);
   await context.close();
+});
+
+test('the tab and the home screen have an icon', async ({page}) => {
+  await page.route('https://**', route => route.abort());
+  await page.goto(address);
+  const sizes = await page.evaluate(() => Promise.all([...document.querySelectorAll('link[rel~=icon],link[rel=apple-touch-icon]')].map(async l => {const i = new Image(); i.src = l.href; await i.decode(); return i.naturalWidth > 0})));
+  expect(sizes).toEqual([true, true, true]);
 });
