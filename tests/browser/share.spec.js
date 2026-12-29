@@ -164,3 +164,21 @@ test('a tap anywhere on the card on Today opens the talk, its buttons stay their
   const covered = await page.locator('.next .row > *').evaluateAll(l => l.filter(e => {e.scrollIntoView({block: 'center'}); const b = e.getBoundingClientRect(); return !e.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2))}).map(e => e.textContent));
   expect(covered).toEqual([]);
 });
+
+for (const plain of [false, true]) test(`a click next to a window closes it and does nothing else${plain ? ', also in old browsers' : ''}`, async ({app, page}) => {
+  if (plain) await page.addInitScript(() => {delete HTMLDialogElement.prototype.showModal; delete HTMLDialogElement.prototype.close; delete HTMLDialogElement.prototype.open});
+  await app.open('calendar');
+  const dialog = page.locator('#dlg'), tab = await page.locator('#tabs [data-view=workshops]').boundingBox();
+  await app.X('g=>showTalk(g)', talk.guid);
+  const box = await dialog.boundingBox();
+  await page.mouse.click(box.x + 4, box.y + 4);
+  await expect(dialog, 'its own edge').toBeVisible();
+  await page.mouse.move(box.x + 60, box.y + 60);
+  await page.mouse.down();
+  await page.mouse.move(box.x - 40, box.y + 60);
+  await page.mouse.up();
+  await expect(dialog, 'marking text').toBeVisible();
+  await page.mouse.click(tab.x + tab.width / 2, tab.y + tab.height / 2);
+  await expect(dialog).toBeHidden();
+  expect(await app.view()).toBe('calendar');
+});

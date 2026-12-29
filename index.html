@@ -657,6 +657,10 @@ function offerApp(){
   if(link)d.querySelector('.row').insertAdjacentHTML('beforebegin',`<p class="inapp"><a class="btn" href="${esc(link)}">Open in the app</a></p>`);
 }
 $('dlg').addEventListener('close',()=>{delete $('dlg').dataset.shared});
+// A click next to a window closes it. It has to start there too, so marking text up to the edge does not.
+{let next=false;const beside=e=>{const d=$('dlg'),b=d.getBoundingClientRect();return d.open&&(e.target===d||!d.contains(e.target))&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)};
+addEventListener('pointerdown',e=>{next=beside(e)},true);
+addEventListener('click',e=>{if(next&&beside(e)){e.preventDefault();e.stopPropagation();$('dlg').close()}next=false},true)}
 const acts=(t,card)=>`<button data-act="go" data-g="${esc(t.guid)}" aria-pressed="${picks[t.guid]==='go'}">I'll go</button><button data-act="later" data-g="${esc(t.guid)}" aria-pressed="${picks[t.guid]==='later'}">${laterName(t)}</button>${card?'':sheet(t)}`;
 const shareBtn=t=>canShare()?`<button class="share" data-share="${esc(t.guid)}" aria-label="Share" title="Share">${SHARE}<svg class="pin ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 12.500l5 5L19.500 7"/></svg></button>`:'';
 const been=t=>[['yes',"I'm here"],['full','Too full']].map(([v,l])=>`<button data-been="${v}" data-g="${esc(t.guid)}" aria-pressed="${v==='yes'?was(t.guid):done[t.guid]===v}">${l}</button>`).join('');
