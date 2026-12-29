@@ -121,7 +121,7 @@ class UpdatesTest {
     @ParameterizedTest
     @ValueSource(
         strings = [
-            "", "<html>Please accept the terms of this network</html>", "[]", "{}", """{"version": "1.3.0"}""", """{"version": "1.3.0", "dmg": "app.dmg"}""",
+            "", "<html>Please accept the terms of this network</html>", "[]", "{}", """{"version": "1.3.0", "dmg": "app.dmg"}""",
             """{"version": "1.3.0", "dmg": {"name": "app.dmg"}}""", """{"version": "1.3.0", "dmg": {"name": "app.dmg", "size": "big", "sha256": "00"}}""",
         ],
     )
@@ -157,7 +157,6 @@ class UpdatesTest {
 
     @Test
     fun `every app takes only its own kind of file`() {
-        assertRefused(updates(kind = "apk"))
         latest = release().put("apk", JSONObject().put("name", "app.apk").put("size", 5).put("sha256", "00")).toString()
         val phone = updates(kind = "apk")
         assertTrue(phone.check())
@@ -165,6 +164,16 @@ class UpdatesTest {
         val mac = updates()
         assertTrue(mac.check())
         assertTrue(mac.found!!.url.endsWith("/app-mac.dmg"))
+    }
+
+    @Test
+    fun `a release whose file for this app is still to come is no update and no error`() {
+        latest = JSONObject().put("version", "1.3.0").put("apk", JSONObject().put("name", "app.apk").put("size", 5).put("sha256", "00")).toString()
+        val mac = updates()
+        assertFalse(mac.check())
+        assertTrue(mac.json().isNull("error"))
+        latest = release().toString()
+        assertTrue(mac.check())
     }
 
     @Test

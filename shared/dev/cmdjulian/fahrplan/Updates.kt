@@ -40,6 +40,8 @@ class Updates(private val current: String, private val kind: String, private val
         val version = json.getString("version")
         require(VERSION.matches(version))
         if (!newer(version, current)) return null
+        // The Mac app can follow some hours after the others. Until then there is nothing new for a Mac.
+        if (!json.has(kind)) return null
         val file = json.getJSONObject(kind)
         val name = file.getString("name")
         require(NAME.matches(name))

@@ -83,7 +83,7 @@ It fills in the usual CCC addresses, loads the talks and workshops, and puts the
 
 The Mac app's file keeps the name `40C3 Talk Picker.app` until nobody uses version 1.5.0 or older any more, because their updater looks for it.
 
-**Release:** push a tag such as `v1.2.3`. The pipeline runs all checks, builds and signs the APK, builds the DMG and publishes both with a `latest.json`, which the installed apps check. The same tag publishes the website on GitHub Pages.
+**Release:** push a tag such as `v1.2.3`. The pipeline runs all checks, then publishes the signed APK with a `latest.json`, which the installed apps check, and the website on GitHub Pages. The DMG is added to the same release as soon as GitHub has a free Mac, which can take hours; until then Mac apps do not see the new version.
 
 APKs are signed with `scripts/sign-apk.sh`. `signing/lineage.bin` proves that the release key replaces the first debug key, so early installs can be updated. It holds no secret.
 
