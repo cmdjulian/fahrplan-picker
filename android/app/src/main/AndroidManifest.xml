@@ -24,6 +24,13 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- A shared talk. Without assetlinks.json on the host Android opens it in the browser, which offers the app. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="cmdjulian.github.io" android:pathPrefix="/fahrplan-picker/t/" />
+            </intent-filter>
         </activity>
         <receiver android:name=".NextWidget" android:exported="false" android:label="Next talk">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>

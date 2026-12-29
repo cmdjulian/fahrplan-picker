@@ -11,8 +11,10 @@ const guids = events(programme().schedule).map(e => e.guid);
 
 let site, address;
 test.beforeAll(async () => {
-  const files = {'index.html': repo('index.html'), 'web.js': repo('web/web.js')};
+  const files = {'index.html': repo('index.html'), 'web.js': repo('web/web.js'), 'sw.js': repo('web/sw.js')};
   for (const [name, json] of Object.entries(programme())) files[`${name}.json`] = JSON.stringify(json);
+  // Under load WebKit lets a request past context.route now and then, and the real schedule would open a window over the page.
+  files['event.json'] = JSON.stringify({...programme().event, schedule: 'http://127.0.0.1:9/schedule.json', workshops: 'http://127.0.0.1:9/workshops.json'});
   site = createServer((request, response) => {
     const path = request.url.split('?')[0].replace(/^\/picker\//, '') || 'index.html';
     const body = files[path] ?? (/^fonts\/[\w.-]+$/.test(path) ? repo(path) : null);
@@ -31,7 +33,7 @@ class Google {
   change(edit) {const state = this.head; edit(state); return {...state, at: Date.now() + 1}}
 
   async browser(browser) {
-    const context = await browser.newContext({viewport: {width: 412, height: 892}});
+    const context = await browser.newContext({viewport: {width: 412, height: 892}, serviceWorkers: 'block'});
     await context.route('https://**', route => route.abort());
     await context.exposeFunction('signInResult', () => ({mode: this.mode, token: this.token}));
     await context.route('https://accounts.google.com/gsi/client', route => route.fulfill({contentType: 'text/javascript', body: `
@@ -223,4 +225,38 @@ test('signing out counts for every tab and keeps the picks', async ({browser}) =
   for (const tab of [page, other]) await expect(tab.locator('#signin')).toBeVisible();
   expect(await going(page)).toEqual(chosen(0));
   expect(await stored(page, 'google')).toBeNull();
+});
+
+test('the page starts without a connection once it was open', async ({browser, browserName}) => {
+  test.skip(browserName === 'webkit', 'Playwright cannot take WebKit offline with a service worker.');
+  const context = await browser.newContext(), page = await context.newPage();
+  await context.route('https://**', route => route.abort());
+  await page.goto(address);
+  await loaded(page);
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await expect.poll(() => page.evaluate(async () => (await (await caches.open('talk-picker')).keys()).length)).toBeGreaterThan(6);
+  await context.setOffline(true);
+  await page.reload();
+  await loaded(page);
+  await expect(page.locator('#pick')).not.toBeEmpty();
+  await context.close();
+});
+
+for (const [device, userAgent, link] of [
+  ['Android', 'Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 Chrome/143.0 Mobile Safari/537.36', /^intent:\/\/.*\/t\/ID\/#Intent;scheme=https;package=dev\.cmdjulian\.fahrplan;S\.browser_fallback_url=https%3A.*;end$/],
+  ['Mac', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/27.0 Safari/605.1.15', /^talkpicker:\/\/talk\/ID$/],
+  ['iPhone', 'Mozilla/5.0 (iPhone; CPU iPhone OS 27_0 like Mac OS X) AppleWebKit/605.1.15 Version/27.0 Mobile/15E148 Safari/604.1', null],
+]) test(`a shared talk offers the app: ${device}`, async ({browser}) => {
+  const context = await browser.newContext({userAgent, serviceWorkers: 'block'}), page = await context.newPage();
+  await context.route('https://**', route => route.abort());
+  // Playwright's WebKit is the one of an iPhone and a Mac at once.
+  await page.addInitScript(() => {delete Navigator.prototype.standalone});
+  const e = events(programme().schedule)[3], id = `40c3-${e.guid.slice(0, 8)}`;
+  await page.goto(`${address}#talk=${id}`);
+  await loaded(page);
+  await expect(page.locator('#dlg h3').first()).toHaveText(e.title);
+  const button = page.getByRole('link', {name: 'Open in the app'});
+  if (link) expect((await button.getAttribute('href')).replace(id, 'ID')).toMatch(link);
+  else await expect(button).toHaveCount(0);
+  await context.close();
 });

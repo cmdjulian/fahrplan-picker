@@ -9,7 +9,7 @@ Fahrplan Picker ("40C3 talk picker") is a free, unofficial app for planning talk
 **Sync, only if you sign in with Google.** The app stores your plan in a hidden folder of its own in your Google Drive. For this it asks for the permission `drive.appdata`. It cannot see any other file in your Drive. The data is used only to sync your plan between your devices. It is not passed on, sold, used for advertising or used to train AI models.
 The sign-in itself is stored only on your device.
 
-**The website.** The version at cmdjulian.github.io is hosted by GitHub Pages, so GitHub sees your IP address. Your plan is stored in your browser. Google's sign-in script is loaded only when you open the settings or have signed in. The sign-in is valid for about an hour and is stored in your browser.
+**The website.** The version at cmdjulian.github.io is hosted by GitHub Pages, so GitHub sees your IP address. Your plan is stored in your browser, together with a copy of the page for use without a connection. Google's sign-in script is loaded only when you open the settings or have signed in. The sign-in is valid for about an hour and is stored in your browser.
 
 **Requests to other services.** The app downloads the schedule from the CCC (`cfp.cccv.de`, `api.events.ccc.de`) and looks for updates on GitHub. As with any website, these services see your IP address. Links to c3nav open in your browser.
 
@@ -30,7 +30,7 @@ Fahrplan Picker („40C3 talk picker“) ist eine kostenlose, inoffizielle App z
 **Synchronisierung, nur wenn du dich mit Google anmeldest.** Die App speichert deinen Plan in einem eigenen, versteckten Ordner in deinem Google Drive. Dafür braucht sie die Berechtigung `drive.appdata`. Andere Dateien in deinem Drive kann sie nicht sehen. Die Daten dienen nur dazu, deinen Plan zwischen deinen Geräten abzugleichen. Sie werden nicht weitergegeben, nicht verkauft und nicht für Werbung oder das Training von KI-Modellen genutzt.
 Die Anmeldung selbst wird nur auf deinem Gerät gespeichert.
 
-**Die Webseite.** Die Version auf cmdjulian.github.io liegt bei GitHub Pages, GitHub sieht also deine IP-Adresse. Dein Plan wird in deinem Browser gespeichert. Das Anmeldeskript von Google wird nur geladen, wenn du die Einstellungen öffnest oder angemeldet bist. Die Anmeldung gilt etwa eine Stunde und wird in deinem Browser gespeichert.
+**Die Webseite.** Die Version auf cmdjulian.github.io liegt bei GitHub Pages, GitHub sieht also deine IP-Adresse. Dein Plan wird in deinem Browser gespeichert, zusammen mit einer Kopie der Seite für den Betrieb ohne Verbindung. Das Anmeldeskript von Google wird nur geladen, wenn du die Einstellungen öffnest oder angemeldet bist. Die Anmeldung gilt etwa eine Stunde und wird in deinem Browser gespeichert.
 
 **Anfragen an andere Dienste.** Die App lädt den Fahrplan vom CCC (`cfp.cccv.de`, `api.events.ccc.de`) und sucht auf GitHub nach Updates. Wie bei jeder Webseite sehen diese Dienste deine IP-Adresse. Links zu c3nav öffnen sich im Browser.
 

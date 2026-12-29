@@ -13,6 +13,16 @@ export async function read(url) {
   return r.json();
 }
 
+// Opens a shared talk in the app. Without the app Android goes to the download. An iPhone has none, so it stays here.
+export function appLink(id) {
+  if (!/^[\w-]+$/.test(id)) return null;
+  if (/Android/.test(navigator.userAgent)) return `intent://${location.host}${location.pathname}t/${id}/#Intent;scheme=https;package=dev.cmdjulian.fahrplan;S.browser_fallback_url=${encodeURIComponent('https://github.com/cmdjulian/fahrplan-picker/releases/latest')};end`;
+  // An iPad calls itself Macintosh too, but only there "standalone" exists. Macs can have a touchscreen by now.
+  return /Macintosh/.test(navigator.userAgent) && !('standalone' in navigator) ? `talkpicker://talk/${id}` : null;
+}
+// Keeps a copy, so the page also starts without a connection.
+export const offline = () => { navigator.serviceWorker?.register('sw.js').catch(() => {}) };
+
 export function google(store, client = CLIENT) {
   let found = null, error = null, library = null, timer = 0;
   const token = () => { const t = store.get('google', null); return t?.token && t.until > Date.now() + 60e3 ? t.token : null };

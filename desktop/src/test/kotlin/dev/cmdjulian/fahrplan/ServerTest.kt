@@ -143,6 +143,20 @@ class ServerTest {
     }
 
     @Test
+    fun `a shared talk stays until the page has opened it`() {
+        fun link() = JSONObject(ask("GET", "/app").body).optString("link")
+        assertEquals("", link())
+        server.open("/40c3-1234abcd")
+        repeat(2) { assertEquals("40c3-1234abcd", link()) }
+        ask("POST", "/app", """{"op":"opened","a":["40c3-other"]}""")
+        assertEquals("40c3-1234abcd", link())
+        ask("POST", "/app", """{"op":"opened","a":["40c3-1234abcd"]}""")
+        assertEquals("", link())
+        server.open("/../x?y")
+        assertEquals("", link())
+    }
+
+    @Test
     fun `picks based on an outdated version are refused`() {
         assertEquals(204, put(plan(3, at = 1000), was = 0))
         assertEquals(204, put(plan(2, at = 2000), was = 1000))

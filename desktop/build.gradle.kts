@@ -57,7 +57,10 @@ compose.desktop {
                 iconFile = file("icon/icon.icns")
                 infoPlist {
                     // The window shows a page this app serves on 127.0.0.1.
-                    extraKeysRawXml = "<key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>"
+                    extraKeysRawXml = "<key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>" +
+                        // talkpicker://talk/40c3-1234abcd opens a shared talk.
+                        "<key>CFBundleURLTypes</key><array><dict><key>CFBundleURLName</key><string>dev.cmdjulian.fahrplan</string>" +
+                        "<key>CFBundleURLSchemes</key><array><string>talkpicker</string></array></dict></array>"
                 }
             }
         }

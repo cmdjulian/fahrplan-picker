@@ -22,8 +22,8 @@ mkdir -p archive
 [ -e "archive/notes-$old.psv" ] || cp notes.psv "archive/notes-$old.psv"
 [ -e "archive/event-$old.json" ] || cp event.json "archive/event-$old.json"
 : > notes.psv
-jq -n --arg id "$id" --arg name "$name" --arg schedule "$schedule" --arg workshops "$workshops" --arg map "${map:-}" \
-  '{$id,$name,$schedule,$workshops,$map,places:{},ratings:""}' > event.json
+jq -n --arg site "$(jq -r .site event.json)" --arg id "$id" --arg name "$name" --arg schedule "$schedule" --arg workshops "$workshops" --arg map "${map:-}" \
+  '{$id,$name,$site,$schedule,$workshops,$map,places:{},ratings:""}' > event.json
 # The name shown until the page has loaded.
 sed -i.bak -E "s#(<title>|<h1 id=\"title\">)[^<]* talk picker#\1$name talk picker#" index.html && rm index.html.bak
 echo '{"schedule":{"conference":{"days":[]}}}' > workshops.json

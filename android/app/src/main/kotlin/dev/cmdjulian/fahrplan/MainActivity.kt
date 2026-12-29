@@ -71,13 +71,14 @@ class MainActivity : Activity() {
             }
         }
         setContentView(frame)
-        web.loadUrl(HOME + intent.getStringExtra("view")?.let { "#$it" }.orEmpty())
+        web.loadUrl(HOME + (sharedTalk(intent.data?.path)?.takeIf { savedInstanceState == null } ?: intent.getStringExtra("view"))?.let { "#$it" }.orEmpty())
         if (Build.VERSION.SDK_INT >= 33 && savedInstanceState == null) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (intent.getStringExtra("view") == "now") web.evaluateJavascript("location.hash='now'", null)
+        val view = sharedTalk(intent.data?.path) ?: intent.getStringExtra("view").takeIf { it == "now" } ?: return
+        web.evaluateJavascript("location.hash='$view'", null)
     }
 
     override fun onResume() {
@@ -164,6 +165,11 @@ class MainActivity : Activity() {
             Reminders.schedule(this@MainActivity)
             thread { if (store.syncWithLaptop()) changed() }
             return true
+        }
+
+        @JavascriptInterface
+        fun share(title: String, text: String) = runOnUiThread {
+            startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TITLE, title).putExtra(Intent.EXTRA_TEXT, text), null))
         }
 
         /** Lets the user choose where the file goes. */

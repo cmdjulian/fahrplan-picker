@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.rememberWindowState
 import dev.nucleusframework.application.DecoratedWindow
 import dev.nucleusframework.application.nucleusApplication
+import dev.nucleusframework.core.runtime.DeepLinkHandler
 import dev.nucleusframework.webview.web.WebViewFactoryParam
 import dev.nucleusframework.webview.web.defaultWebViewFactory
 import dev.nucleusframework.webview.web.rememberWebViewState
@@ -31,6 +32,7 @@ fun main(args: Array<String>) {
         System.err.println("Could not start on port ${Server.PORT}. Is the app already running? ${it.message}")
         exitProcess(1)
     }
+    DeepLinkHandler.register(args) { uri -> if (uri.scheme == "talkpicker") server.open(uri.path) }
     nucleusApplication(args) {
         NucleusDecoratedWindowTheme(isDark = true) {
             DecoratedWindow(onCloseRequest = ::exitApplication, state = rememberWindowState(size = DpSize(1180.dp, 860.dp)), title = "${server.event.name} Talk Picker") {

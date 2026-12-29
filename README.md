@@ -12,6 +12,7 @@ Pick your talks for the 40th Chaos Communication Congress, solve overlaps and al
 - **Workshops** to browse and to put into your plan, including which ones fit your free time
 - **Schedule updates**: changes to your talks are listed when you open the app
 - **Export** of your plan and ratings as JSON
+- **Share** a talk: the link shows its card in messengers and opens it in the app, or in the browser
 - **c3nav**: one tap opens the way to the hall
 - **On Android**: reminders, the next talk on the lock screen, and a widget
 - **Sync** between your devices through a hidden folder in your own Google Drive
@@ -49,7 +50,7 @@ The ratings and short summaries are predictions written by Claude from title, ab
 | `android/` | Android app: the page in a WebView, reminders, lock screen, widget |
 | `desktop/` | Mac app: a Compose window with the system's web view and a small local server |
 | `event.json` | The congress the app is for: name, schedule addresses, c3nav places |
-| `web/web.js` | What the website needs on top of the page: Google sign-in and Drive sync without a server. `scripts/build-web.sh <folder>` puts the website together |
+| `web/web.js` | What the website needs on top of the page: Google sign-in and Drive sync without a server. `scripts/build-web.sh <folder>` puts the website together, `scripts/build-share.js <folder>` adds the pages and pictures for shared talks |
 | `serve.py` | Runs the picker in a browser: `python3 serve.py`, then http://localhost:8040. To sync, put the secret of a Google desktop client into `~/.config/fahrplan-picker/config.json` as `clientSecret` (and `clientId`, if it is your own). The apps need none of this |
 | `drive.py` | Google Drive sync for `serve.py` |
 | `update.sh` | Rebuilds `schedule.json`, `workshops.json` and `notes.json`, optionally from another event's pretalx export |

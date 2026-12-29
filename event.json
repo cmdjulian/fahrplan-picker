@@ -1,6 +1,7 @@
 {
   "id": "40c3",
   "name": "40C3",
+  "site": "https://cmdjulian.github.io/fahrplan-picker/",
   "schedule": "https://cfp.cccv.de/40c3/schedule/export/schedule.json",
   "workshops": "https://api.events.ccc.de/congress/2026/schedule.json",
   "map": "https://40c3.c3nav.de/l/",

@@ -10,6 +10,7 @@ import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.URI
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.concurrent.thread
 
 /** Serves the page on this computer only, keeps the picks in a file and does what the page cannot do itself. */
@@ -20,6 +21,7 @@ class Server(private val home: File, feeds: Map<String, String> = FEEDS) {
     private val drive: Drive
     private val updates: Updates
     val event = EVENT
+    private val link = AtomicReference<String?>()
     private val feeds = feeds.mapValues { Feed(it.value) }
     private val http: HttpServer
     private val host: String
@@ -43,6 +45,9 @@ class Server(private val home: File, feeds: Map<String, String> = FEEDS) {
 
     internal fun stop() = http.stop(0)
 
+    /** Shows a shared talk. The page asks for it once a second and says when it has opened it. */
+    fun open(path: String?) = link.set(sharedTalk(path)?.removePrefix("talk="))
+
     private fun handle(exchange: HttpExchange) {
         val headers = exchange.requestHeaders
         val path = exchange.requestURI.path.trimStart('/').ifEmpty { "index.html" }
@@ -52,7 +57,7 @@ class Server(private val home: File, feeds: Map<String, String> = FEEDS) {
         when (exchange.requestMethod to path) {
             "GET" to "picks.json" -> synchronized(this) { if (picks.exists()) exchange.json(picks.readText()) else exchange.send(404) }
             "PUT" to "picks.json" -> exchange.send(save(exchange.body(), headers.getFirst("X-Was")))
-            "GET" to "app" -> exchange.json(JSONObject().put("desktop", true).put("account", drive.account(login.ready)).put("update", updates.json()).toString())
+            "GET" to "app" -> exchange.json(JSONObject().put("desktop", true).put("account", drive.account(login.ready)).put("update", updates.json()).put("link", link.get()).toString())
             "POST" to "app" -> JSONObject(exchange.body()).let { exchange.json(run(it.getString("op"), it.optJSONArray("a") ?: JSONArray()).toString()) }
             else -> {
                 if (exchange.requestMethod != "GET") return exchange.send(405)
@@ -84,6 +89,7 @@ class Server(private val home: File, feeds: Map<String, String> = FEEDS) {
                 drive.signInDone(null)
             }
             "open" -> browse(a.getString(0))
+            "opened" -> link.updateAndGet { it.takeIf { id -> id != a.getString(0) } }
             "saveFile" -> saveFile(a.getString(0), a.getString(1))
             "checkUpdate" -> thread { updates.check() }
             "installUpdate" -> thread { Updater(updates, home).run() }
