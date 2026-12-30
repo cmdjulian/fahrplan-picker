@@ -211,11 +211,11 @@ test('a running video goes on in the corner, and back in its window', async ({ap
   await open();
   await page.locator('#dlg .x').click();
   await expect(page.locator('#dlg')).toBeHidden();
-  await expect(mini, 'the cross only closes the window').toBeVisible();
-  await mini.getByRole('button', {name: 'Pause'}).click();
-  await mini.getByRole('button', {name: first.title}).click();
-  await page.locator('#dlg .x').click();
-  await expect(mini, 'a video that does not run is not kept').toBeHidden();
+  await expect(mini, 'the cross ends the video').toBeHidden();
+  await open();
+  await page.mouse.click(4, 4);
+  await expect(page.locator('#dlg')).toBeHidden();
+  await expect(mini, 'a click beside the window does not').toBeVisible();
 });
 
 test('the small player can be dragged into every corner and stays there', async ({app, page}) => {
@@ -268,11 +268,14 @@ test('a video can float above other apps, and nothing but Stop ends it then', as
   await expect(mini).toHaveClass('up');
   await page.locator('#tabs [data-view="calendar"]').click();
   expect(await state()).toEqual(['picture-in-picture', false, true]);
-  await mini.getByRole('button', {name: 'Bring back'}).click();
-  await expect(mini).not.toHaveClass('up');
-  expect(await state()).toEqual(['inline', false, true]);
-  await mini.getByRole('button', {name: 'Show above other apps'}).click();
+  await mini.getByRole('button', {name: 'Open the talk'}).click();
+  await expect(page.locator('#dlg video'), 'the details open, and the video still floats').toBeAttached();
   expect(await state()).toEqual(['picture-in-picture', false, true]);
+  await page.locator('#dlg .x').click();
+  await expect(mini).toBeVisible();
+  await page.evaluate(() => self.shown.webkitSetPresentationMode('inline'));
+  await expect(mini, 'back from the system, it is in the corner').not.toHaveClass('up');
+  await page.evaluate(() => self.shown.webkitSetPresentationMode('picture-in-picture'));
   await mini.getByRole('button', {name: 'Stop'}).click();
   await expect(mini).toBeHidden();
   expect(await state()).toEqual(['inline', true, false]);
@@ -415,4 +418,31 @@ test('in the Mac app two fingers move the views like a carousel', async ({app, p
       expect(await still(), 'nothing moves beyond the first and the last tab').toEqual([[tab, '']]);
     }
   }
+});
+
+test('from the rating to the talk with one tap', async ({app, page}) => {
+  after(app);
+  await app.open();
+  await app.X('g=>rateSheet(g)', first.guid);
+  const info = page.locator('#dlg').getByRole('button', {name: 'About this talk'});
+  const [i, x] = [await info.boundingBox(), await page.locator('#dlg .x').boundingBox()];
+  expect(Math.abs(i.y - x.y), 'it is next to the cross').toBeLessThan(6);
+  await info.click();
+  await expect(page.locator('#dlg').getByRole('button', {name: 'Share'})).toBeVisible();
+});
+
+test('the window of a talk with a video keeps its size, and the line below the video is in sight', async ({app, page}) => {
+  after(app);
+  await media(page, [first.guid]);
+  await page.setViewportSize({width: 1400, height: 800});
+  await app.open('later');
+  await page.locator(`#later [data-watch="${first.guid}"]`).click();
+  const video = page.locator('#dlg video'), box = () => page.locator('#dlg').boundingBox();
+  await expect(video).toBeVisible();
+  const before = await box(), row = await page.locator('#dlg .film .row').boundingBox();
+  expect(before.width).toBeGreaterThan(700);
+  expect(row.y + row.height).toBeLessThan(before.y + before.height);
+  expect(row.height, 'everything is in one line').toBeLessThan(50);
+  await video.evaluate(v => v.dispatchEvent(new Event('play')));
+  expect(await box()).toEqual(before);
 });
