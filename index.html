@@ -627,12 +627,12 @@ function videoBox(t,win){
   return say(`<p class="dim">${t.norec?'This talk is not recorded.':t.end>T?'The recording comes some hours after the talk.':videosKnown?'There is no recording yet. It shows up here by itself.':'It is not known yet whether there is a recording.'}</p>`);
 }
 function stopVideo(){if(!film)return;const v=film;film=null;v.pause();v.removeAttribute('src');v.load();$('dlg').classList.remove('cinema')}
-// A running video goes on in the corner when its window closes. The cross ends it, unless it floats above the other apps.
-let mini=null,quitting=false;
-$('dlg').addEventListener('click',e=>{if(e.target.closest('.x'))quitting=true},true);
-$('dlg').addEventListener('close',()=>{const on=film;if(film&&(floats(film)||(!quitting&&!film.paused)))shrink();quitting=false;stopVideo();if(on&&talks.length)render()});
+// A running video goes on in the corner however its window closes, and only the small player ends it. Some browsers do not tell
+// that a video floats above the other apps, so the cross must not end it either.
+let mini=null;
+$('dlg').addEventListener('close',()=>{const on=film;if(film&&(floats(film)||!film.paused))shrink();stopVideo();if(on&&talks.length)render()});
 // Moving the player would stop it in some browsers.
-function moveFilm(v,from,to){const on=!v.paused,go=()=>{if(on&&v.paused&&v.isConnected)v.play().catch(()=>{})};to.replaceChildren(...from.childNodes);go();setTimeout(go,60)}
+function moveFilm(v,from,to){v.goOn=!v.paused;const go=()=>{if(v.goOn&&v.paused&&v.isConnected)v.play().catch(()=>{})};to.replaceChildren(...from.childNodes);go();setTimeout(go,60)}
 function shrink(){
   const v=film,box=v.closest('.film'),g=box.closest('[data-film]').dataset.film;endMini();film=null;mini=v;$('dlg').classList.remove('cinema');
   v.controls=false;moveFilm(v,box,$('mini').querySelector('.film'));$('mini').dataset.g=g;$('mini').querySelector('.name').textContent=get(g).title;$('mini').hidden=false;miniState();
@@ -643,7 +643,7 @@ const floats=v=>v.webkitPresentationMode==='picture-in-picture'||document.pictur
 function float(v,on){if(v.webkitSetPresentationMode)v.webkitSetPresentationMode(on?'picture-in-picture':'inline');else (on?v.requestPictureInPicture():document.exitPictureInPicture()).catch(()=>{})}
 function endMini(){if(!mini)return;const v=mini;v.pause();if(floats(v))float(v,false);mini=null;v.removeAttribute('src');v.load();$('mini').hidden=true;$('mini').querySelector('.film').replaceChildren()}
 function miniState(){if(!mini)return;const up=floats(mini),f=$('minifloat');$('mini').classList.toggle('up',up);f.hidden=!up&&!canFloat(mini);f.setAttribute('aria-label',up?'Bring back':'Show above other apps');f.firstElementChild.innerHTML=up?'<path d="M20 4l-9 9M11 6v7h7M20 14v6H4V4h6"/>':'<path d="M11 13l9-9M13 4h7v7M20 14v6H4V4h6"/>';const b=$('miniplay');b.setAttribute('aria-label',mini.paused?'Play':'Pause');b.innerHTML=mini.paused?PLAY:'<svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg>'}
-$('mini').addEventListener('click',e=>{const b=e.target.closest('button');e.stopPropagation();if(!mini)return;if(b?.id==='miniplay'){if(mini.paused)mini.play().catch(()=>{});else mini.pause()}else if(b?.id==='minifloat')float(mini,!floats(mini));else if(b?.id==='miniend'){endMini();render()}else showTalk($('mini').dataset.g)});
+$('mini').addEventListener('click',e=>{const b=e.target.closest('button');e.stopPropagation();if(!mini)return;if(b?.id==='miniplay'){mini.goOn=mini.paused;if(mini.paused)mini.play().catch(()=>{});else mini.pause()}else if(b?.id==='minifloat')float(mini,!floats(mini));else if(b?.id==='miniend'){endMini();render()}else showTalk($('mini').dataset.g)});
 const SPOKEN={deu:'German',eng:'English',fra:'French',spa:'Spanish',ita:'Italian',nld:'Dutch',pol:'Polish',rus:'Russian'};
 // The files, best first: the original in HD, then the translations. The small one holds all languages and starts with the original.
 function versions(e){

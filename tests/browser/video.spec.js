@@ -211,7 +211,11 @@ test('a running video goes on in the corner, and back in its window', async ({ap
   await open();
   await page.locator('#dlg .x').click();
   await expect(page.locator('#dlg')).toBeHidden();
-  await expect(mini, 'the cross ends the video').toBeHidden();
+  await expect(mini, 'the cross only closes the window').toBeVisible();
+  await mini.getByRole('button', {name: 'Pause'}).click();
+  await mini.getByRole('button', {name: first.title}).click();
+  await page.locator('#dlg .x').click();
+  await expect(mini, 'a video that does not run is not kept').toBeHidden();
 });
 
 test('a video can float above other apps, and nothing but Stop ends it then', async ({app, page}) => {
