@@ -42,7 +42,7 @@ fun main(args: Array<String>) {
                     // the page only clicks. On top of it the page gets touch, trackpad and mouse straight from macOS, like in Safari.
                     val state = rememberWebViewState(server.address)
                     val page = remember { defaultWebViewFactory(WebViewFactoryParam(state)) }
-                    NativeView(factory = { PageView.of(page) }, modifier = Modifier.fillMaxSize(), placedAsOverlay = true)
+                    NativeView(factory = { PageView.of(page).also(FullScreen::allow) }, modifier = Modifier.fillMaxSize(), placedAsOverlay = true)
                     LaunchedEffect(page) {
                         page.loadUrl(server.address, emptyMap())
                         page.focus()
