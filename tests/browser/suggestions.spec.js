@@ -103,7 +103,8 @@ for (const [size, use] of [['a wide window', {viewport: {width: 1207, height: 80
     await expect(about.locator('.fold')).toHaveCount(1);
     await about.locator('.fold').click();
     expect((await about.innerText()).length).toBeGreaterThan(summary.length * 1.3);
-    await about.locator('.fold').last().click();
+    await expect(about.locator('.fold'), 'one way back is enough').toHaveCount(1);
+    await about.locator('.fold').click();
     expect(await about.innerText()).toBe(summary);
   });
 
