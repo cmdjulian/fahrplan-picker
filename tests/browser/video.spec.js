@@ -178,6 +178,42 @@ test('the mouse brings the buttons of a running video back in the Mac app', asyn
   expect(seen).toEqual(['paused', false, true]);
 });
 
+test('a running video goes on in the corner, and back in its window', async ({app, page}) => {
+  after(app);
+  await media(page, [first.guid, second.guid]);
+  await app.open('later');
+  const mini = page.locator('#mini'), open = async () => {
+    await page.locator(`#later [data-watch="${first.guid}"]`).click();
+    await page.locator('#dlg video').evaluate(v => {
+      let paused = false;
+      Object.defineProperty(v, 'paused', {get: () => paused});
+      v.pause = () => {paused = true; v.dispatchEvent(new Event('pause'))};
+      v.play = () => {paused = false; v.dispatchEvent(new Event('play')); return Promise.resolve()};
+      v.same = 'the same player';
+    });
+  };
+  await open();
+  await page.keyboard.press('Escape');
+  await expect(mini).toBeVisible();
+  await expect(mini).toContainText(first.title);
+  await page.locator('#tabs [data-view="calendar"]').click();
+  await expect(mini, 'it stays in every view').toBeVisible();
+  await mini.getByRole('button', {name: 'Pause'}).click();
+  await mini.getByRole('button', {name: 'Play'}).click();
+  await mini.getByRole('button', {name: first.title}).click();
+  await expect(mini).toBeHidden();
+  expect(await page.locator('#dlg video').evaluate(v => [v.same, v.paused, v.controls])).toEqual(['the same player', false, true]);
+  await page.locator('#dlg [data-shrink]').click();
+  await expect(mini).toBeVisible();
+  await mini.getByRole('button', {name: 'Stop'}).click();
+  await expect(mini).toBeHidden();
+  await app.X("()=>go('later')");
+  await open();
+  await page.locator('#dlg .x').click();
+  await expect(page.locator('#dlg')).toBeHidden();
+  await expect(mini, 'the cross ends the video').toBeHidden();
+});
+
 test('the page behind an open window does not scroll', async ({app, page}) => {
   await app.open('calendar');
   await app.X('g=>showTalk(g)', first.guid);
@@ -268,4 +304,31 @@ test('a talk can be taken off the list, also one that was too full, and brought 
   expect(app.server.picks().done[second.guid], 'that it was full is still known').toBe('full');
   await page.locator('#undo').click();
   await expect(page.locator('#later')).toContainText('Ready to watch (1)');
+});
+
+test('in the Mac app two fingers move the views like a carousel', async ({app, page}) => {
+  await app.open('now');
+  await page.setViewportSize({width: 1180, height: 820});
+  const view = () => app.X('()=>view'), swipe = async (x, times = 1, y = 0) => {for (let i = 0; i < times; i++) await page.mouse.wheel(x, y)};
+  await page.mouse.move(600, 500);
+  await swipe(60, 10);
+  await page.waitForTimeout(500);
+  expect(await view(), 'in a browser the gesture belongs to the browser').toBe('now');
+  await app.X('()=>{app={saveFile(){}}}');
+  await swipe(50, 2);
+  await expect.poll(() => page.locator('#calendar').isVisible(), {message: 'the next view comes in next to this one'}).toBe(true);
+  await expect.poll(() => page.locator('#calendar').isVisible(), {message: 'a short swipe goes back'}).toBe(false);
+  expect(await view()).toBe('now');
+  await page.waitForTimeout(200);
+  await swipe(60, 12);
+  await expect.poll(view).toBe('calendar');
+  await page.waitForTimeout(300);
+  expect(await view(), 'one swipe is one view').toBe('calendar');
+  expect(await page.evaluate(() => [...document.querySelectorAll('main>section')].filter(s => !s.hidden).map(s => [s.id, s.getAttribute('style') || '']))).toEqual([['calendar', '']]);
+  await swipe(-60, 12);
+  await expect.poll(view).toBe('now');
+  await page.waitForTimeout(300);
+  await swipe(5, 10, 60);
+  await page.waitForTimeout(400);
+  expect(await view(), 'scrolling down is no swipe').toBe('now');
 });

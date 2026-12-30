@@ -47,17 +47,17 @@ fun main(args: Array<String>) {
                     // the page only clicks. On top of it the page gets touch, trackpad and mouse straight from macOS, like in Safari.
                     val state = rememberWebViewState(server.address)
                     val page = remember { defaultWebViewFactory(WebViewFactoryParam(state)) }
-                    val view = remember(page) { PageView.of(page).also(FullScreen::allow) }
+                    val view = remember(page) { PageView.of(page).also(WebKit::prepare) }
                     // After a video filled the screen, macOS gives the page the size it had before, even if the window has another one by now.
                     // One point less for a moment makes the page take its place again.
                     var refit by remember { mutableStateOf(false) }
                     NativeView(factory = { view }, modifier = Modifier.fillMaxSize().padding(bottom = if (refit) 1.dp else 0.dp), placedAsOverlay = true)
                     if (!Computer.linux) {
                         LaunchedEffect(page) {
-                            var before = FullScreen.window(view)
+                            var before = WebKit.window(view)
                             while (true) {
                                 delay(250)
-                                val now = FullScreen.window(view)
+                                val now = WebKit.window(view)
                                 if (now != before && before != 0L) {
                                     repeat(3) {
                                         refit = true

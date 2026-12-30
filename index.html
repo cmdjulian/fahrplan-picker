@@ -24,7 +24,7 @@ button:disabled{opacity:.35;cursor:default}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 header,main{padding-inline:max(16px,calc(50vw - 620px))}
 header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-block:16px}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.play{width:.8em;height:.8em;fill:currentColor;vertical-align:-.04em}.film{margin:14px 0}.film:empty{display:none}.film .play{margin-right:8px}.film video,.screen{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px}.screen{display:grid;place-items:center;color:var(--dim)}.film .row{margin-top:10px}.film select{width:auto;min-height:44px;font:inherit;padding:0 10px;color:var(--ink);background:#001300;border:2px solid var(--line);border-radius:9px}#dlg.cinema{width:min(1040px,calc(100vw - 32px))}.wrap{background:linear-gradient(150deg,#ffbc40,#ea6f82 60%,#c58fd6);color:#0b140b;border-radius:14px;padding:clamp(20px,4vw,40px);margin:14px 0 26px}.wrap{position:relative}.wrap>.share{position:absolute;top:10px;right:10px}.stage{position:relative}.again{position:absolute;inset:0;display:flex;flex-wrap:wrap;gap:12px;align-items:center;align-content:center;justify-content:center;background:#000b;border-radius:10px}.again button:not(.main){background:var(--panel)}.pie{stroke-width:9.500!important;stroke-linecap:butt!important}.begun .check{color:var(--hot)!important}.begun small{display:block}.pic{display:block;max-width:100%;max-height:58vh;margin:12px auto;border-radius:12px}.wrap h2{font-size:clamp(48px,11vw,84px);line-height:.95;margin:4px 0 16px}.wrap h3{font-size:30px;margin:18px 0 8px}.wrap ul{list-style:none;padding:0;margin:14px 0 0}.wrap li{margin:5px 0}.nums{display:flex;flex-wrap:wrap;gap:12px 30px}.nums b{display:block;font:400 clamp(52px,12vw,80px)/.9 "Jersey 10",monospace}.wrap .alts button{background:#0b140b;color:#ebedf0}.mark.two{grid-template-columns:minmax(0,1fr) 44px 44px}.mark.two .star{width:44px}.check svg,.bin svg{stroke-width:2}.mark .star{border-radius:50%;justify-self:center;transition:background .15s,color .15s,transform .15s}.mark.two .star{height:44px}.mark .star.over{background:#1a4220;color:var(--ink);transform:scale(1.08)}.mark .check.over{color:var(--hot)}.mark .bin.over{background:#4a1a22;color:#ff8f9f}.share.over{background:#0b140b2e}#dlg .share.over,#detail .share.over{background:#1a4220;color:var(--ink)}.check[aria-pressed=true]{background:none;color:var(--hot)}.mark .time .play{width:22px;height:22px;color:var(--hot)}.share{display:grid;place-items:center;flex:none;width:42px;height:42px;min-height:42px;padding:0;border:0;border-radius:50%;background:none;color:inherit}.share svg{width:23px;height:23px;grid-area:1/1;transition:opacity .18s,transform .3s cubic-bezier(.3,1.7,.5,1)}.share .ok{opacity:0;transform:scale(.3) rotate(-35deg);stroke-width:3;stroke-dasharray:24;stroke-dashoffset:24}.share.copied .ok{opacity:1;transform:none;stroke-dashoffset:0;transition:opacity .1s,transform .3s cubic-bezier(.3,1.7,.5,1),stroke-dashoffset .35s .05s}.share.copied .pin:not(.ok){opacity:0;transform:translateY(-12px) scale(.6)}.next .share.copied,#detail .share.copied,#dlg .share.copied{background:#0b140b;color:#ffbc40}@media(prefers-reduced-motion:reduce){.share svg,.share.copied .ok{transition:none}}#detail .share{float:right;margin:-6px -8px 4px 12px}.next{position:relative}.next .whole,.next .whole.over{all:unset;display:block;padding:4px 0;margin:-4px 0;cursor:pointer;color:inherit}.next .whole::after,.next .whole.over::after{content:'';position:absolute;inset:0;border-radius:14px;opacity:1;visibility:visible;transform:none}.next .whole:focus-visible::after{outline:3px solid #fff;outline-offset:-5px}.next .row>*,.next>.share{z-index:1}.next .row>*{position:relative}.next:has(.whole.over){filter:brightness(1.06)}.next>.share{position:absolute;top:10px;right:10px}.next>.share+p{padding-right:36px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.play{width:.8em;height:.8em;fill:currentColor;vertical-align:-.04em}.film{margin:14px 0}.film:empty{display:none}.film .play{margin-right:8px}.film video,.screen{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px}.screen{display:grid;place-items:center;color:var(--dim)}.film .row{margin-top:10px}.film select{width:auto;min-height:44px;font:inherit;padding:0 10px;color:var(--ink);background:#001300;border:2px solid var(--line);border-radius:9px}#dlg.cinema{width:min(1040px,calc(100vw - 32px))}.wrap{background:linear-gradient(150deg,#ffbc40,#ea6f82 60%,#c58fd6);color:#0b140b;border-radius:14px;padding:clamp(20px,4vw,40px);margin:14px 0 26px}.wrap{position:relative}.wrap>.share{position:absolute;top:10px;right:10px}.corner{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;vertical-align:-4px;margin-right:8px}.corner .b{fill:currentColor}#mini{position:fixed;right:16px;bottom:16px;z-index:9;width:min(340px,calc(100vw - 32px));background:var(--panel);border:2px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 8px 30px #000a}#mini .film{margin:0;cursor:pointer}#mini .film>:not(.stage){display:none}#mini video{border-radius:0}#mini .bar{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;align-items:center}#mini .bar button{border:0;border-radius:0;background:none;min-height:44px;padding:0;color:var(--ink)}#mini .bar button{width:100%}#mini .bar .name{text-align:left;padding:0 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}#mini .play{width:18px;height:18px}#miniend svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.500;stroke-linecap:round;vertical-align:-4px}.stage{position:relative}.again{position:absolute;inset:0;display:flex;flex-wrap:wrap;gap:12px;align-items:center;align-content:center;justify-content:center;background:#000b;border-radius:10px}.again button:not(.main){background:var(--panel)}.pie{stroke-width:9.500!important;stroke-linecap:butt!important}.begun .check{color:var(--hot)!important}.begun small{display:block}.pic{display:block;max-width:100%;max-height:58vh;margin:12px auto;border-radius:12px}.wrap h2{font-size:clamp(48px,11vw,84px);line-height:.95;margin:4px 0 16px}.wrap h3{font-size:30px;margin:18px 0 8px}.wrap ul{list-style:none;padding:0;margin:14px 0 0}.wrap li{margin:5px 0}.nums{display:flex;flex-wrap:wrap;gap:12px 30px}.nums b{display:block;font:400 clamp(52px,12vw,80px)/.9 "Jersey 10",monospace}.wrap .alts button{background:#0b140b;color:#ebedf0}.mark.two{grid-template-columns:minmax(0,1fr) 44px 44px}.mark.two .star{width:44px}.check svg,.bin svg{stroke-width:2}.mark .star{border-radius:50%;justify-self:center;transition:background .15s,color .15s,transform .15s}.mark.two .star{height:44px}.mark .star.over{background:#1a4220;color:var(--ink);transform:scale(1.08)}.mark .check.over{color:var(--hot)}.mark .bin.over{background:#4a1a22;color:#ff8f9f}.share.over{background:#0b140b2e}#dlg .share.over,#detail .share.over{background:#1a4220;color:var(--ink)}.check[aria-pressed=true]{background:none;color:var(--hot)}.mark .time .play{width:22px;height:22px;color:var(--hot)}.share{display:grid;place-items:center;flex:none;width:42px;height:42px;min-height:42px;padding:0;border:0;border-radius:50%;background:none;color:inherit}.share svg{width:23px;height:23px;grid-area:1/1;transition:opacity .18s,transform .3s cubic-bezier(.3,1.7,.5,1)}.share .ok{opacity:0;transform:scale(.3) rotate(-35deg);stroke-width:3;stroke-dasharray:24;stroke-dashoffset:24}.share.copied .ok{opacity:1;transform:none;stroke-dashoffset:0;transition:opacity .1s,transform .3s cubic-bezier(.3,1.7,.5,1),stroke-dashoffset .35s .05s}.share.copied .pin:not(.ok){opacity:0;transform:translateY(-12px) scale(.6)}.next .share.copied,#detail .share.copied,#dlg .share.copied{background:#0b140b;color:#ffbc40}@media(prefers-reduced-motion:reduce){.share svg,.share.copied .ok{transition:none}}#detail .share{float:right;margin:-6px -8px 4px 12px}.next{position:relative}.next .whole,.next .whole.over{all:unset;display:block;padding:4px 0;margin:-4px 0;cursor:pointer;color:inherit}.next .whole::after,.next .whole.over::after{content:'';position:absolute;inset:0;border-radius:14px;opacity:1;visibility:visible;transform:none}.next .whole:focus-visible::after{outline:3px solid #fff;outline-offset:-5px}.next .row>*,.next>.share{z-index:1}.next .row>*{position:relative}.next:has(.whole.over){filter:brightness(1.06)}.next>.share{position:absolute;top:10px;right:10px}.next>.share+p{padding-right:36px}
 .scroll{display:flex;gap:6px;overflow-x:auto;padding:4px 3px 10px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .scroll button{flex:none}
 #rounds button{padding:6px 11px;font-size:15px}
@@ -130,7 +130,10 @@ label.f{display:grid;gap:5px;flex:1 1 130px}input[type=time],input[type=text],se
 dialog{background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:22px;width:min(560px,calc(100vw - 32px));max-height:86vh;overflow:auto}
 dialog::backdrop{background:#000b}
 /* What is behind a window stays where it is. */
-html{scrollbar-gutter:stable}dialog{overscroll-behavior:contain}html:has(dialog[open]),body:has(dialog[open]) main>section{overflow:hidden}
+html{scrollbar-gutter:stable}.paging{overflow-x:hidden}.paging main{position:relative}
+/* The white frame is for the keyboard. */
+.mouse :focus-visible:not(input){outline:none}
+dialog{overscroll-behavior:contain}html:has(dialog[open]),body:has(dialog[open]) main>section{overflow:hidden}
 .plain{display:none;position:fixed;z-index:50;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 100vmax #000b}.plain[open]{display:block}dialog h3{font-size:32px;margin-bottom:8px}dialog p,dialog .row{margin-top:12px}dialog .inapp{margin:12px 0 16px}
 .pickfile input{position:absolute;opacity:0;width:1px;height:1px}.pickfile:focus-within{outline:3px solid #fff}.pickfile{position:relative}
 .item .row.ask{align-items:center}
@@ -186,6 +189,7 @@ details{border-top:2px solid #21401f;margin-top:22px}summary{font:400 28px/1 "Je
   main{flex:1;min-height:0;position:relative;overflow:hidden;padding:0;margin-bottom:57px}
   main>section{position:absolute;inset:0;overflow:hidden auto;padding:0 16px 24px;box-sizing:border-box;touch-action:pan-y;overscroll-behavior:contain;background:var(--bg)}
   #status:not([hidden]){padding:16px}
+  #mini{bottom:66px;right:10px;width:min(240px,62vw)}
   #toast{bottom:68px;width:auto;flex-wrap:wrap;gap:8px 12px}#toast span{flex:1 1 100%}
   .daynav{margin:0 -10px;justify-content:space-between}.daynav .name{gap:6px;padding:4px 0;font-size:26px}.daynav{gap:0}.daynav .go{width:40px}.daynav .name svg{width:15px;height:15px}
   .head{margin:8px 0;align-items:center}.next{padding:18px;margin:8px 0 14px}.next .big{font-size:48px}
@@ -248,6 +252,7 @@ details{border-top:2px solid #21401f;margin-top:22px}summary{font:400 28px/1 "Je
   <div class="filters" id="filters" hidden></div><div class="chips" id="chips"></div><div id="found" role="listbox" aria-label="Results"></div>
   <p class="keys" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> choose <kbd>↵</kbd> open <kbd>esc</kbd> close</p></div></div>
 <dialog id="dlg" aria-label="Details"></dialog>
+<aside id="mini" aria-label="Small player" hidden><div class="film"></div><div class="bar"><button class="name"></button><button id="miniplay" aria-label="Pause"></button><button id="miniend" aria-label="Stop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div></aside>
 <div id="toast" role="status" hidden></div>
 <script>
 // For Safari before 15.4, which does not have these yet.
@@ -596,6 +601,7 @@ const folds={ask:false,ideas:false};
 for(const id of ['now','later'])$(id).addEventListener('toggle',e=>{if(e.target.dataset?.fold)folds[e.target.dataset.fold]=e.target.open},true);
 // Recordings: media.ccc.de uses the ids of the schedule, so a video shows up by itself once it is released.
 let videos=store.get('videos',{}),videosKnown=Object.keys(videos).length>0,videosAsked=0,film=null,heard=store.get('heard',{});
+const CORNER='<svg class="corner" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.500" y="4" width="19" height="16" rx="2"/><rect class="b" x="12" y="11.500" width="7" height="6"/></svg>';
 const PLAY='<svg class="play" viewBox="0 0 24 24" aria-label="Video"><path d="M7 4.500v15l12.500-7.500z"/></svg>',MEDIA='https://media.ccc.de',API='https://api.media.ccc.de/public/events/';
 const hasVideo=t=>!!videos[t.guid],time=s=>`${s>=3600?Math.floor(s/3600)+':':''}${String(Math.floor(s/60)%60).padStart(s>=3600?2:1,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 const seenAll=g=>heard[g]&&heard[g][0]>heard[g][1]*.95,begun=g=>!!heard[g]&&!seenAll(g)&&!watched(g);
@@ -621,7 +627,19 @@ function videoBox(t,win){
   return say(`<p class="dim">${t.norec?'This talk is not recorded.':t.end>T?'The recording comes some hours after the talk.':videosKnown?'There is no recording yet. It shows up here by itself.':'It is not known yet whether there is a recording.'}</p>`);
 }
 function stopVideo(){if(!film)return;const v=film;film=null;v.pause();v.removeAttribute('src');v.load();$('dlg').classList.remove('cinema')}
-$('dlg').addEventListener('close',()=>{const on=film;stopVideo();if(on&&talks.length)render()});
+// A running video goes on in the corner when its window closes. Only the cross ends it.
+let mini=null,quitting=false;
+$('dlg').addEventListener('click',e=>{if(e.target.closest('.x'))quitting=true},true);
+$('dlg').addEventListener('close',()=>{const on=film;if(!quitting&&film&&!film.paused)shrink();quitting=false;stopVideo();if(on&&talks.length)render()});
+// Moving the player would stop it in some browsers.
+function moveFilm(v,from,to){const on=!v.paused,go=()=>{if(on&&v.paused&&v.isConnected)v.play().catch(()=>{})};to.replaceChildren(...from.childNodes);go();setTimeout(go,60)}
+function shrink(){
+  const v=film,box=v.closest('.film'),g=box.closest('[data-film]').dataset.film;endMini();film=null;mini=v;$('dlg').classList.remove('cinema');
+  v.controls=false;moveFilm(v,box,$('mini').querySelector('.film'));$('mini').dataset.g=g;$('mini').querySelector('.name').textContent=get(g).title;$('mini').hidden=false;miniState();
+}
+function endMini(){if(!mini)return;const v=mini;v.pause();mini=null;v.removeAttribute('src');v.load();$('mini').hidden=true;$('mini').querySelector('.film').replaceChildren()}
+function miniState(){if(!mini)return;const b=$('miniplay');b.setAttribute('aria-label',mini.paused?'Play':'Pause');b.innerHTML=mini.paused?PLAY:'<svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg>'}
+$('mini').addEventListener('click',e=>{const b=e.target.closest('button');e.stopPropagation();if(!mini)return;if(b?.id==='miniplay'){if(mini.paused)mini.play().catch(()=>{});else mini.pause()}else if(b?.id==='miniend'){endMini();render()}else showTalk($('mini').dataset.g)});
 const SPOKEN={deu:'German',eng:'English',fra:'French',spa:'Spanish',ita:'Italian',nld:'Dutch',pol:'Polish',rus:'Russian'};
 // The files, best first: the original in HD, then the translations. The small one holds all languages and starts with the original.
 function versions(e){
@@ -634,17 +652,18 @@ function versions(e){
 // Puts the player into the window of the talk. Nothing of the video is loaded before the user starts it.
 async function playVideo(g){
   const t=get(g);if(!t||!hasVideo(t))return;if($('dlg').querySelector('[data-win]')?.dataset.film!==g||!$('dlg').open){showTalk(g);return}
+  if(mini&&$('mini').dataset.g===g){const v=film=mini;mini=null;v.controls=true;moveFilm(v,$('mini').querySelector('.film'),$('dlg').querySelector('.film'));$('mini').hidden=true;if(!v.paused)$('dlg').classList.add('cinema');return}
   const box=$('dlg').querySelector('.film'),page=`${MEDIA}/v/${videos[g]}`;box.innerHTML='<div class="screen">Loading…</div>';
   try{
     const r=await fetch(API+encodeURIComponent(g),{signal:AbortSignal.timeout(30e3)});if(!r.ok)throw Error(r.status);const e=await r.json(),l=versions(e);if(!l.length)throw Error('no file');
     if(!box.isConnected||!$('dlg').open)return;
     const saved=store.get('version',''),first=Math.max(0,l.findIndex(x=>saved==='small'?x.small:x.name.startsWith(saved||'\0')));
-    box.innerHTML=`<div class="stage"><video controls playsinline preload="none"></video></div><div class="row"><select aria-label="Version">${l.map((x,i)=>`<option value="${i}" ${i===first?'selected':''}>${esc(x.name)}</option>`).join('')}</select><a href="${esc(page)}" target="_blank" rel="noopener">media.ccc.de</a>${was(g)?'':`<button data-seen="${esc(g)}" aria-pressed="${watched(g)}">Watched</button>`}</div><p class="dim" hidden></p>`;
+    box.innerHTML=`<div class="stage"><video controls playsinline preload="none"></video></div><div class="row"><select aria-label="Version">${l.map((x,i)=>`<option value="${i}" ${i===first?'selected':''}>${esc(x.name)}</option>`).join('')}</select><a href="${esc(page)}" target="_blank" rel="noopener">media.ccc.de</a>${was(g)?'':`<button data-seen="${esc(g)}" aria-pressed="${watched(g)}">Watched</button>`}<button data-shrink aria-label="Small player">${CORNER}Small player</button></div><p class="dim" hidden></p>`;
     const v=film=box.querySelector('video'),say=box.querySelector('p');if(/^https:/.test(e.poster_url||''))v.poster=e.poster_url;
-    v.addEventListener('play',()=>{$('dlg').classList.add('cinema');$('dlg').scrollTop=0});
+    v.addEventListener('play',()=>{if(film!==v)return;endMini();$('dlg').classList.add('cinema');$('dlg').scrollTop=0});for(const e of ['play','pause'])v.addEventListener(e,miniState);
     let at=0;v.addEventListener('loadedmetadata',()=>{say.hidden=true;if(at&&at<v.duration-5)v.currentTime=at});
     const load=(i,start,go)=>{say.hidden=true;at=start;v.src=l[i].url;if(go)v.play().catch(()=>{})};
-    let last=0;const keep=()=>{if(film===v&&v.duration&&v.currentTime>5){heard={...heard,[g]:[Math.floor(v.currentTime),Math.floor(v.duration)]};store.set('heard',heard);if(seenAll(g)&&!was(g))markWatched(g,true)}};
+    let last=0;const keep=()=>{if((film===v||mini===v)&&v.duration&&v.currentTime>5){heard={...heard,[g]:[Math.floor(v.currentTime),Math.floor(v.duration)]};store.set('heard',heard);if(seenAll(g)&&!was(g))markWatched(g,true)}};
     v.addEventListener('timeupdate',()=>{if(Math.abs(v.currentTime-last)>5){last=v.currentTime;keep()}});v.addEventListener('pause',keep);v.addEventListener('ended',keep);
     v.addEventListener('error',()=>{if(film===v){say.textContent='The video could not be played here. The link above opens it on media.ccc.de.';say.hidden=false}});
     box.querySelector('select').onchange=e=>{const x=l[e.target.value];store.set('version',x.small?'small':x.name.split(/[ ,]/)[0]);load(e.target.value,v.currentTime||heard[g]?.[0],!v.paused)};
@@ -1079,8 +1098,10 @@ function hoverAt(x,y){mouse=x===undefined?null:[x,y];const l=[];for(let e=mouse&
 // The player of the Mac app hides its buttons while a video runs and never hears of the mouse. Taking them away for a moment shows them again, and after four seconds they hide.
 let woken=-1e4,held=false;
 for(const [e,on] of [['pointerdown',true],['pointerup',false],['pointercancel',false]])addEventListener(e,()=>{held=on;woken=performance.now()},true);
-function wakeControls(v){if(!byApp||held||v.paused||performance.now()-woken<4200)return;woken=performance.now();v.controls=false;setTimeout(()=>v.controls=true,60)}
-let byApp=false;self.hoverAt=(x,y)=>{byApp=true;hoverAt(x,y)};
+function wakeControls(v){if(!byApp||held||v.paused||v===mini||performance.now()-woken<4200)return;woken=performance.now();v.controls=false;setTimeout(()=>{if(v!==mini)v.controls=true},60)}
+// The Mac window never takes the system's labels away again, so there they do not come up at all.
+let byApp=false;self.hoverAt=(x,y)=>{byApp=true;hoverAt(x,y);for(const e of marked)if(e.title)e.removeAttribute('title')};
+addEventListener('pointerdown',()=>document.documentElement.classList.add('mouse'),true);addEventListener('keydown',()=>document.documentElement.classList.remove('mouse'),true);
 const hoverAgain=()=>mouse&&requestAnimationFrame(()=>mouse&&hoverAt(...mouse));
 document.addEventListener('pointermove',e=>e.pointerType==='mouse'&&hoverAt(e.clientX,e.clientY),{passive:true});
 document.documentElement.addEventListener('pointerleave',()=>hoverAt());addEventListener('blur',()=>hoverAt());document.addEventListener('scroll',hoverAgain,{passive:true,capture:true});
@@ -1113,11 +1134,13 @@ let glowing='';
 function pill(part=0){const l=tabs(),i=l.indexOf(parent[view]||view),t=$('tabs').style;
   if(glowing!==l.join()){glowing=l.join();$('glow').firstChild.innerHTML=l.map(v=>document.querySelector(`#tabs [data-view=${v}] svg`).outerHTML).join('')}
   t.setProperty('--t',l.length);t.setProperty('--o',i<0?0:1);if(i>=0)t.setProperty('--p',i+part);$('tabs').classList.toggle('live',!!drag&&!drag.busy)}
-function unpage(){const d=drag;drag=null;if(!d?.lock)return;$(view).style.cssText='';if(d.el){d.el.style.cssText='';d.el.hidden=d.to!==view}}
+function unpage(){const d=drag;drag=null;if(!d?.lock)return;document.documentElement.classList.remove('paging');$(view).style.cssText='';if(d.el){d.el.style.cssText='';d.el.hidden=d.to!==view}}
 function beside(to){
   if(drag.el){drag.el.hidden=true;drag.el.style.cssText=''}
   drag.to=to;const el=drag.el=to?$(to):null;if(!el)return;
-  el.style.transform=`translateX(${drag.dir*innerWidth}px)`;el.hidden=false;views[to]();place(to);
+  // In the wide layout the whole page scrolls, so the neighbour is put where it will be once the page is back at its top.
+  if(!small.matches){document.documentElement.classList.add('paging');const now=$(view),y=now.offsetTop+scrollY,x=now.offsetLeft,w=now.offsetWidth;el.style.cssText=`position:absolute;top:${y}px;left:${x}px;width:${w}px;box-sizing:border-box`}
+  el.style.transform=`translateX(${drag.dir*innerWidth}px)`;el.hidden=false;views[to]();if(small.matches)place(to);
 }
 const slide=x=>{const w=innerWidth;$(view).style.transform=`translateX(${x}px)`;if(drag.el)drag.el.style.transform=`translateX(${x+(drag.dir*w)}px)`};
 {const m=document.querySelector('main'),on=(t,f)=>m.addEventListener(t,f,{passive:true});
@@ -1130,13 +1153,36 @@ on('touchmove',e=>{
     drag.lock=true}
   const dir=dx<0?1:-1,l=tabs(),to=l[l.indexOf(view)+dir]||null;if(dir!==drag.dir){drag.dir=dir;beside(to)}
   drag.dx=dx;slide(to?dx:dx/4);pill(to?-dx/innerWidth:0)});
+// Brings the two views to rest, on the next one or back where it was.
+const settle=(yes,ms=200)=>{
+  const {to,dir}=drag,mine=drag;drag.busy=true;
+  for(const el of [$(view),drag.el])if(el)el.style.transition=`transform ${ms}ms cubic-bezier(.2,.7,.2,1)`;slide(yes?-dir*innerWidth:0);pill(yes?dir:0);
+  setTimeout(()=>{if(drag!==mine)return;unpage();if(yes)go(to);else if(mine.moved)route();else if(mine.late)render()},matchMedia('(prefers-reduced-motion:reduce)').matches?0:ms+10)};
+// The Mac and Linux apps: two fingers on the trackpad do the same. In a browser this gesture belongs to the browser.
+let wheel={at:-1e4,x:0,y:0,axis:'',spent:false,last:0},rest=0;
+document.addEventListener('wheel',e=>{
+  if(!app?.saveFile||self.Phone||e.ctrlKey||!talks.length||document.querySelector('dialog[open]'))return;
+  const now=performance.now(),size=Math.abs(e.deltaX);
+  // The movement runs out on its own after the fingers have left. A new one begins after a break, or when it gets much faster again.
+  if(now-wheel.at>140||(wheel.spent&&!drag&&size>wheel.last*1.7+6))wheel={x:0,y:0,axis:'',spent:false};
+  wheel.at=now;wheel.last=size;wheel.x-=e.deltaX;wheel.y-=e.deltaY;
+  if(!wheel.axis){
+    if(Math.max(Math.abs(wheel.x),Math.abs(wheel.y))<6)return;
+    const b=e.target.closest('#deck,.scroll,input,select'),x=wheel.x;
+    wheel.axis=Math.abs(x)>Math.abs(wheel.y)*1.2&&!(b&&(x<0?b.scrollLeft+b.clientWidth<b.scrollWidth-4:b.scrollLeft>4))?'x':'y'}
+  if(wheel.axis!=='x')return;
+  e.preventDefault();if(wheel.spent||drag?.busy)return;
+  const w=innerWidth,dx=Math.max(-w,Math.min(w,wheel.x)),dir=dx<0?1:-1,l=tabs(),i=l.indexOf(view),to=(i<0?dir<0&&(parent[view]||'now'):l[i+dir])||null;
+  if(!drag)drag={lock:true};if(dir!==drag.dir){drag.dir=dir;beside(to)}
+  slide(to?dx:dx/5);pill(to&&i>=0?-dx/w:0);clearTimeout(rest);
+  const done=yes=>{wheel.spent=true;if(drag?.lock&&!drag.busy)settle(yes,260)};
+  if(to&&Math.abs(dx)>w*.3)done(true);else rest=setTimeout(done,120,to&&Math.abs(dx)>w*.15);
+},{passive:false});
 const end=(stop,x)=>{
   if(!drag||drag.busy)return;if(!drag.lock){drag=null;return}
   // The last position may only arrive with the end of the touch.
   if(x!==undefined&&Math.sign(x-drag.x)===-drag.dir)drag.dx=x-drag.x;
-  const {dx,to,at,dir}=drag,yes=!stop&&to&&(Math.abs(dx)>innerWidth*.3||(Math.abs(dx)>40&&Date.now()-at<300));drag.busy=true;const mine=drag;
-  for(const el of [$(view),drag.el])if(el)el.style.transition='transform .2s ease-out';slide(yes?-dir*innerWidth:0);pill(yes?dir:0);
-  setTimeout(()=>{if(drag!==mine)return;unpage();if(yes)go(to);else if(mine.moved)route();else if(mine.late)render()},matchMedia('(prefers-reduced-motion:reduce)').matches?0:210)};
+  const {dx,to,at}=drag;settle(!stop&&to&&(Math.abs(dx)>innerWidth*.3||(Math.abs(dx)>40&&Date.now()-at<300)))};
 on('touchend',e=>end(false,e.changedTouches[0].clientX));on('touchcancel',()=>end(true));
 // At the first and last card the deck lets the swipe through to the tabs.
 const edge=()=>{const d=$('deck'),a=d.scrollLeft<=4,z=d.scrollLeft+d.clientWidth>=d.scrollWidth-4;d.style.touchAction=a&&z?'pan-y':a?'pan-y pan-right':z?'pan-y pan-left':'pan-x pan-y'};
@@ -1155,6 +1201,7 @@ document.addEventListener('click',async e=>{
   if(b.id==='pictalks'){wrapWindow(b.getAttribute('aria-pressed')!=='true');return}
   if(/^pic(share|copy|save)$/.test(b.id)){givePicture(b.id,b);return}
   if(d.watch){playVideo(d.watch);return}
+  if(d.shrink!==undefined){if(film){if(film.paused)film.play().catch(()=>{});$('dlg').close()}return}
   if(d.seen){markWatched(d.seen);return}
   if(d.bin){dropLater(d.bin);return}
   if(d.share){shareTalk(get(d.share),b);return}
