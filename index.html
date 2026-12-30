@@ -646,10 +646,17 @@ function shrink(){
 const floats=v=>v.webkitPresentationMode==='picture-in-picture'||document.pictureInPictureElement===v||!!v.up;
 let moved=-1e4;addEventListener('pointermove',()=>{moved=performance.now()},{passive:true,capture:true});
 addEventListener('blur',()=>{const v=film||mini;if(!v||v.paused||!('mozPaintedFrames' in v))return;v.away=true;if(performance.now()-moved<2500&&v.matches(':hover'))v.up=true;miniState()});
+// Back from the system: a running video goes on in the window of its talk. One that was closed there is paused and stays in the corner.
+function landed(v,sure){setTimeout(()=>{if(mini!==v||v.paused||$('dlg').open)return miniState();v.up=false;v.away=!sure;showTalk($('mini').dataset.g)},sure?120:0)}
+// Firefox only gives the page the focus then. A click into the page or a move over it does that too, but then the mouse is there.
+// After a short absence it was the button for sure. After a longer one it can also be a return from another app, so the video may still float.
+let pressed=-1e4,left=-1e4;addEventListener('pointerdown',()=>{pressed=performance.now()},true);addEventListener('blur',()=>{left=performance.now()});
+addEventListener('focus',e=>{const v=mini,at=performance.now(),sure=at-left<1500;if(e.target!==window||!v?.up||!('mozPaintedFrames' in v)||at-moved<400)return;setTimeout(()=>{if(v.up&&pressed<at-50)landed(v,sure)},250)});
 function watchFloat(v){
+  let was=false;v.addEventListener('webkitpresentationmodechanged',()=>{const is=v.webkitPresentationMode==='picture-in-picture';if(was&&!is)landed(v,true);was=is});
   v.addEventListener('enterpictureinpicture',()=>{v.up=true;miniState()});
   // Firefox also says so when the player only moves to another place in the page.
-  v.addEventListener('leavepictureinpicture',()=>{if(performance.now()-(v.movedAt||-1e4)>500){v.up=false;miniState()}});
+  v.addEventListener('leavepictureinpicture',()=>{if(performance.now()-(v.movedAt||-1e4)>500){v.up=false;miniState();landed(v,true)}});
   v.addEventListener('pause',()=>{v.away=false;if(v===film&&'mozPaintedFrames' in v&&document.hasFocus())v.up=false});v.addEventListener('play',()=>{if('mozPaintedFrames' in v&&!document.hasFocus())v.away=true});
   v.addEventListener('timeupdate',miniTime)}
 function miniTime(){if(!mini?.duration)return;$('mini').style.setProperty('--p',mini.currentTime/mini.duration);$('mini').querySelector('small').textContent=`${time(mini.currentTime)} of ${time(mini.duration)}`}

@@ -274,8 +274,11 @@ test('a video can float above other apps, and nothing but Stop ends it then', as
   await page.locator('#dlg .x').click();
   await expect(mini).toBeVisible();
   await page.evaluate(() => self.shown.webkitSetPresentationMode('inline'));
-  await expect(mini, 'back from the system, it is in the corner').not.toHaveClass('up');
+  await expect(page.locator('#dlg video'), 'back from the system, it goes on in the window of the talk').toBeVisible();
+  expect(await state()).toEqual(['inline', false, true]);
   await page.evaluate(() => self.shown.webkitSetPresentationMode('picture-in-picture'));
+  await page.locator('#dlg .x').click();
+  await expect(mini).toHaveClass('up');
   await mini.getByRole('button', {name: 'Stop'}).click();
   await expect(mini).toBeHidden();
   expect(await state()).toEqual(['inline', true, false]);
@@ -470,6 +473,15 @@ test('a floating video goes on after the cross, with a bar over the whole width'
   await expect(page.locator('#dlg video')).toBeAttached();
   await cross.click();
   await expect(mini, 'and it is still the bar the next time').toHaveClass(/up/);
-  await mini.getByRole('button', {name: 'Stop'}).click();
-  await expect(mini).toBeHidden();
+  // A click into the page gives it the focus too, and the video still floats.
+  await page.waitForTimeout(450);
+  await page.evaluate(() => { dispatchEvent(new Event('blur')); dispatchEvent(new Event('focus')); dispatchEvent(new PointerEvent('pointerdown')); });
+  await page.waitForTimeout(400);
+  await expect(mini).toHaveClass(/up/);
+  // Without the mouse on the page it was the button in the floating window.
+  await page.evaluate(() => { dispatchEvent(new Event('blur')); dispatchEvent(new Event('focus')); });
+  await expect(page.locator('#dlg video'), 'the talk opens again').toBeVisible();
+  expect(await page.locator('#dlg video').evaluate(v => v.paused)).toBe(false);
+  await cross.click();
+  await expect(mini, 'it does not float any more, so the cross ends it').toBeHidden();
 });
