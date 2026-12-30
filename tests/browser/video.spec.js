@@ -371,4 +371,14 @@ test('in the Mac app two fingers move the views like a carousel', async ({app, p
   await swipe(5, 10, 60);
   await page.waitForTimeout(400);
   expect(await view(), 'scrolling down is no swipe').toBe('now');
+  const still = () => page.evaluate(() => [...document.querySelectorAll('main>section')].filter(s => !s.hidden).map(s => [s.id, s.getAttribute('style') || '']));
+  for (const [tab, x] of [['now', -60], ['ratings', 60]]) {
+    await app.X('v=>go(v)', tab);
+    await page.waitForTimeout(200);
+    for (let i = 0; i < 6; i++) {
+      await swipe(x);
+      await page.waitForTimeout(20);
+      expect(await still(), 'nothing moves beyond the first and the last tab').toEqual([[tab, '']]);
+    }
+  }
 });
