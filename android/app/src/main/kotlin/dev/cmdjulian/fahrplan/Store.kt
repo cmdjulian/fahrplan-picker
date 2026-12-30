@@ -116,7 +116,8 @@ class Store(private val context: Context) : Picks {
         val state = JSONObject(read() ?: return@synchronized)
         val done = state.optJSONObject("done") ?: JSONObject().also { state.put("done", it) }
         done.put(guid, answer)
-        if (answer != "yes") state.getJSONObject("picks").put(guid, "later")
+        // Who was there does not need the recording.
+        if (answer == "yes") state.optJSONObject("accepted")?.remove("list:$guid") else state.getJSONObject("picks").put(guid, "later")
         state.optJSONArray("plan")?.let { plan ->
             for (i in 0 until plan.length()) {
                 plan.getJSONObject(i).takeIf { it.optString("guid") == guid }?.put("attended", if (answer == "yes") "yes" else "no")

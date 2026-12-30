@@ -31,7 +31,7 @@ header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-cont
 .scroll button{flex:none}
 /* The day as a line with a dot for every round. A finger or the mouse can go along it. */
 #rounds{position:relative;height:66px;margin:6px 0 2px;padding:0 20px;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none;border-radius:12px}#rounds>div{position:relative;height:100%}#rounds .bar{position:absolute;left:-8px;right:-8px;top:22px;height:4px;border-radius:2px;background:var(--line)}
-#rounds i{position:absolute;top:24px;width:12px;height:12px;margin:-6px;border-radius:50%;box-sizing:border-box;background:var(--bg);border:2px solid #6b9a6e;box-shadow:0 0 0 3px var(--bg)}#rounds .done{background:var(--hot);border-color:var(--hot)}#rounds .now{z-index:1;width:24px;height:24px;margin:-12px;background:var(--ink);border:5px solid var(--hot)}#rounds span{position:absolute;top:43px;transform:translateX(-50%);font-size:13px;color:var(--dim);pointer-events:none}
+#rounds i{position:absolute;top:24px;width:var(--d);height:var(--d);margin:calc(var(--d)/-2);border-radius:50%;box-sizing:border-box;background:var(--bg);border:2px solid #6b9a6e;box-shadow:0 0 0 2px var(--bg)}#rounds .done{background:var(--hot);border-color:var(--hot)}#rounds .now{z-index:1;width:26px;height:26px;margin:-13px;background:var(--ink);border:5px solid var(--hot)}#rounds span{position:absolute;top:43px;transform:translateX(-50%);font-size:13px;color:var(--dim);pointer-events:none}
 #rounds output{position:absolute;z-index:6;bottom:calc(100% - 4px);transform:translateX(-50%);display:grid;justify-items:center;padding:7px 14px 8px;border-radius:12px;background:var(--ink);color:#0b140b;font-size:14px;line-height:1.2;white-space:nowrap;pointer-events:none;box-shadow:0 4px 16px #000a}#rounds output b{font:400 32px/1 "Jersey 10",monospace}#rounds output[hidden]{display:none}
 .daynav{display:flex;align-items:center;gap:4px;margin:4px 0 10px -10px}.daynav button{border:0;background:none;min-height:52px}.daynav .mo{display:inline-block}.daynav .go{width:46px;padding:0;color:var(--hot);flex:none}.daynav .go:disabled{color:var(--dim)}.daynav svg{display:block;margin:auto;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.800;stroke-linecap:round;stroke-linejoin:round}.daynav button.over{background:#0c260f}
 .daynav .name{display:flex;align-items:center;gap:12px;padding:4px 10px;font:400 clamp(30px,4.200vw,46px)/1 "Jersey 10","Hack",monospace;text-align:left}.daynav .name svg{flex:none;width:18px;height:18px;margin:4px 0 0;color:var(--dim)}
@@ -121,7 +121,7 @@ kbd{font:600 12px/1 ui-monospace,Menlo,monospace;border:1px solid var(--line);bo
 mark{background:#ffbc4055;color:inherit;border-radius:3px}
 .ev.free{background:none;border:2px dashed var(--line);color:var(--dim)}.ev.free.tips{border-color:var(--hot);color:var(--ink)}.ev.free.tips b{color:var(--hot)}
 .key{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 12px}/* The address names a view, and the browser scrolls there by itself. This way that is the top of the page. */
-main>section{scroll-margin-top:100vh}.tools{margin:0 0 12px}.back{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:0 12px 0 0;min-height:44px;color:var(--hot)}.back svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.500;stroke-linecap:round;stroke-linejoin:round}.key .hint{margin-left:auto}.key .hint::before{display:none!important}#dayplan{margin:4px 0 10px}.key .flagged{display:inline-flex;align-items:center;gap:7px}.key .flag{width:11px;height:16px;fill:#fff}.key span:not(.flagged)::before{content:"";display:inline-block;width:18px;height:14px;border-radius:4px;margin-right:7px;vertical-align:-1px;background:var(--k);box-shadow:var(--s,none)}
+main>section{scroll-margin-top:100vh}.over-note{font-weight:700;border-left:4px solid currentColor;padding-left:9px;margin:0}.tools{margin:0 0 12px}.back{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:0 12px 0 0;min-height:44px;color:var(--hot)}.back svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.500;stroke-linecap:round;stroke-linejoin:round}.key .hint{margin-left:auto}.key .hint::before{display:none!important}#dayplan{margin:4px 0 10px}.key .flagged{display:inline-flex;align-items:center;gap:7px}.key .flag{width:11px;height:16px;fill:#fff}.key span:not(.flagged)::before{content:"";display:inline-block;width:18px;height:14px;border-radius:4px;margin-right:7px;vertical-align:-1px;background:var(--k);box-shadow:var(--s,none)}
 .next{background:var(--c);color:#0b140b;border-radius:14px;padding:clamp(20px,4vw,40px);margin:14px 0 26px}
 .next .big{font:400 clamp(44px,11vw,92px)/.95 "Jersey 10",monospace;margin:6px 0 12px;overflow-wrap:anywhere}
 .next h3{font-size:clamp(28px,5vw,40px);margin-bottom:12px}.next button{border-color:#0b140b;color:#0b140b}.next p{font-size:18px}
@@ -456,6 +456,8 @@ function toList(g,on=!listed(g)){
 function intoPlan(g){
   if(picks[g]==='later'&&canList(get(g))&&!out(g))accepted={...accepted,['list:'+g]:1};
   picks[g]='go'}
+// Who was there does not need the recording. The bookmark can be set again after that, and then it stays.
+function offList(g){if(accepted['list:'+g]){accepted={...accepted};delete accepted['list:'+g]}}
 function choose(g,kind){
   const t=get(g),before=snap(); if(!t) return;
   if(kind==='later'&&canList(t))return toList(g);
@@ -762,7 +764,7 @@ const PART=([at,all])=>{const c=2*Math.PI*4.75;return `<svg viewBox="0 0 24 24" 
 const watchRow=(t,bin)=>{const h=begun(t.guid)&&heard[t.guid];return `<div class="mark ${h?'begun':''} ${bin?'two':''}"><button class="line" data-${hasVideo(t)?'watch':'open'}="${esc(t.guid)}" style="--c:${t.color}"><span class="time">${hasVideo(t)?PLAY:t.at}</span><span><b>${esc(t.title)}</b><small>${esc([dname(t.day).split(' ')[0],t.mins+' min',lang(t),t.who,].filter(Boolean).join(', '))}</small>${h?`<small class="tag">Begun, ${time(h[0])} of ${time(h[1])}</small>`:''}</span></button><button class="star check" data-seen="${esc(t.guid)}" aria-pressed="${watched(t.guid)}" aria-label="Watched: ${esc(t.title)}">${h?PART(h):CHECK}</button>${bin?`<button class="star bin" data-bin="${esc(t.guid)}" aria-label="Remove from the list: ${esc(t.title)}">${BIN}</button>`:''}</div>`};
 function laterView(){
   const T=Date.now(),l=toWatch(),open=l.filter(t=>!watched(t.guid)),ready=open.filter(hasVideo),part=(l,name,note)=>l.length?`<h2 class="sub">${name} (${l.length})</h2>${note?`<p class="dim">${note}</p>`:''}${l.map(t=>watchRow(t,true)).join('')}`:'',old=l.filter(t=>watched(t.guid));
-  $('later').innerHTML=!l.length?'<div class="empty"><h2>Nothing to watch later</h2><p>Choose “Watch later” at a talk. It does not matter whether you go there. Talks you missed or that were too full come here by themselves.</p></div>':
+  $('later').innerHTML=!l.length?'<div class="empty"><h2>Nothing to watch later</h2><p>Choose “Watch later” at a talk. Talks you missed or that were too full come here by themselves.</p></div>':
   `<div class="head"><div><h2>Watch later</h2><p class="dim">${ready.length} of ${open.length} online${ready.length?`, ${(m=>m<60?`${m} min`:`${Math.round(m/60)} h`)(ready.reduce((s,t)=>s+t.mins,0))} to watch`:''}.</p></div></div>${part(ready.filter(t=>begun(t.guid)),'Begun')}${part(ready.filter(t=>!begun(t.guid)),'Ready to watch')}${part(open.filter(t=>!hasVideo(t)&&t.end<=T),'Not online yet','They show up by themselves as soon as media.ccc.de has released them.')}${part(open.filter(t=>!hasVideo(t)&&t.end>T),'Coming up')}${old.length?`<details data-fold="seen" ${folds.seen?'open':''}><summary>Watched (${old.length})</summary>${old.map(t=>watchRow(t,true)).join('')}</details>`:''}`;
 }
 function videoList(){
@@ -845,14 +847,14 @@ function places(l,room){
   let mix=0;for(let i=1;i<n;i++){const p=(l[i]-l[i-1])/(z-a);if(p<need)mix=Math.max(mix,(need-p)/(even-p))}
   return l.map((t,i)=>mix*i*even+(1-mix)*(t-a)/(z-a))}
 let peek=null;
-const talksIn=r=>r.length===1?'one talk':r.length+' talks';
+const talksIn=r=>r.length===1?'one talk':r.length+' talks',startsIn=r=>r[0].at===r.at(-1).at?r[0].at:`${r[0].at} to ${r.at(-1).at}`;
 function dayLine(d){
   const el=$('rounds'),wide=(el.clientWidth||innerWidth-32)-40,l=d.rounds.map(x=>x[0].start),at=places(l,19/wide),done=x=>skipped[rkey(x)]||x.some(t=>picks[t.guid]),now=d.rounds[pos.round],pc=x=>`left:${(x*100).toFixed(2)}%`;
   // The hours lie between the dots, as far as there is room for them.
   let hours='',last=-1e4;for(let t=Math.ceil(l[0]/36e5)*36e5;t<=l.at(-1);t+=36e5){const i=Math.max(1,l.findIndex(x=>x>=t)),x=l.length<2?.5:at[i-1]+(at[i]-at[i-1])*(t-l[i-1])/(l[i]-l[i-1]);if((x-last)*wide<62)continue;last=x;hours+=`<span style="${pc(x)}">${clock(t)}</span>`}
   const p=peek===null?null:d.rounds[peek];
-  el.innerHTML=`<div><div class="bar"></div>${d.rounds.map((x,i)=>`<i data-round="${i}" class="${done(x)?'done':''} ${i===pos.round?'now':''}" style="${pc(at[i])}"></i>`).join('')}${hours}<output ${p?'':'hidden'} style="left:clamp(28px,${((p?at[peek]:0)*100).toFixed(2)}%,calc(100% - 28px))">${p?`<b>${p[0].at}</b>${talksIn(p)}`:''}</output></div>`;
-  for(const [k,v] of [['min',1],['max',l.length],['now',pos.round+1],['text',`${now[0].at}, ${talksIn(now)}${done(now)?', decided':''}`]])el.setAttribute('aria-value'+k,v)}
+  el.innerHTML=`<div><div class="bar"></div>${d.rounds.map((x,i)=>`<i data-round="${i}" class="${done(x)?'done':''} ${i===pos.round?'now':''}" style="${pc(at[i])};--d:${Math.min(18,8+2*x.length)}px"></i>`).join('')}${hours}<output ${p?'':'hidden'} style="--w:${p&&p[0].at!==p.at(-1).at?66:28}px;left:clamp(var(--w),${((p?at[peek]:0)*100).toFixed(2)}%,calc(100% - var(--w)))">${p?`<b>${startsIn(p)}</b>${talksIn(p)}`:''}</output></div>`;
+  for(const [k,v] of [['min',1],['max',l.length],['now',pos.round+1],['text',`${startsIn(now)}, ${talksIn(now)}${done(now)?', decided':''}`]])el.setAttribute('aria-value'+k,v)}
 {const el=$('rounds');let hold=null;
 const near=x=>{let best=0,far=1e9;for(const i of el.querySelectorAll('i')){const b=i.getBoundingClientRect(),q=Math.abs(b.left+b.width/2-x);if(q<far){far=q;best=+i.dataset.round}}return best};
 const to=x=>{const i=near(x);if(i===peek&&i===pos.round)return;peek=i;if(i!==pos.round){pos.round=i;pos.cur=null}pickView()};
@@ -868,6 +870,10 @@ el.addEventListener('pointerup',e=>{if(e.pointerId===hold?.id){hold.x=e.clientX;
 el.addEventListener('pointerleave',()=>{if(!hold&&peek!==null){peek=null;if(view==='pick'&&talks.length)dayLine(day())}});
 el.addEventListener('keydown',e=>{const n=day().rounds.length,i={ArrowLeft:pos.round-1,ArrowDown:pos.round-1,ArrowRight:pos.round+1,ArrowUp:pos.round+1,Home:0,End:n-1}[e.key];if(i===undefined)return;e.preventDefault();if(i>=0&&i<n&&i!==pos.round)goRound(i)});
 addEventListener('resize',()=>{if(view==='pick'&&talks.length)dayLine(day())})}
+// Talks of one group are chosen against each other. What overlaps a talk of another group is easy to miss, so the card says it.
+function overlaps(t,r){
+  const l=t.end>Date.now()?clashes(t).filter(o=>!r.includes(o)):[];if(!l.length)return '';
+  const say=o=>o.guid?`${o.at} ${o.shop?'workshop':'talk'}`:(o.label||'Break').toLowerCase();return `<p class="over-note">Overlaps your ${esc(l.map(say).join(' and '))}</p>`}
 function pickView(){
   const d=day(),r=d.rounds[pos.round=Math.min(pos.round,d.rounds.length-1)],last=pos.round===d.rounds.length-1;
   $('days').innerHTML=dayNav('day',d.date);
@@ -880,7 +886,7 @@ function pickView(){
   $('deck').innerHTML=r.map(t=>`<div class="slot ${picks[t.guid]==='go'?'go':''} ${t.guid===pos.cur?'sel':''}" data-slot="${esc(t.guid)}" style="--c:${t.color}"><div class="card">
     <div class="top"><b>${t.at}, ${t.mins} min</b>${navPill(t.room)}</div>
     <h3>${esc(t.title)}</h3><p class="sum" lang="${t.n?'de':esc(t.lang)}">${esc(t.n?.short||brief(t.abs))}</p>
-    <p class="who">${esc(t.who)}</p><div>${tier(t)}${t.norec?' <b>Not recorded</b>':''}</div>
+    <p class="who">${esc(t.who)}</p><div>${tier(t)}${t.norec?' <b>Not recorded</b>':''}</div>${overlaps(t,r)}
     <div class="row">${acts(t,1)}</div></div></div>`).join('');
   $('deck').dataset.r=rkey(r);
   if(same) $('deck').scrollLeft=x; else show('auto');
@@ -952,12 +958,12 @@ const sheet=t=>t.start>Date.now()?'':t.end>Date.now()?been(t):`<button data-shee
 function mark(g,v,quiet){
   const t=get(g),before=snap(); if(!t) return;
   if(v==='yes'?was(g):done[g]===v){if(quiet)return;delete done[g];save();return render()}
-  if(v==='yes'){if(picks[g]!=='go')choose(g,'go');done[g]='yes';save();render();return}
+  if(v==='yes'){if(picks[g]!=='go')choose(g,'go');offList(g);done[g]='yes';save();render();return}
   if(listed(g)&&!out(g))accepted={...accepted,['list:'+g]:1};done[g]=v;picks[g]='later';if(v==='full')folds.ideas=true;save();render();const put=t.norec?'It is under "Maybe" now.':'It is in "Watch later" now.';
   toast(v==='full'?`Noted, you get more time for the next talks. ${put}`:`Marked as missed. ${put}`,before);
 }
 // A rating says that you were there, so nobody has to answer twice.
-function setRating(g,x){const q={...rated(g),...x};if(picks[g]!=='go')intoPlan(g);done[g]=['yes',[q.mood,q.depth].filter(Boolean).join('.')].filter(Boolean).join(':');save();render()}
+function setRating(g,x){const q={...rated(g),...x};if(picks[g]!=='go')intoPlan(g);if(!was(g))offList(g);done[g]=['yes',[q.mood,q.depth].filter(Boolean).join('.')].filter(Boolean).join(':');save();render()}
 function rateSheet(g){
   const t=get(g);if(!t)return;
   $('dlg').innerHTML=`<button class="share" data-open="${esc(g)}" aria-label="About this ${t.shop?'workshop':'talk'}">${INFO}</button><h3>${esc(t.title)}</h3><p class="dim">${esc([dname(t.day),t.at,t.room].join(', '))}</p>${moods(t,1)}

@@ -53,8 +53,12 @@ test.describe('the list to watch', () => {
     expect(await state(), 'only on the list').toEqual(['later', true, false, true]);
     await ask.getByRole('button', {name: 'Yes'}).click();
     await ask.getByRole('button', {name: 'Liked it'}).click();
-    expect(await state(), 'there, and still on the list').toEqual(['go', true, true, true]);
-    await expect(mark).toHaveAttribute('aria-pressed', 'true');
+    expect(await state(), 'who was there does not need the recording').toEqual(['go', false, true, false]);
+    await expect(mark).toHaveAttribute('aria-pressed', 'false');
+    await mark.click();
+    await ask.getByRole('button', {name: 'Change'}).click();
+    await ask.getByRole('button', {name: 'It was okay'}).click();
+    expect(await state(), 'unless it is put there again').toEqual(['go', true, true, true]);
     await page.locator('#dlg .x').click();
     await expect(page.locator(`#calendar .ev.go[data-open="${talk.guid}"] .flag`).first(), 'the calendar shows both').toBeVisible();
     await app.X('g=>dropLater(g)', talk.guid);

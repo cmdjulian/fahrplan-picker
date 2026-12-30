@@ -14,8 +14,9 @@ test('the mouse goes along the line, and the talks follow', async ({app, page}) 
   expect(await round(app)).toBe(1);
   await page.mouse.move(far + 3, y + 60, {steps: 8});
   expect(await round(app), 'also next to the line').toBe(4);
-  const time = await app.X('()=>day().rounds[4][0].at');
-  await expect(bubble).toContainText(time);
+  const [time, last, count] = await app.X('()=>{const r=day().rounds[4];return [r[0].at,r.at(-1).at,r.length]}');
+  await expect(bubble).toContainText(time === last ? time : `${time} to ${last}`);
+  await expect(bubble).toContainText(count === 1 ? 'one talk' : `${count} talks`);
   await expect(page.locator('#rtitle')).toContainText(time);
   await page.mouse.up();
   await page.mouse.move(5, 5);
@@ -30,7 +31,7 @@ test('the arrow keys go from round to round', async ({app, page}) => {
   await page.keyboard.press('ArrowRight');
   expect(await round(app)).toBe(1);
   await expect(page.locator('#rounds')).toBeFocused();
-  await expect(page.locator('#rounds')).toHaveAttribute('aria-valuetext', /^\d\d:\d\d, /);
+  await expect(page.locator('#rounds')).toHaveAttribute('aria-valuetext', /^\d\d:\d\d( to \d\d:\d\d)?, /);
 });
 
 test.describe('on a phone', () => {
@@ -63,4 +64,14 @@ test.describe('on a phone', () => {
     expect(await round(app)).toBe(2);
     expect(await app.view(), 'and the tab stays').toBe('pick');
   });
+});
+
+test('a card says what it overlaps in another group', async ({app, page}) => {
+  await app.open('pick');
+  const pair = await app.X(`()=>{for(const d of days)for(let i=1;i<d.rounds.length;i++)for(const a of d.rounds[i-1])for(const b of d.rounds[i])
+    if(a.start>Date.now()&&overlap(a,b)&&!openEnd(a)&&!openEnd(b)){picks={[a.guid]:'go'};done={};breaks={};accepted={};pos={day:d.date,round:i,cur:b.guid};render();return {at:a.at,guid:b.guid,rest:d.rounds[i].filter(x=>!overlap(a,x)).map(x=>x.guid)}}}`);
+  await expect(page.locator(`[data-slot="${pair.guid}"] .over-note`)).toHaveText(`Overlaps your ${pair.at} talk`);
+  for (const guid of pair.rest) await expect(page.locator(`[data-slot="${guid}"] .over-note`)).toHaveCount(0);
+  await app.X('()=>goRound(pos.round-1)');
+  await expect(page.locator('.over-note'), 'within a group it is clear anyway').toHaveCount(0);
 });
