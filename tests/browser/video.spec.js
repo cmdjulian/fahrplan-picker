@@ -381,7 +381,7 @@ test('in the Mac app two fingers move the views like a carousel', async ({app, p
   await swipe(60, 10);
   await page.waitForTimeout(500);
   expect(await view(), 'in a browser the gesture belongs to the browser').toBe('now');
-  await app.X('()=>{app={saveFile(){}}}');
+  await app.X('()=>wheelTurns()');
   await swipe(50, 2);
   await expect.poll(() => page.locator('#calendar').isVisible(), {message: 'the next view comes in next to this one'}).toBe(true);
   await expect.poll(() => page.locator('#calendar').isVisible(), {message: 'a short swipe goes back'}).toBe(false);
@@ -445,4 +445,31 @@ test('the window of a talk with a video keeps its size, and the line below the v
   expect(row.height, 'everything is in one line').toBeLessThan(50);
   await video.evaluate(v => v.dispatchEvent(new Event('play')));
   expect(await box()).toEqual(before);
+});
+
+test('a floating video goes on after the cross, with a bar over the whole width', async ({app, page}) => {
+  after(app);
+  await media(page, [first.guid]);
+  await app.open('later');
+  await page.locator(`#later [data-watch="${first.guid}"]`).click();
+  const mini = page.locator('#mini'), cross = page.locator('#dlg .x');
+  // Firefox tells nothing about its own button. The page only loses the focus while the mouse is on the video.
+  await page.locator('#dlg video').evaluate(v => {
+    let paused = false;
+    Object.defineProperty(v, 'paused', {get: () => paused});
+    Object.defineProperty(v, 'mozPaintedFrames', {value: 1});
+    v.play = async () => { paused = false; };
+    v.pause = () => { paused = true; };
+  });
+  await page.locator('#dlg video').hover();
+  await page.evaluate(() => dispatchEvent(new Event('blur')));
+  await cross.click();
+  await expect(mini).toHaveClass(/up/);
+  expect((await mini.boundingBox()).width).toBe(await page.evaluate(() => document.documentElement.clientWidth));
+  await mini.locator('.name').click();
+  await expect(page.locator('#dlg video')).toBeAttached();
+  await cross.click();
+  await expect(mini, 'and it is still the bar the next time').toHaveClass(/up/);
+  await mini.getByRole('button', {name: 'Stop'}).click();
+  await expect(mini).toBeHidden();
 });
