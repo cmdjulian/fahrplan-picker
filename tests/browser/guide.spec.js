@@ -18,6 +18,9 @@ for (const [width, height] of [[320, 568], [390, 780], [844, 390], [1280, 800]])
     });
     for (const b of [box, hole]) expect(b.left >= 0 && b.top >= 0 && b.right <= inner[0] + 1 && b.bottom <= inner[1] + 1, `step ${i + 1} ${JSON.stringify(b)}`).toBe(true);
     if (i) {
+      // What is outlined is really the place, and nothing lies above it.
+      expect(await app.X(`()=>TOUR[tourAt].at().filter(Boolean).every(e=>{const b=e.getBoundingClientRect(),t=$('tour');t.style.visibility='hidden';t.querySelector('.step').style.visibility='hidden';
+        const l=document.elementsFromPoint(b.left+b.width/2,b.top+b.height/2).filter(x=>!t.contains(x));t.style.visibility=t.querySelector('.step').style.visibility='';return l[0]&&(e.contains(l[0])||l[0].contains(e))})`), `step ${i + 1} is not hidden`).toBe(true);
       expect(hole.right - hole.left, `step ${i + 1} points at something`).toBeGreaterThan(30);
       if (height > 500) expect(box.top >= hole.bottom || box.bottom <= hole.top, `step ${i + 1} does not cover it`).toBe(true);
     }
@@ -39,10 +42,10 @@ test('it can be skipped, and repeated from the settings', async ({app, page}) =>
   await app.go('settings');
   await page.getByRole('button', {name: 'Show the tour again'}).click();
   await page.keyboard.press('ArrowRight');
-  await expect(title(page)).toHaveText('Go through the day');
+  await expect(title(page)).toHaveText('Talks at the same time');
   await page.keyboard.press('ArrowLeft');
   await expect(title(page)).toContainText('Welcome');
-  for (let i = 0; i < 3; i++) await next(page).click();
+  for (let i = 0; i < 4; i++) await next(page).click();
   await expect(page.locator('#dlg')).toBeVisible();
   // The back button of a phone ends it.
   expect(await page.evaluate(() => self.pickerBack())).toBe(true);

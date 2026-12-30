@@ -138,7 +138,8 @@ h2.sub{font-size:36px;margin:28px 0 12px}
 label.f{display:grid;gap:5px;flex:1 1 130px}input[type=time],input[type=text],select{box-sizing:border-box;font:16px/1.2 inherit;font-family:inherit;min-height:44px;padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
 dialog{background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:22px;width:min(560px,calc(100vw - 32px));max-height:86vh;overflow:auto}
 dialog::backdrop{background:#000b}
-#tour{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:none;overflow:hidden}#tour::backdrop{background:none}#tour .hole{position:absolute;border-radius:14px;box-shadow:0 0 0 3px var(--hot),0 0 0 200vmax #000b;transition:.25s}#tour .hole.none{box-shadow:0 0 0 200vmax #000c}#tour .step{position:absolute;box-sizing:border-box;width:min(400px,calc(100vw - 24px));padding:16px 18px;border:2px solid var(--line);border-radius:14px;background:var(--panel);outline:0;transition:top .25s,left .25s}#tour .step p{margin:0;line-height:1.45}#tour .step h3{font-size:28px;margin:4px 0 8px}#tour .row{margin-top:16px;flex-wrap:nowrap;justify-content:flex-end}#tour .link{margin-right:auto}#tourat{font-size:14px}
+#tour{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:none;overflow:hidden}#tour::backdrop{background:none}#tour .hole{position:absolute;border-radius:14px;box-shadow:0 0 0 3px var(--hot),0 0 0 200vmax #000b;transition:.25s}#tour .hole.none{box-shadow:0 0 0 200vmax #000c}#tour .step{position:absolute;box-sizing:border-box;width:min(400px,calc(100vw - 24px));padding:16px 18px;border:2px solid var(--line);border-radius:14px;background:var(--panel);outline:0;transition:top .25s,left .25s}#tour .step p{margin:0;line-height:1.45}#tour .step h3{font-size:28px;margin:4px 0 8px}#tour .row{margin-top:16px;flex-wrap:nowrap;justify-content:flex-end}#tour .link{margin-right:auto}#tourat{font-size:14px}#tour .step{max-height:calc(100dvh - 16px);overflow:auto}
+#tourdemo>div{display:grid;gap:11px}#tourdemo{display:grid;gap:7px;margin-top:12px;font-size:14px;line-height:1.3}#tourdemo:empty{display:none}#tourdemo p{display:grid;grid-template-columns:104px 1fr;gap:10px;align-items:center}#tourdemo p>:first-child{justify-self:start}#tourdemo .tier{font-size:14px;padding:3px 8px}#tourdemo svg{width:22px;height:22px;fill:none;stroke:var(--hot);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#tourdemo .full svg{fill:var(--hot)}#tourdemo .icons p{grid-template-columns:26px 1fr}#tourdemo .free{border:2px dashed var(--line);border-radius:9px;padding:8px 11px}#tourdemo .free b,#tourdemo .free span{display:block}@media(max-height:640px){#tourdemo{display:none}}
 /* What is behind a window stays where it is. */
 html{scrollbar-gutter:stable}.paging{overflow-x:hidden}.paging main{position:relative}
 /* The white frame is for the keyboard. */
@@ -262,7 +263,7 @@ details{border-top:2px solid #21401f;margin-top:22px}summary{font:400 28px/1 "Je
   <div class="filters" id="filters" hidden></div><div class="chips" id="chips"></div><div id="found" role="listbox" aria-label="Results"></div>
   <p class="keys" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> choose <kbd>↵</kbd> open <kbd>esc</kbd> close</p></div></div>
 <dialog id="dlg" aria-label="Details"></dialog>
-<dialog id="tour" aria-labelledby="tourname"><div class="hole"></div><div class="step" tabindex="-1"><p class="dim" id="tourat"></p><h3 id="tourname"></h3><p id="tourtext" aria-live="polite"></p><div class="row"><button id="tourskip" class="link">Skip the tour</button><button id="tourback">Back</button><button id="tournext" class="main">Next</button></div></div></dialog>
+<dialog id="tour" aria-labelledby="tourname"><div class="hole"></div><div class="step" tabindex="-1"><p class="dim" id="tourat"></p><h3 id="tourname"></h3><p id="tourtext" aria-live="polite"></p><div id="tourdemo" aria-hidden="true"></div><div class="row"><button id="tourskip" class="link">Skip the tour</button><button id="tourback">Back</button><button id="tournext" class="main">Next</button></div></div></dialog>
 <aside id="mini" aria-label="Small player" hidden><div class="film"></div><div class="bar"><button class="name"><b></b><small></small></button><button id="miniplay" aria-label="Pause"></button><button id="miniopen" aria-label="Open the talk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button><button id="miniend" aria-label="Stop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div></aside>
 <div id="toast" role="status" hidden></div>
 <script>
@@ -1593,28 +1594,43 @@ async function pull(){
 // The Android back button closes an open window, then leads to Today, then leaves the app. In the browser, going back closes the window too.
 // A short tour over the real page. It comes once, on the first start, and can be repeated from the settings.
 let tourAt=0,tourFrom='',tourTimer=0;
+// It explains what is not obvious. A new user has no plan yet, so small examples show what will be there later.
+const tourSlot=()=>{const l=[...document.querySelectorAll('#deck .slot')];return l.find(x=>x.dataset.slot===pos.cur&&canList(get(pos.cur)))||l.find(x=>canList(get(x.dataset.slot)))||l[0]};
+const tourTab=v=>()=>[document.querySelector(`#tabs [data-view=${v}]`)];
+const demo=(l,c='')=>`<div class="${c}">${l.map(([a,b])=>`<p><span>${a}</span><span>${b}</span></p>`).join('')}</div>`;
 const TOUR=[
-  [()=>`Welcome to the ${esc(EVENT.name)} talk picker`,'Seven short steps show you around. You can stop at any time, and repeat the tour in the settings.'],
-  ['Go through the day','Every dot is a group of talks that run at the same time. The bigger the dot, the more there are. Slide along the line or tap a dot.','pick',()=>[$('rounds')]],
-  ['Choose your talks','“I’ll go” puts a talk into your plan. “Watch later” remembers the recording. You can choose both.','pick',()=>[[...document.querySelectorAll('#deck .slot')].find(x=>canList(get(x.dataset.slot)))?.querySelector('.row')||document.querySelector('#deck .row')]],
-  ['Everything about a talk','Tap the room for the way there, and the time to add the talk to your own calendar. The bookmark at the top keeps it on your Watch later list.','pick',()=>[document.querySelector('#dlg .top .x'),document.querySelector('#dlg .where')],true],
-  ['Your plan','The calendar shows what you chose. Tap a talk for the details, or free time for suggestions that fit.','calendar',()=>[document.querySelector('#tabs [data-view=calendar]')]],
-  ['Today','See what comes next, solve conflicts, and find your recordings. After a talk you can say here how it was.','now',()=>[$('home')]],
-  ['Settings','Sync with your other devices, export your talks, and repeat this tour.','settings',()=>[$('gear')]],
+  {title:()=>`Welcome to the ${esc(EVENT.name)} talk picker`,text:'This short tour explains how things work together. You can stop at any time, and repeat it in the settings.'},
+  {title:'Talks at the same time',text:'Every dot is a group of talks that start close together, so you compare only what you have to choose between. The bigger the dot, the more talks. Slide along the line or tap a dot.',v:'pick',at:()=>[$('rounds')]},
+  {title:'Where the label comes from',text:'It is a prediction, not a review. Claude estimated buzz and quality from the title, the text and the speakers before the talks took place.',v:'pick',at:()=>[tourSlot()?.querySelector('.tier')],
+    demo:()=>`<div style="display:flex;flex-wrap:wrap;gap:6px">${TIERS.map((x,i)=>`<span class="tier t${i}">${x}</span>`).join('')}</div>`},
+  {title:'I’ll go or Watch later?',text:'They are independent, so you can choose both.',v:'pick',at:()=>[tourSlot()?.querySelector('.row')],
+    demo:()=>demo([['<b>I’ll go</b>','Is in your plan. You hear about overlaps and see when to leave for a seat.'],['<b>Watch later</b>','Is on your list for the recording and takes no time in your plan.']])},
+  {title:'Open a talk',text:'Tap a talk in the calendar, on Today or in a list to open this window. It has the description and, once it is online, the recording.',v:'pick',at:()=>[document.querySelector('#dlg .top .x'),document.querySelector('#dlg .where')],talk:1,
+    demo:()=>demo([[MARK,'Put it on your Watch later list'],['<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.500-7-12a7 7 0 0 1 14 0c0 5.500-7 12-7 12z"/><circle cx="12" cy="9" r="2.500"/></svg>','Tap the room for the way there'],['<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 2.500V6M16 2.500V6"/></svg>','Tap the time to add it to your own calendar']],'icons')},
+  {title:'How Watch later works',text:'The list is here on Today. Recordings appear in it by themselves as soon as they are online.',v:'now',at:tourTab('now'),
+    demo:()=>demo([['<b>Comes on it</b>','When you tap the bookmark, or say that you missed the talk or that it was too full.'],['<b>Goes off it</b>','When you say that you were there. Tap the bookmark again to keep it.']])},
+  {title:'After a talk: how was it?',text:'Say whether you were there and how you liked it. All your answers are here. Only you see them, and they change what the app suggests to you.',v:'ratings',at:tourTab('ratings'),
+    demo:()=>demo([[face('up'),'More talks on these topics'],[face('ok'),'Changes nothing'],[face('down'),'Fewer talks on these topics']],'icons')},
+  {title:'Suggestions for free time',text:'They come from the topics of the talks you chose and liked, and only include what fits around your plan. Choose three or four talks first.',v:'calendar',at:()=>[[...document.querySelectorAll('#calendar [data-sug],#dayplan')].find(e=>e.offsetWidth)],
+    demo:()=>`<span class="dim">Example of free time in your calendar. Tap it for more ideas:</span><div class="free" style="gap:2px"><b>Free, 1 h 10 min</b><span>14:20 A talk that fits you</span><span class="dim">and 2 more for you</span></div>`},
+  {title:'Shuffle and conflicts',text:'If talks overlap, both stay in your plan until you decide. Today shows them side by side with a suggestion. “Shuffle my day” in the calendar tries combinations of everything you marked, and changes nothing until you accept one.',v:'now',at:tourTab('now')},
+  {title:'Workshops',text:'They have their own list, because most are not recorded. Mark them with “I’ll go” or “Maybe”, and they show up in your calendar too. “Fits my plan” hides what overlaps.',v:'workshops',at:tourTab('workshops')},
+  {title:'Settings',text:'Sync your plan with your other devices, export your talks, and repeat this tour.',v:'settings',at:()=>[$('gear')]},
 ];
 function tour(){if(!$('tour').showModal)return;store.set('tour',1);tourAt=0;tourFrom=location.hash;$('tour').showModal();tourStep();tourTimer=setInterval(tourPlace,250)}
 function tourStep(){
-  const [title,text,v,,talk]=TOUR[tourAt];if($('dlg').open)$('dlg').close();
+  const {title,text,v,at,talk,demo}=TOUR[tourAt];if($('dlg').open)$('dlg').close();
   if(v&&view!==v){history.replaceState(null,'','#'+v);route()}
   // The window of the talk comes in above the tour, so the tour has to open again.
   if(talk){const l=day().rounds.flat(),t=l.find(x=>x.guid===pos.cur&&canList(x))||l.find(canList)||l[0];showTalk(t.guid);$('tour').close();$('tour').showModal()}
-  $('tourat').textContent=`${tourAt+1} of ${TOUR.length}`;$('tourname').innerHTML=typeof title==='function'?title():title;$('tourtext').textContent=text;
+  $('tourat').textContent=`${tourAt+1} of ${TOUR.length}`;$('tourname').innerHTML=typeof title==='function'?title():title;$('tourtext').textContent=text;$('tourdemo').innerHTML=demo?.()||'';$('tour').querySelector('.step').scrollTop=0;
   $('tourback').hidden=!tourAt;$('tourskip').hidden=tourAt===TOUR.length-1;$('tournext').textContent=tourAt?tourAt===TOUR.length-1?'Done':'Next':'Show me';
-  if(!talk){toTop();TOUR[tourAt][3]?.()[0]?.closest('main')&&TOUR[tourAt][3]()[0].scrollIntoView({block:'center',behavior:'instant'})}
+  // Only as far as needed, so that the place and its explanation fit below each other.
+  if(!talk){toTop();const e=at?.()[0];if(e?.closest('main')){e.style.scrollMarginBottom=$('tour').querySelector('.step').offsetHeight+40+'px';e.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});e.style.scrollMarginBottom=''}}
   tourPlace();$('tour').querySelector('.step').focus({preventScroll:true})}
 // The page may still move, for example when pictures arrive, so this runs as long as the tour is open.
 function tourPlace(){
-  const box=$('tour').querySelector('.step'),hole=$('tour').querySelector('.hole'),W=innerWidth,H=innerHeight,w=box.offsetWidth,h=box.offsetHeight,l=(TOUR[tourAt][3]?.()||[]).filter(Boolean).map(e=>e.getBoundingClientRect()).filter(b=>b.width);
+  const box=$('tour').querySelector('.step'),hole=$('tour').querySelector('.hole'),W=innerWidth,H=innerHeight,w=box.offsetWidth,h=box.offsetHeight,l=(TOUR[tourAt].at?.()||[]).filter(Boolean).map(e=>e.getBoundingClientRect()).filter(b=>b.width);
   hole.classList.toggle('none',!l.length);
   if(!l.length){hole.style.cssText=`left:${W/2}px;top:${H/2}px;width:0;height:0`;box.style.cssText=`left:${(W-w)/2}px;top:${Math.max(8,(H-h)/2)}px`;return}
   const x=Math.max(4,Math.min(...l.map(b=>b.left))-7),y=Math.max(4,Math.min(...l.map(b=>b.top))-7),r=Math.min(W-4,Math.max(...l.map(b=>b.right))+7),b=Math.min(H-4,Math.max(...l.map(q=>q.bottom))+7);
