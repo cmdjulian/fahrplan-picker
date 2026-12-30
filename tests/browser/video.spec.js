@@ -358,6 +358,16 @@ test('in the Mac app two fingers move the views like a carousel', async ({app, p
   await swipe(-60, 12);
   await expect.poll(view).toBe('now');
   await page.waitForTimeout(300);
+  // A trackpad goes on sending movements after the fingers have left, so there is no break between two swipes.
+  // It starts slowly and runs out unevenly, and all of that is one swipe.
+  for (const x of [1, 3, 9, 40, 80, 75, 82, 70, 78, 60, 66, 48, 55, 40, 46, 31, 36, 24, 29, 18, 23, 13, 17, 10, 12, 7, 9, 5, 6, 3, 4]) {await swipe(x); await page.waitForTimeout(25)}
+  await expect.poll(view).toBe('calendar');
+  await page.waitForTimeout(300);
+  expect(await view(), 'one swipe is one view, also with all its momentum').toBe('calendar');
+  for (let i = 0; i < 4; i++) {await swipe(0, 1, 30); await page.waitForTimeout(30)}
+  for (let i = 0; i < 9; i++) {await swipe(-60); await page.waitForTimeout(30)}
+  await expect.poll(view, {message: 'sideways right after scrolling'}).toBe('now');
+  await page.waitForTimeout(300);
   await swipe(5, 10, 60);
   await page.waitForTimeout(400);
   expect(await view(), 'scrolling down is no swipe').toBe('now');
