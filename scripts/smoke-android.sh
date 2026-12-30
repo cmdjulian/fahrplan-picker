@@ -71,6 +71,12 @@ wait_for() { # what is expected, then the arguments of smoke-screen.py
   shift
   while ((SECONDS < end)); do
     read_screen
+    # The first start shows a tour above everything else. The back button ends it.
+    if screen has 'Skip the tour' > /dev/null; then
+      device shell input keyevent KEYCODE_BACK
+      sleep 1
+      continue
+    fi
     if screen "$@" > "$work/found"; then return; fi
     sleep 1
   done

@@ -69,8 +69,12 @@ class Google {
 }
 
 const loaded = page => page.waitForFunction(() => document.getElementById('status')?.hidden);
+/** The tour of the first start has tests of its own. */
+const noTour = page => page.addInitScript(() => {localStorage['fp-tour'] = '1'});
+
 async function open(context, errors = []) {
   const page = await context.newPage();
+  await noTour(page);
   page.on('pageerror', e => errors.push(e.message));
   await page.goto(address);
   await loaded(page);
@@ -316,6 +320,7 @@ test('the website offers the app only where it is installed', async ({browser}) 
   for (const apps of [[{platform: 'play', id: 'dev.cmdjulian.fahrplan'}], []]) {
     const context = await browser.newContext({serviceWorkers: 'block'}), page = await context.newPage();
     await context.route('https://**', route => route.abort());
+    await noTour(page);
     await page.addInitScript(l => {navigator.getInstalledRelatedApps = async () => l}, apps);
     await page.goto(address);
     await loaded(page);

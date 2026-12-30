@@ -11,6 +11,7 @@ Pick your talks for the 40th Chaos Communication Congress, solve overlaps and al
 - **When to leave** to get a seat, estimated from the expected buzz and from where you found no room before
 - **Workshops** to browse and to put into your plan, including which ones fit your free time
 - **Schedule updates**: changes to your talks are listed when you open the app
+- **A short tour** on the first start, which you can repeat in the settings
 - **Export** of your talks for any calendar (`.ics`), and of your plan and ratings as JSON
 - **Watch the recordings** inside the picker: a video shows up at its talk by itself once media.ccc.de has released it, and goes on where you stopped. A small player keeps it running while you look around, in the corner you drag it to
 - **Your congress in numbers** after the last talk, also as a picture to share

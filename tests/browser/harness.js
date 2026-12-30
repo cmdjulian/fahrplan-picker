@@ -14,7 +14,7 @@ class App {
   outside = [];
   #ready = false;
 
-  constructor(page, server, {now, clock, inner}) {Object.assign(this, {page, server, now, clock, inner})}
+  constructor(page, server, {now, clock, inner, tour}) {Object.assign(this, {page, server, now, clock, inner, tour})}
 
   async #prepare() {
     if (this.#ready) return;
@@ -24,6 +24,7 @@ class App {
       this.outside.push(route.request().url());
       return route.abort();
     });
+    if (!this.tour) await this.page.addInitScript(() => {try {localStorage['fp-tour'] = '1'} catch { /* No storage. */ }});
     // No recordings, unless a test brings its own. See video.spec.js.
     await this.page.context().route('https://media.ccc.de/graphql', route => route.fulfill({headers: {'access-control-allow-origin': '*'}, json: {data: {conference: {lectures: {nodes: [], pageInfo: {endCursor: null, hasNextPage: false}}}}}}));
     if (this.clock === 'running') await this.page.clock.install({time: at(this.now)});
@@ -118,6 +119,8 @@ export const test = base.extend({
   clock: ['fixed', {option: true}],
   /** Serve a copy of the page with app.X. */
   inner: [false, {option: true}],
+  /** Whether the tour comes up on the first start. */
+  tour: [false, {option: true}],
   /** The saved plan, or null for a first start. */
   plan: [makePlan(), {option: true}],
   /** What the internet would answer: {schedule, workshops}. Without a schedule there is no news window. */
@@ -133,10 +136,10 @@ export const test = base.extend({
   },
 
   /** Makes further apps on the same server in a browser context of their own: await newApp({viewport: {...}}). */
-  newApp: async ({browser, server, now, clock, inner}, use) => {
+  newApp: async ({browser, server, now, clock, inner, tour}, use) => {
     const open = [];
     await use(async (options = {}) => {
-      const context = await browser.newContext(options), app = new App(await context.newPage(), server, {now, clock, inner});
+      const context = await browser.newContext(options), app = new App(await context.newPage(), server, {now, clock, inner, tour});
       open.push({context, app});
       return app;
     });
@@ -145,8 +148,8 @@ export const test = base.extend({
   },
 
   /** The app in the test's own page. Call app.open() first. */
-  app: async ({page, server, now, clock, inner}, use) => {
-    const app = new App(page, server, {now, clock, inner});
+  app: async ({page, server, now, clock, inner, tour}, use) => {
+    const app = new App(page, server, {now, clock, inner, tour});
     await use(app);
     clean(app);
   },
