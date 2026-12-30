@@ -6,7 +6,29 @@ import kotlin.system.exitProcess
 
 /** Replaces the running app with a downloaded version and starts it again. */
 class Updater(private val updates: Updates, private val home: File) {
-    fun run() {
+    fun run() = if (Computer.linux) linux() else mac()
+
+    private fun linux() {
+        val image = Computer.appImage
+        if (image != null && image.absoluteFile.parentFile.canWrite()) {
+            val next = File(image.absoluteFile.parentFile, ".${image.name}.new")
+            if (!updates.download(next) {}) return
+            if (!next.setExecutable(true, false) || !next.renameTo(image)) {
+                next.delete()
+                return updates.failed("The update could not be installed.")
+            }
+            Computer.process("/bin/sh", "-c", RESTART, "restart", ProcessHandle.current().pid().toString(), image.path)
+                .redirectOutput(File(home, "update.log")).start()
+            exitProcess(0)
+        }
+        // A package needs the rights of the system, so the user installs it.
+        val file = File(home, if (image != null) "talk-picker.AppImage" else "talk-picker.deb")
+        if (!updates.download(file) {}) return
+        if (image != null) Computer.reveal(file) else Computer.open(file.path)
+        updates.failed(if (image != null) "The new version is in the opened folder. Please replace the old file with it." else "Please install the package that was opened: ${file.path}")
+    }
+
+    private fun mac() {
         val dmg = File(home, "update.dmg")
         if (!updates.download(dmg) {}) return
         val app = System.getProperty("jpackage.app-path")?.let(::File)?.parentFile?.parentFile?.parentFile
@@ -47,6 +69,10 @@ class Updater(private val updates: Updates, private val home: File) {
     }
 
     private companion object {
+        val RESTART = """
+            while kill -0 "${'$'}1" 2>/dev/null; do sleep 0.2; done
+            exec "${'$'}2"
+        """.trimIndent()
         val SWAP = """
             while kill -0 "${'$'}1" 2>/dev/null; do sleep 0.2; done
             rm -rf "${'$'}2.old"

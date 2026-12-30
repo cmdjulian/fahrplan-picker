@@ -9,6 +9,11 @@ import java.net.HttpURLConnection
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.time.Duration
+import java.util.Base64
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.concurrent.thread
@@ -33,7 +38,7 @@ class Server(private val home: File, feeds: Map<String, String> = FEEDS) {
         val google = (System.getProperty("fahrplan.google")?.let { File(it).readText() } ?: resource("google.json")?.decodeToString())?.let(::JSONObject) ?: JSONObject()
         login = DesktopLogin(home, google, ::browse)
         drive = Drive(home, settings, login, google.optString("api", "https://www.googleapis.com"))
-        updates = Updates(Server::class.java.getResource("/version")!!.readText().trim(), "dmg", System.getProperty("fahrplan.updates") ?: Updates.SOURCE)
+        updates = Updates(Server::class.java.getResource("/version")!!.readText().trim(), Computer.download, System.getProperty("fahrplan.updates") ?: Updates.SOURCE)
         http = HttpServer.create(InetSocketAddress(InetAddress.getByName("127.0.0.1"), PORT), 0)
         host = "127.0.0.1:${http.address.port}"
         http.apply {
@@ -89,8 +94,10 @@ class Server(private val home: File, feeds: Map<String, String> = FEEDS) {
                 drive.signInDone(null)
             }
             "open" -> browse(a.getString(0))
+            "show" -> open(a.getString(0))
             "opened" -> link.updateAndGet { it.takeIf { id -> id != a.getString(0) } }
-            "saveFile" -> saveFile(a.getString(0), a.getString(1))
+            "saveFile" -> saveFile(a.getString(0), a.getString(1).toByteArray())
+            "savePicture" -> saveFile(a.getString(0), Base64.getDecoder().decode(a.getString(1)))
             "checkUpdate" -> thread { updates.check() }
             "installUpdate" -> thread { Updater(updates, home).run() }
             else -> error("Unknown request.")
@@ -99,18 +106,18 @@ class Server(private val home: File, feeds: Map<String, String> = FEEDS) {
     }
 
     /** Puts a file into the Downloads folder, without replacing another one, and shows it in the Finder. */
-    private fun saveFile(name: String, text: String) {
-        require(Regex("[a-z0-9-]+\\.json").matches(name))
+    private fun saveFile(name: String, data: ByteArray) {
+        require(Regex("[a-z0-9-]+\\.(json|png)").matches(name))
         val folder = File(System.getProperty("user.home"), "Downloads")
-        val file = generateSequence(1) { it + 1 }.map { File(folder, if (it == 1) name else name.replace(".json", " $it.json")) }.first { it.createNewFile() }
-        file.writeText(text)
-        ProcessBuilder("/usr/bin/open", "-R", file.path).start()
+        val file = generateSequence(1) { it + 1 }.map { File(folder, if (it == 1) name else name.replace(".", " $it.")) }.first { it.createNewFile() }
+        file.writeBytes(data)
+        Computer.reveal(file)
     }
 
     private fun browse(url: String) {
         val uri = URI(url)
         require(uri.scheme == "https")
-        ProcessBuilder("/usr/bin/open", uri.toASCIIString()).start()
+        Computer.open(uri.toASCIIString())
     }
 
     /** A schedule from the internet, kept for two minutes. */
@@ -147,7 +154,8 @@ class Server(private val home: File, feeds: Map<String, String> = FEEDS) {
 
         private fun resource(path: String): ByteArray? = if (NAMES.matches(path)) Server::class.java.getResource("/web/$path")?.readBytes() else null
 
-        private fun HttpExchange.body() = requestBody.readNBytes(2_000_000).decodeToString()
+        // The app also gets pictures to save, everything else is small.
+        private fun HttpExchange.body() = requestBody.readNBytes(if (requestURI.path == "/app") 8_000_000 else 2_000_000).decodeToString()
 
         private fun HttpExchange.json(text: String) = send(200, text.toByteArray(), TYPES.getValue("json"))
 
@@ -161,3 +169,14 @@ class Server(private val home: File, feeds: Map<String, String> = FEEDS) {
         }
     }
 }
+
+/** Gives a link such as talkpicker://talk/40c3-1234abcd to the app that is already running. Returns false if this is no link or nobody took it. */
+internal fun handOver(link: String, port: Int): Boolean = runCatching {
+    val uri = URI(link)
+    if (uri.scheme != "talkpicker" || sharedTalk(uri.path) == null) return false
+    val address = "http://127.0.0.1:$port"
+    val body = JSONObject().put("op", "show").put("a", JSONArray().put(uri.path)).toString()
+    // Not HttpURLConnection, because that leaves out the Origin the server asks for.
+    val request = HttpRequest.newBuilder(URI("$address/app")).timeout(Duration.ofSeconds(3)).header("Origin", address).POST(HttpRequest.BodyPublishers.ofString(body)).build()
+    HttpClient.newHttpClient().use { it.send(request, HttpResponse.BodyHandlers.discarding()).statusCode() == 200 }
+}.getOrDefault(false)

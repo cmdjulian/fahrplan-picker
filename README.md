@@ -1,6 +1,6 @@
 # 40C3 talk picker
 
-Pick your talks for the 40th Chaos Communication Congress, solve overlaps and always know which hall is next. For Android, the Mac and the browser. An unofficial fan project, not affiliated with the CCC.
+Pick your talks for the 40th Chaos Communication Congress, solve overlaps and always know which hall is next. For Android, the Mac, Linux and the browser. An unofficial fan project, not affiliated with the CCC.
 
 - **Pick talks** round by round, with short summaries, the full description on request, and a guess at how good each talk will be
 - **Free time**: Today and the calendar offer talks and workshops that suit you for the gaps in your plan, or a break
@@ -12,8 +12,8 @@ Pick your talks for the 40th Chaos Communication Congress, solve overlaps and al
 - **Workshops** to browse and to put into your plan, including which ones fit your free time
 - **Schedule updates**: changes to your talks are listed when you open the app
 - **Export** of your plan and ratings as JSON
-- **Watch the recordings** inside the picker: a video shows up at its talk by itself once media.ccc.de has released it
-- **Your congress in numbers** after the last talk
+- **Watch the recordings** inside the picker: a video shows up at its talk by itself once media.ccc.de has released it, and goes on where you stopped
+- **Your congress in numbers** after the last talk, also as a picture to share
 - **Share** a talk: the link shows its card in messengers and opens it in the app, or in the browser
 - **c3nav**: one tap opens the way to the hall
 - **On Android**: reminders, the next talk on the lock screen, and a widget
@@ -28,6 +28,8 @@ Get the newest version of the apps from the [releases](https://github.com/cmdjul
 **Android (10 or later):** open the `.apk` and allow your browser to install apps. Play Protect may suggest a scan, because it does not know the app.
 
 **Mac (Apple silicon):** open the `.dmg` and drag the app to Applications. The app is not notarized by Apple, so macOS blocks the first start. Allow it under System Settings, Privacy & Security, **Open Anyway**. This is needed only once.
+
+**Linux (amd64 and arm64):** on Debian 13, Ubuntu 24.04 or newer install the `.deb`, for example with `sudo apt install ./40c3-talk-picker-*.deb`. On other systems use the `.AppImage`: make it executable and start it. It updates itself, while a new `.deb` is downloaded and opened for you to install. Both use the WebKitGTK 4.1 of your system. If it is missing, the AppImage says which package you need.
 
 ## Sync
 
@@ -48,9 +50,9 @@ The ratings and short summaries are predictions written by Claude from title, ab
 | Path | What it is |
 |---|---|
 | `index.html` | The whole interface, shared by all versions |
-| `shared/` | Kotlin code shared by both apps: Google Drive sync and updates |
+| `shared/` | Kotlin code shared by all apps: Google Drive sync and updates |
 | `android/` | Android app: the page in a WebView, reminders, lock screen, widget |
-| `desktop/` | Mac app: a Compose window with the system's web view and a small local server |
+| `desktop/` | Mac and Linux app: a Compose window with the system's web view and a small local server |
 | `event.json` | The congress the app is for: name, schedule addresses, c3nav places |
 | `web/web.js` | What the website needs on top of the page: Google sign-in and Drive sync without a server. `scripts/build-web.sh <folder>` puts the website together, `scripts/build-share.js <folder>` adds the pages and pictures for shared talks |
 | `serve.py` | Runs the picker in a browser: `python3 serve.py`, then http://localhost:8040. To sync, put the secret of a Google desktop client into `~/.config/fahrplan-picker/config.json` as `clientSecret` (and `clientId`, if it is your own). The apps need none of this |
@@ -69,11 +71,11 @@ The ratings and short summaries are predictions written by Claude from title, ab
 npm ci && npx playwright install --only-shell chromium webkit
 npm run lint && npm test                          # the page and the website, in both browsers
 python3 -B -m unittest discover -s tests/python   # serve.py and drive.py
-./gradlew -p desktop check                        # shared and Mac code, and ktlint for all Kotlin
+./gradlew -p desktop check                        # shared, Mac and Linux code, and ktlint for all Kotlin
 ./gradlew -p android :app:detektRelease :app:testDebugUnitTest
 ```
 
-`scripts/smoke-android.sh` and `scripts/smoke-mac.sh` start the finished apps. The first needs a running emulator, the second opens windows. Nothing is released unless all checks pass, and the apps that get published are started too.
+`scripts/smoke-android.sh` and `scripts/smoke-desktop.sh` start the finished apps. The first needs a running emulator, the second opens windows; on Linux `scripts/linux-screen.sh` gives it a screen nobody sees. `scripts/package-linux.sh` makes the `.deb` and the AppImage. Nothing is released unless all checks pass, and the apps that get published are started too.
 
 **The next congress:** everything about the event is in `event.json`. Once the new schedule is online, run
 
@@ -85,7 +87,7 @@ It fills in the usual CCC addresses, loads the talks and workshops, and puts the
 
 The Mac app's file keeps the name `40C3 Talk Picker.app` until nobody uses version 1.5.0 or older any more, because their updater looks for it.
 
-**Release:** push a tag such as `v1.2.3`. The pipeline runs all checks, then publishes the signed APK with a `latest.json`, which the installed apps check, and the website on GitHub Pages. The DMG is added to the same release as soon as GitHub has a free Mac, which can take hours; until then Mac apps do not see the new version.
+**Release:** push a tag such as `v1.2.3`. The pipeline runs all checks, then publishes the signed APK and the Linux files with a `latest.json`, which the installed apps check, and the website on GitHub Pages. The DMG is added to the same release as soon as GitHub has a free Mac, which can take hours; until then Mac apps do not see the new version.
 
 APKs are signed with `scripts/sign-apk.sh`. `signing/lineage.bin` proves that the release key replaces the first debug key, so early installs can be updated. It holds no secret.
 

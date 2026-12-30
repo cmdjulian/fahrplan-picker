@@ -117,6 +117,80 @@ test('watching to the end ticks a talk off', async ({app, page}) => {
   await expect(page.locator('#later')).toContainText('Watched (1)');
 });
 
+test('a video that was begun says so, and asks where to go on', async ({app, page}) => {
+  after(app);
+  await media(page, [first.guid, second.guid]);
+  await page.addInitScript(g => localStorage.setItem('fp-heard', JSON.stringify({[g]: [754, 2400]})), second.guid);
+  await app.open('later');
+  const later = page.locator('#later');
+  await expect(later).toContainText('Begun (1)');
+  await expect(later).toContainText('Ready to watch (1)');
+  await expect(later.locator('.begun')).toContainText('Begun, 12:34 of 40:00');
+  await expect(later.locator('.begun .pie')).toHaveCount(1);
+  for (const [name, start] of [['Continue at 12:34', 754], ['From the start', 0]]) {
+    await later.locator(`[data-watch="${second.guid}"]`).click();
+    const video = page.locator('#dlg video');
+    await video.evaluate(v => {v.play = () => {v.asked = true; return Promise.resolve()}});
+    await page.locator('#dlg .again').getByRole('button', {name}).click();
+    await expect(page.locator('#dlg .again')).toHaveCount(0);
+    expect(await video.evaluate(v => {
+      Object.defineProperties(v, {duration: {value: 2400}, currentTime: {value: 0, writable: true}});
+      v.dispatchEvent(new Event('loadedmetadata'));
+      return [v.asked, v.currentTime];
+    })).toEqual([true, start]);
+    await page.keyboard.press('Escape');
+  }
+  await later.locator(`[data-watch="${first.guid}"]`).click();
+  await expect(page.locator('#dlg video')).toBeVisible();
+  await expect(page.locator('#dlg .again')).toHaveCount(0);
+});
+
+test('the list behind follows when a video was begun', async ({app, page}) => {
+  after(app);
+  await media(page, [first.guid]);
+  await app.open('later');
+  await page.locator(`#later [data-watch="${first.guid}"]`).click();
+  await page.locator('#dlg video').evaluate(v => {
+    Object.defineProperties(v, {duration: {value: 1000}, currentTime: {value: 500, writable: true}});
+    v.dispatchEvent(new Event('pause'));
+  });
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#later')).toContainText('Begun (1)');
+});
+
+test('the mouse brings the buttons of a running video back in the Mac app', async ({app, page}) => {
+  after(app);
+  await media(page, [first.guid]);
+  await app.open('later');
+  await page.locator(`#later [data-watch="${first.guid}"]`).click();
+  const seen = await page.locator('#dlg video').evaluate(async v => {
+    const log = [], {x, y, width, height} = v.getBoundingClientRect(), move = () => self.hoverAt(x + width / 2, y + height / 2);
+    new MutationObserver(() => log.push(v.controls)).observe(v, {attributes: true, attributeFilter: ['controls']});
+    move();
+    await new Promise(ok => {setTimeout(ok, 200)});
+    log.push('paused');
+    Object.defineProperty(v, 'paused', {value: false});
+    await new Promise(ok => {setTimeout(ok, 4300)});
+    for (let i = 0; i < 5; i++) move();
+    await new Promise(ok => {setTimeout(ok, 200)});
+    return log;
+  });
+  expect(seen).toEqual(['paused', false, true]);
+});
+
+test('the page behind an open window does not scroll', async ({app, page}) => {
+  await app.open('calendar');
+  await app.X('g=>showTalk(g)', first.guid);
+  const places = () => page.evaluate(() => [scrollY, ...[...document.querySelectorAll('main>section')].map(s => s.scrollTop)].join());
+  const before = await places();
+  await page.mouse.move(5, 400);
+  await page.mouse.wheel(0, 600);
+  await page.waitForTimeout(300);
+  expect(await places()).toBe(before);
+  await page.keyboard.press('Escape');
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY)).not.toBe('hidden');
+});
+
 test('"Watch later" is only for talks that are recorded', async ({app, page}) => {
   await app.open();
   await app.X('g=>showTalk(g)', first.guid);
@@ -147,6 +221,22 @@ test.describe('after the last talk', () => {
     await expect(wrap).toContainText(first.title);
     await expect(page.locator('#now')).not.toContainText('Nothing planned');
     await expect(page.locator('#now [data-watch]')).toHaveCount(1);
+  });
+
+  test('the numbers can be shared as a picture, with or without the talks', async ({app, page}) => {
+    after(app);
+    await app.open();
+    await page.locator('#wrapshare').click();
+    const picture = page.locator('#dlg .pic'), look = () => picture.evaluate(i => i.decode().then(() => [i.naturalWidth, i.src]));
+    await expect(picture).toBeVisible();
+    const [width, full] = await look();
+    expect(width).toBe(1080);
+    await page.locator('#pictalks').click();
+    await expect(page.locator('#pictalks')).toHaveAttribute('aria-pressed', 'false');
+    expect((await look())[1]).not.toBe(full);
+    const saved = page.waitForEvent('download');
+    await page.locator('#picsave').click();
+    expect((await saved).suggestedFilename()).toMatch(/^my-.+\.png$/);
   });
 });
 

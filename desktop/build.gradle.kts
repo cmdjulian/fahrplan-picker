@@ -49,9 +49,9 @@ compose.desktop {
         providers.gradleProperty("appArgs").orNull?.let { jvmArgs += it.split(' ') }
         nativeDistributions {
             targetFormats(TargetFormat.Dmg)
-            packageName = "40C3 Talk Picker"
+            packageName = if (System.getProperty("os.name") == "Linux") "talk-picker" else "40C3 Talk Picker"
             packageVersion = appVersion
-            modules("jdk.httpserver")
+            modules("jdk.httpserver", "java.net.http")
             macOS {
                 bundleID = "dev.cmdjulian.fahrplan"
                 iconFile = file("icon/icon.icns")

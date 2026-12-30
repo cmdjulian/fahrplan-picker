@@ -1,7 +1,8 @@
-"""The requests of smoke-mac.sh to the Mac app, and the small update feed it runs against."""
+"""The requests of smoke-desktop.sh to the app, and the small update feed it runs against."""
 import http.server
 import json
 import os
+import subprocess
 import sys
 import time
 import urllib.request
@@ -47,7 +48,7 @@ def feed(port_file):
     class Handler(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
             entry = {'name': 'test.dmg', 'size': 1, 'sha256': '0' * 64}
-            body = json.dumps({'version': NEWEST, 'notes': '', 'apk': entry, 'dmg': entry}).encode()
+            body = json.dumps({'version': NEWEST, 'notes': '', **dict.fromkeys(('dmg', 'deb-amd64', 'deb-arm64', 'appimage-amd64', 'appimage-arm64'), entry)}).encode()
             self.send_response(200 if self.path == '/latest/download/latest.json' else 404)
             self.send_header('Content-Length', str(len(body)))
             self.end_headers()
@@ -73,6 +74,17 @@ def answers(url, version, pid):
 def page(url, pid):
     """The page asks for updates at the end of its start, after it has drawn the schedule. Nothing else does."""
     wait('the page asks for updates', int(pid), lambda: json.loads(request(url + '/app'))['update'].get('latest') == NEWEST)
+
+
+def visible(picture, pid):
+    """An empty window has some twenty colours, the page has many hundreds."""
+    def colours():
+        data = subprocess.run(['grim', '-t', 'ppm', '-'], check=True, capture_output=True).stdout
+        return len({data[i:i + 3] for i in range(len(data) % 3, len(data), 3)})
+    try:
+        wait('the window shows the page', int(pid), lambda: colours() > 300, 30)
+    finally:
+        subprocess.run(['grim', picture], check=False)
 
 
 def write(url):

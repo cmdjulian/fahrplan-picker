@@ -6,6 +6,7 @@ import android.app.Activity
 import android.app.NotificationManager
 import android.appwidget.AppWidgetManager
 import android.content.ActivityNotFoundException
+import android.content.ClipData
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.ActivityInfo
@@ -14,6 +15,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.util.Base64
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
@@ -179,6 +181,14 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun share(title: String, text: String) = runOnUiThread {
             startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TITLE, title).putExtra(Intent.EXTRA_TEXT, text), null))
+        }
+
+        @JavascriptInterface
+        fun sharePicture(data: String) {
+            val uri = Pictures.keep(this@MainActivity, Base64.decode(data, Base64.DEFAULT))
+            val send = Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            send.clipData = ClipData.newRawUri(null, uri)
+            runOnUiThread { startActivity(Intent.createChooser(send, null)) }
         }
 
         /** Lets the user choose where the file goes. */

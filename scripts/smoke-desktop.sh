@@ -1,29 +1,35 @@
 #!/usr/bin/env bash
-# Checks that the finished Mac app starts, that its page runs inside the window, and that a plan survives a restart.
-# Usage: scripts/smoke-mac.sh "40C3 Talk Picker.app" or file.dmg
+# Checks that the finished app for Mac or Linux starts, that its page runs inside the window, and that a plan survives a restart.
+# Usage: scripts/smoke-desktop.sh "40C3 Talk Picker.app" or file.dmg or file.AppImage or /usr/bin/talk-picker
+# On Linux run it with scripts/linux-screen.sh, and set SMOKE_VERSION.
 #
 # Opens the app's window three times for some seconds. The app gets its own port, data folder and home folder, so it runs
 # next to an installed one and does not touch its picks. Logs go to SMOKE_OUT, or to a new temporary folder.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
-given="${1:?Usage: $0 app-or-dmg}"
+given="${1:?Usage: $0 app}"
 [[ -e "$given" ]] || { echo "There is no $given." >&2; exit 2; }
 out="${SMOKE_OUT:-$(mktemp -d)}"
 mkdir -p "$out"
 work="$(cd "$(mktemp -d)" && pwd -P)"
 app_pid=
 feed_pid=
+group=
+[[ "$(uname)" != Linux ]] || group=setsid
 mounted=false
 
-say() { echo "[mac] $*"; }
-fail() { echo "[mac] FAILED: $*" >&2; exit 1; }
-check() { python3 "$here/smoke-mac.py" "$@"; }
+say() { echo "[desktop] $*"; }
+fail() { echo "[desktop] FAILED: $*" >&2; exit 1; }
+check() { python3 "$here/smoke-desktop.py" "$@"; }
 
 stop() {
   [[ -n "$app_pid" ]] || return 0
-  kill "$app_pid" 2>/dev/null || true
-  for _ in $(seq 20); do kill -0 "$app_pid" 2>/dev/null || break; sleep 0.5; done
-  kill -9 "$app_pid" 2>/dev/null || true
+  # On Linux the whole group, because an AppImage can be a small program that starts the app.
+  local all="$app_pid"
+  [[ "$(uname)" != Linux ]] || all="-$app_pid"
+  kill -- "$all" 2>/dev/null || true
+  for _ in $(seq 20); do kill -0 -- "$all" 2>/dev/null || break; sleep 0.5; done
+  kill -9 -- "$all" 2>/dev/null || true
   wait "$app_pid" 2>/dev/null || true
   app_pid=
 }
@@ -37,12 +43,15 @@ finish() {
   [[ "$mounted" = false ]] || hdiutil detach "$work/dmg" -quiet || hdiutil detach "$work/dmg" -force -quiet
   if [[ $status != 0 ]]; then for log in "$out"/app-*.log; do echo "--- $log" >&2; tail -30 "$log" >&2; done; fi
   rm -rf "$work"
-  echo "[mac] Logs: $out"
+  echo "[desktop] Logs: $out"
   exit $status
 }
 trap finish EXIT
 
-if [[ "$given" = *.dmg ]]; then
+if [[ "$(uname)" = Linux ]]; then
+  binary="$(cd "$(dirname "$given")" && pwd)/$(basename "$given")"
+  version="${SMOKE_VERSION:?the version the app should have}"
+elif [[ "$given" = *.dmg ]]; then
   mkdir "$work/dmg"
   hdiutil attach "$given" -nobrowse -readonly -noautoopen -mountpoint "$work/dmg" -quiet
   mounted=true
@@ -51,8 +60,10 @@ if [[ "$given" = *.dmg ]]; then
 else
   bundle="$(cd "$given" && pwd)"
 fi
-binary="$bundle/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$bundle/Contents/Info.plist")"
-version="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$bundle/Contents/Info.plist")"
+if [[ "$(uname)" != Linux ]]; then
+  binary="$bundle/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$bundle/Contents/Info.plist")"
+  version="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$bundle/Contents/Info.plist")"
+fi
 
 mkdir "$work/data" "$work/home"
 port="$(python3 -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')"
@@ -70,10 +81,12 @@ start() { # number of the start
   # The proxy does not exist, so the app cannot load a newer schedule. When one arrives, the page saves its own state again,
   # which would replace the plan that this test writes behind its back.
   local options="-Dfahrplan.home=$work/data -Dfahrplan.port=$port -Dfahrplan.updates=$feed -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=1"
-  (cd "$work" && CFFIXED_USER_HOME="$work/home" JAVA_TOOL_OPTIONS="$options" exec "$binary") > "$log" 2>&1 &
+  (cd "$work" && CFFIXED_USER_HOME="$work/home" XDG_DATA_HOME="$work/home/data" XDG_CACHE_HOME="$work/home/cache" TALK_PICKER_NO_MENU=1 JAVA_TOOL_OPTIONS="$options" exec ${group:+"$group"} "$binary") > "$log" 2>&1 &
   app_pid=$!
   check answers "$url" "$version" "$app_pid" || fail "The app does not answer as it should."
   check page "$url" "$app_pid" || fail "The app answers, but its page does not run in the window."
+  # On Linux the page can run and still not be visible.
+  if [[ "$(uname)" = Linux ]]; then check visible "$out/window-$1.png" "$app_pid" || fail "The page runs, but the window does not show it."; fi
 }
 
 healthy() {

@@ -157,6 +157,21 @@ class ServerTest {
     }
 
     @Test
+    fun `a second start gives its link to the running app`() {
+        assertTrue(handOver("talkpicker://talk/40c3-1234abcd", port))
+        assertEquals("40c3-1234abcd", JSONObject(ask("GET", "/app").body).getString("link"))
+        assertFalse(handOver("https://example.org/40c3-1234abcd", port))
+        assertFalse(handOver("talkpicker://talk/nonsense", port))
+        assertFalse(handOver("not a link", port))
+    }
+
+    @Test
+    fun `a picture is saved under a plain name only`() {
+        for (name in listOf("../my-40c3.png", "my-40c3.sh", "")) assertEquals(500, app("savePicture", name, "AAAA").status)
+        assertEquals(500, app("savePicture", "my-40c3.png", "this is no picture").status)
+    }
+
+    @Test
     fun `picks based on an outdated version are refused`() {
         assertEquals(204, put(plan(3, at = 1000), was = 0))
         assertEquals(204, put(plan(2, at = 2000), was = 1000))

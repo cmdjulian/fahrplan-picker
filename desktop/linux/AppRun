@@ -1,0 +1,22 @@
+#!/bin/sh
+# Starts the app from inside the AppImage.
+here="$(dirname "$(readlink -f "$0")")"
+if ! ldconfig -p 2>/dev/null | grep -q libwebkit2gtk-4.1.so.0 && [ -z "$(find /usr/lib /usr/lib64 /lib -name 'libwebkit2gtk-4.1.so.0' 2>/dev/null | head -n 1)" ]; then
+  message="The talk picker needs WebKitGTK 4.1. Please install it: libwebkit2gtk-4.1-0 (Debian, Ubuntu), webkit2gtk4.1 (Fedora) or webkit2gtk-4.1 (Arch)."
+  echo "$message" >&2
+  command -v notify-send > /dev/null && notify-send "Talk picker" "$message"
+  exit 1
+fi
+# Links to shared talks and the entry in the menu lead to this file. It is written again when the file has moved.
+if [ -n "$APPIMAGE" ] && [ -z "$TALK_PICKER_NO_MENU" ]; then
+  data="${XDG_DATA_HOME:-$HOME/.local/share}"
+  entry="$data/applications/talk-picker-appimage.desktop"
+  if ! grep -qsF "Exec=\"$APPIMAGE\" %u" "$entry"; then
+    mkdir -p "$data/applications" "$data/icons/hicolor/256x256/apps"
+    cp "$here/talk-picker.png" "$data/icons/hicolor/256x256/apps/talk-picker.png"
+    sed "s|^Exec=.*|Exec=\"$APPIMAGE\" %u|" "$here/talk-picker.desktop" > "$entry"
+    command -v update-desktop-database > /dev/null && update-desktop-database "$data/applications" 2> /dev/null
+    command -v xdg-mime > /dev/null && xdg-mime default talk-picker-appimage.desktop x-scheme-handler/talkpicker 2> /dev/null
+  fi
+fi
+exec "$here/app/bin/talk-picker" "$@"
