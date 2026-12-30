@@ -163,3 +163,19 @@ test('a talk says why there is no recording', async ({app, page}) => {
   await app.X('g=>showTalk(g)', first.guid);
   await expect(page.locator('#dlg')).toContainText('some hours after the talk');
 });
+
+test('a talk can be taken off the list, also one that was too full, and brought back', async ({app, page}) => {
+  await media(page, [first.guid, second.guid]);
+  after(app);
+  await app.open('later');
+  await app.X("g=>mark(g,'full',true)", second.guid);
+  await expect(page.locator('#later')).toContainText('Ready to watch (2)');
+  for (const [t, left] of [[second, 'Ready to watch (1)'], [first, 'Nothing to watch later']]) {
+    await page.locator(`#later [data-bin="${t.guid}"]`).click();
+    await expect(page.locator('#later')).toContainText(left);
+  }
+  await expect.poll(() => app.server.picks().picks).toEqual({});
+  expect(app.server.picks().done[second.guid], 'that it was full is still known').toBe('full');
+  await page.locator('#undo').click();
+  await expect(page.locator('#later')).toContainText('Ready to watch (1)');
+});
