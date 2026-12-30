@@ -540,3 +540,16 @@ test('the icons of a window stay in sight on a computer, and at the top of the t
     expect(c.y + c.height > d.y, options.isMobile ? 'phone' : 'computer').toBe(stays);
   }
 });
+
+test('Pick talks has no button for the video, the window of the talk has the player', async ({app, page}) => {
+  after(app);
+  await media(page, [first.guid]);
+  await page.addInitScript(g => { localStorage['fp-heard'] = JSON.stringify({[g]: [754, 2400]}); }, first.guid);
+  await app.open('pick');
+  await app.X("g=>{const t=get(g);pos={day:t.day,round:days.find(d=>d.date===t.day).rounds.findIndex(r=>r.includes(t)),cur:g};render()}", first.guid);
+  await expect.poll(() => app.X('g=>hasVideo(get(g))', first.guid)).toBeTruthy();
+  await expect(page.locator('#detail h3')).toHaveText(first.title);
+  await expect(page.locator('#detail [data-watch]')).toHaveCount(0);
+  await app.X('g=>showTalk(g)', first.guid);
+  await expect(page.locator('#dlg').getByRole('button', {name: 'Continue at 12:34'})).toBeVisible();
+});

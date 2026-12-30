@@ -639,7 +639,8 @@ setInterval(()=>{if(!document.hidden)askVideos()},MIN);
 // The place of the recording at a talk, or why there is none. It is drawn again when the list of videos changes.
 function videoBox(t,win){
   const T=Date.now(),say=x=>`<div class="film" data-film="${esc(t.guid)}" ${win?'data-win="1"':''}>${x}</div>`;
-  if(hasVideo(t)){const h=heard[t.guid];return say(win?'<div class="screen"></div>':`<button class="main" data-watch="${esc(t.guid)}">${PLAY}${seenAll(t.guid)||watched(t.guid)?'Watch again':begun(t.guid)?`Continue at ${time(h[0])}`:'Watch the recording'}</button>`)}
+  // Talk Picker is for choosing, so only the window of a talk has the player.
+  if(hasVideo(t))return say(win?'<div class="screen"></div>':'');
   if(t.shop)return say('');
   return say(`<p class="dim">${t.norec?'This talk is not recorded.':t.end>T?'The recording comes some hours after the talk.':videosKnown?'There is no recording yet. It shows up here by itself.':'It is not known yet whether there is a recording.'}</p>`);
 }
