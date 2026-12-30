@@ -3,7 +3,11 @@ import {expect, test} from './harness.js';
 
 test.use({inner: true});
 const round = app => app.X('()=>pos.round');
-const centre = async (page, i) => {const b = await page.locator(`#rounds [data-round="${i}"]`).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]};
+// In one step, because the page may draw the line again at any time.
+const centre = (page, i) => page.evaluate(n => {
+  const b = document.querySelector(`#rounds [data-round="${n}"]`).getBoundingClientRect();
+  return [b.x + b.width / 2, b.y + b.height / 2];
+}, i);
 
 test('the mouse goes along the line, and the talks follow', async ({app, page}) => {
   await app.open('pick');
@@ -74,4 +78,14 @@ test('a card says what it overlaps in another group', async ({app, page}) => {
   for (const guid of pair.rest) await expect(page.locator(`[data-slot="${guid}"] .over-note`)).toHaveCount(0);
   await app.X('()=>goRound(pos.round-1)');
   await expect(page.locator('.over-note'), 'within a group it is clear anyway').toHaveCount(0);
+});
+
+for (const width of [320, 360, 412, 1200]) test(`the bubble holds its text and stays in sight at every dot: ${width} px`, async ({newApp}) => {
+  const app = await newApp({viewport: {width, height: 800}, hasTouch: width < 800, isMobile: width < 800});
+  await app.open('pick');
+  const wrong = await app.X(`()=>{const bad=[];for(const d of days){pos={day:d.date,round:0,cur:null};pickView();for(let i=0;i<d.rounds.length;i++){peek=i;dayLine(d);
+    const o=document.querySelector('#rounds output'),b=o.getBoundingClientRect(),t=o.querySelector('b').getBoundingClientRect(),top=innerWidth<821?document.getElementById('pick').getBoundingClientRect().top:0;
+    if(t.left<b.left+4||t.right>b.right-4||b.left<0||b.right>innerWidth||b.top<top)bad.push([d.date,i,o.textContent,Math.round(b.left),Math.round(b.right),Math.round(b.top-top),Math.round(t.width)].join(' '))}}
+    peek=null;pickView();return bad}`);
+  expect(wrong).toEqual([]);
 });
