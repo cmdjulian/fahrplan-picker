@@ -89,6 +89,7 @@ button,.btn,.line b{overflow-wrap:anywhere}
 .ev.later{background:color-mix(in srgb,var(--c) 38%,#001300)}.ev .flag{position:absolute;top:0;right:7px;width:13px;height:19px;fill:#fff}.ev.later>span{padding-right:20px}
 /* One sticky line without height. Sticky floats made Firefox draw the title and a running video apart from each other while scrolling. */
 #dlg .top{position:sticky;top:0;z-index:3;height:0;display:flex;justify-content:flex-end;gap:2px}#dlg .top button{width:42px;height:42px;min-height:42px;flex:none;padding:0;margin:-8px 0 0;border:0;border-radius:50%;background:var(--panel);color:var(--dim)}#dlg .top button:last-child{margin-right:-8px}#dlg .top svg{width:24px;height:24px;margin:auto;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#dlg .top :disabled{opacity:.4}#dlg .top .corner .b{fill:currentColor}#dlg .top [aria-pressed=true]{color:var(--hot)}#dlg .top button.over{color:var(--ink);background:#1a4220}/* The title starts next to the icons and has the whole width below them. */
+.ask{display:grid;gap:9px;justify-items:start;margin:18px 0}.ask>b{font-size:17px}.ask>*{margin:0}.seg{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}.seg button{border:0;border-radius:0;min-height:46px;padding:0 18px;background:none}.seg button+button{border-left:2px solid var(--line)}.seg button[aria-pressed=true]{background:var(--hot);color:#001300}.link{min-height:36px;padding:0;border:0;background:none;color:inherit;font-weight:400;text-decoration:underline;text-decoration-color:var(--line);text-decoration-thickness:2px;text-underline-offset:5px}.link.over{background:none;color:inherit;text-decoration-color:currentColor}#dlg .top [hidden]{display:none}
 /* A phone has its own way back, so there the icons stay at the top of the page and do not cover the text. */
 @media(hover:none) and (pointer:coarse){#dlg .top{position:relative}}
 #dlg .top~h3::before{content:"";float:right;width:var(--icons,40px);height:32px}#dlg .x.over{color:var(--ink);background:#1a4220}#dlg .x svg{display:block;width:22px;height:22px;margin:auto;fill:none;stroke:currentColor;stroke-width:2.500;stroke-linecap:round}
@@ -514,7 +515,7 @@ function lunch(){
 }
 function showTalk(g){
   const t=get(g);if(!t)return;if(t.shop)return openShop(g);const other=talks.filter(o=>o.day===t.day&&overlap(o,t));
-  $('dlg').innerHTML=`${shareBtn(t)}<h3>${esc(t.title)}</h3>${where(t)}${videoBox(t,true)}${picks[t.guid]==='go'&&!done[t.guid]?leaveNote(t):''}<p class="dim">${esc([lang(t),t.who].filter(Boolean).join(', '))}</p><p>${tier(t)}</p>${about(t,'window')}${t.n?.why?`<p class="dim">${esc(t.n.why)}</p>`:''}<div class="row">${acts(t)}</div>${other.length?`<p><b>At the same time</b></p><div class="alts">${other.map(o=>`<button data-alt="${esc(o.guid)}" style="--c:${o.color}">${esc(o.title)}<br><span class="dim">${esc([o.at,o.room,{go:"I'll go",later:'Watch later'}[picks[o.guid]]].filter(Boolean).join(', '))}</span></button>`).join('')}</div>`:''}`;
+  $('dlg').innerHTML=`${shareBtn(t)}<h3>${esc(t.title)}</h3>${where(t)}${videoBox(t,true)}${ask(t)}<p class="dim">${esc([lang(t),t.who].filter(Boolean).join(', '))}</p><p>${tier(t)}</p>${about(t,'window')}${t.n?.why?`<p class="dim">${esc(t.n.why)}</p>`:''}${other.length?`<p><b>At the same time</b></p><div class="alts">${other.map(o=>`<button data-alt="${esc(o.guid)}" style="--c:${o.color}">${esc(o.title)}<br><span class="dim">${esc([o.at,o.room,{go:"I'll go",later:'Watch later'}[picks[o.guid]]].filter(Boolean).join(', '))}</span></button>`).join('')}</div>`:''}`;
   $('dlg').scrollTop=0;
   if(!$('dlg').open)$('dlg').showModal();
   if(hasVideo(t))playVideo(g);
@@ -522,9 +523,9 @@ function showTalk(g){
 // They are there before the video is, so that the title does not move when it comes.
 function videoIcons(g){
   const top=$('dlg').querySelector('.top');if(!top)return;
-  if(!top.querySelector('[data-shrink]'))top.insertAdjacentHTML('afterbegin',`${was(g)?'':`<button data-seen="${esc(g)}" aria-pressed="${watched(g)}" aria-label="Watched" title="Watched">${CHECK}</button>`}<button data-shrink aria-label="Small player" title="Small player">${CORNER}</button>`);
+  if(!top.querySelector('[data-shrink]'))top.insertAdjacentHTML('afterbegin',`<button data-seen="${esc(g)}" aria-pressed="${watched(g)}" aria-label="Watched" title="Watched" ${was(g)?'hidden':''}>${CHECK}</button><button data-shrink aria-label="Small player" title="Small player">${CORNER}</button>`);
   top.querySelector('[data-shrink]').disabled=!film;fitTop()}
-const fitTop=()=>$('dlg').style.setProperty('--icons',$('dlg').querySelector('.top').children.length*44-2+'px');
+const fitTop=()=>$('dlg').style.setProperty('--icons',$('dlg').querySelectorAll('.top>:not([hidden])').length*44-2+'px');
 // Every window gets the same small cross in its corner.
 new MutationObserver(()=>{if($('dlg').querySelector('.x'))return;const b=document.createElement('button');b.className='x';b.dataset.close='';b.setAttribute('aria-label','Close');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';if(film&&!film.isConnected)stopVideo();const s=$('dlg').querySelector('.share'),top=document.createElement('div');top.className='top';top.append(...s?[s,b]:[b]);$('dlg').prepend(top);const g=$('dlg').querySelector('[data-win]')?.dataset.film;if(g&&hasVideo(get(g)))videoIcons(g);fitTop()}).observe($('dlg'),{childList:true});
 function breakForm(i,start,len){
@@ -880,6 +881,20 @@ addEventListener('pointerdown',e=>{next=beside(e)},true);
 addEventListener('click',e=>{if(next&&beside(e)){e.preventDefault();e.stopPropagation();$('dlg').close()}next=false},true)}
 const acts=(t,card)=>`<button data-act="go" data-g="${esc(t.guid)}" aria-pressed="${picks[t.guid]==='go'}">I'll go</button><button data-act="later" data-g="${esc(t.guid)}" aria-pressed="${picks[t.guid]==='later'}">${laterName(t)}</button>${card?'':sheet(t)}`;
 const shareBtn=t=>canShare()?`<button class="share" data-share="${esc(t.guid)}" aria-label="Share" title="Share">${SHARE}<svg class="pin ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 12.500l5 5L19.500 7"/></svg></button>`:'';
+// The question in the window of a talk: before it whether to go, after it whether the person was there.
+function ask(t){
+  const g=t.guid,T=Date.now(),past=t.end<=T,live=!past&&t.start<=T,later=laterName(t),m=picks[g]==='go'&&!past&&!done[g]?clashes(t):[],
+    plan=[['act','go',"I'll go",picks[g]==='go'],['act','later',later,picks[g]==='later']],there=(yes,no)=>[['been','yes',yes,was(g)],...(no?[['been','no','Missed it',done[g]==='no']]:[]),['been','full','Too full',done[g]==='full']],
+    [title,l]=past?['Were you there?',there('Yes',1)]:live?['Are you there?',there("I'm here")]:[t.shop?'Do you want to go?':'Do you want to see it?',plan];
+  const notes=[past&&was(g)&&`<button class="link" data-sheet="${esc(g)}">${rated(g).mood?'Change my rating':`Rate this ${t.shop?'workshop':'talk'}`}</button>`,
+    (past||live)&&!was(g)&&(!t.shop||picks[g]==='later')&&`${picks[g]==='later'?`<span class="dim">On your ${later} list.</span> `:''}<button class="link" data-act="later" data-g="${esc(g)}">${picks[g]==='later'?'Take it off':`Add to ${later}`}</button>`,
+    m.length&&`<span class="why">Overlaps ${esc(few(m,n=>`“${n}”`))} in your plan.</span>`].filter(Boolean);
+  return `<div class="ask" data-ask="${esc(g)}"><b id="asked">${title}</b><div class="seg" role="group" aria-labelledby="asked">${l.map(([k,v,name,on])=>`<button data-${k}="${v}" data-g="${esc(g)}" aria-pressed="${on}">${name}</button>`).join('')}</div>${notes.map(x=>`<div>${x}</div>`).join('')}${picks[g]==='go'&&!done[g]&&!past?leaveNote(t):''}</div>`}
+// The window stays open after an answer, only the question is drawn again.
+function answered(g){
+  const box=$('dlg').querySelector('.ask'),t=get(g);if(!box||!t)return;const f=document.activeElement?.dataset||{},key=f.act?`[data-act="${f.act}"]`:f.been?`[data-been="${f.been}"]`:'';
+  box.outerHTML=ask(t);if(key)$('dlg').querySelector('.ask '+key)?.focus({preventScroll:true});
+  const seen=$('dlg').querySelector('.top [data-seen]');if(seen){seen.hidden=was(g);fitTop()}}
 const been=t=>[['yes',"I'm here"],['full','Too full']].map(([v,l])=>`<button data-been="${v}" data-g="${esc(t.guid)}" aria-pressed="${v==='yes'?was(t.guid):done[t.guid]===v}">${l}</button>`).join('');
 const moods=(t,big)=>`<div class="moods ${big?'big':''}">${Object.entries(MOODS).map(([m,l])=>`<button data-mood="${m}" data-g="${esc(t.guid)}" aria-pressed="${rated(t.guid).mood===m}" ${big?'':`aria-label="${l}" title="${l}"`}>${face(m)}${big?l:''}</button>`).join('')}</div>`;
 const sheet=t=>t.start>Date.now()?'':t.end>Date.now()?been(t):`<button data-sheet="${esc(t.guid)}">${was(t.guid)?'Change my rating':'How was it?'}</button>`;
@@ -1035,7 +1050,7 @@ $('workshops').addEventListener('toggle',e=>{if(e.target.dataset?.fold)folds.sho
 const planned=t=>openEnd(t)?null:days.flatMap(d=>agenda(d.date)).find(x=>x.t!==t&&!(x.t&&(out(x.t.guid)||openEnd(x.t)))&&overlap(x,t));
 function openShop(g){
   const t=shops.find(x=>x.guid===g);if(!t)return;const h=planned(t);
-  $('dlg').innerHTML=`${shareBtn(t)}<h3>${esc(t.title)}</h3>${where(t)}${videoBox(t,true)}<p class="dim">${esc(['Workshop',openEnd(t)?'open for hours, drop by any time':'',lang(t),t.who].filter(Boolean).join(', '))}</p>${h?`<p class="why">Overlaps “${esc(h.t?h.t.title:h.b.label||'Break')}” in your plan.</p>`:''}<div class="row">${acts(t)}</div>${about(t,'shop')}<div class="row">${t.url?`<a href="${esc(t.url)}" target="_blank" rel="noopener">Open in the congress hub</a>`:''}</div>`;
+  $('dlg').innerHTML=`${shareBtn(t)}<h3>${esc(t.title)}</h3>${where(t)}${videoBox(t,true)}${ask(t)}<p class="dim">${esc(['Workshop',openEnd(t)?'open for hours, drop by any time':'',lang(t),t.who].filter(Boolean).join(', '))}</p>${h&&picks[t.guid]!=='go'?`<p class="why">Overlaps “${esc(h.t?h.t.title:h.b.label||'Break')}” in your plan.</p>`:''}${about(t,'shop')}<div class="row">${t.url?`<a href="${esc(t.url)}" target="_blank" rel="noopener">Open in the congress hub</a>`:''}</div>`;
   $('dlg').scrollTop=0;if(!$('dlg').open)$('dlg').showModal();
   if(hasVideo(t))playVideo(g);
 }
@@ -1302,6 +1317,7 @@ document.addEventListener('click',async e=>{
   if(d.free){if($('dlg').open)$('dlg').close();if(d.date&&d.date!==pos.day){pos.day=d.date;pos.round=0;pos.cur=null;save()}breakForm(-1,+d.free,Math.min(60,Math.floor((+d.end-d.free)/MIN)));return}
   if(b.closest('#dlg')&&!b.closest('.daylist')){
     if(d.alt){showTalk(d.alt);return}
+    if(b.closest('.ask')&&(d.act||d.been)){if(d.act)choose(d.g,d.act);else mark(d.g,d.been);answered(d.g);return}
     if(d.view||d.sug||b.id==='lunch'||b.id==='addbreak'){$('dlg').close();if(d.view)go(d.view);else if(d.sug)suggest();else if(b.id==='lunch')lunch();else breakForm(-1);return}
     if(b.id==='newsok'||b.id==='newsclash'||d.peek){store.set('news',{...store.get('news',{}),seen:true});$('dlg').close();if(d.peek)showTalk(d.peek);if(b.id==='newsclash')go('conflicts');return}
 if(d.act)choose(d.g,d.act);if(d.unbreak!==undefined){const before=snap(),q=day().date;breaks={...breaks,[q]:breaksOn(q).filter((_,i)=>i!==+d.unbreak)};save();render();toast('Break removed.',before)}

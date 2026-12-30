@@ -102,7 +102,7 @@ test('the settings lead to the whole plan, where every entry can be opened', asy
   const title = await lines.nth(2).locator('b').first().textContent();
   await lines.nth(2).click();
   await expect(page.locator('#dlg h3')).toContainText(title);
-  await expect(page.locator('#dlg [data-act=go]')).toBeVisible();
+  await expect(page.locator('#dlg .ask .seg')).toBeVisible();
 });
 
 test('the conflicts on Today lead to a suggestion', async ({app, page}) => {

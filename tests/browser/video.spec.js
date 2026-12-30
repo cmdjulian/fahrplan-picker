@@ -300,10 +300,11 @@ test('the page behind an open window does not scroll', async ({app, page}) => {
 test('"Watch later" is only for talks that are recorded', async ({app, page}) => {
   await app.open();
   await app.X('g=>showTalk(g)', first.guid);
-  await expect(page.locator('#dlg').getByRole('button', {name: 'Watch later'})).toBeVisible();
+  const ask = page.locator('#dlg .ask');
+  await expect(ask).toContainText('Watch later');
   await app.X('g=>showTalk(g)', secret.guid);
-  await expect(page.locator('#dlg').getByRole('button', {name: 'Watch later'})).toHaveCount(0);
-  await expect(page.locator('#dlg').getByRole('button', {name: 'Maybe'})).toBeVisible();
+  await expect(ask).toContainText('Maybe');
+  await expect(ask).not.toContainText('Watch later');
 });
 
 test.describe('after the last talk', () => {
