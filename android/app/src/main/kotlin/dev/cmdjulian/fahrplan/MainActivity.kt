@@ -8,11 +8,17 @@ import android.appwidget.AppWidgetManager
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.View
+import android.view.ViewGroup
 import android.view.WindowInsets
+import android.view.WindowInsetsController
+import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -34,6 +40,8 @@ class MainActivity : Activity() {
     private val tellPicks: () -> Unit = { changed() }
     private var export: String? = null
     private var chosenFile: ValueCallback<Array<Uri>>? = null
+    private var film: View? = null
+    private var leaveFilm: WebChromeClient.CustomViewCallback? = null
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -53,6 +61,8 @@ class MainActivity : Activity() {
             setBackgroundColor(getColor(R.color.ground))
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
+            // A recording starts after its address was looked up, which is too late to count as part of the tap.
+            settings.mediaPlaybackRequiresUserGesture = false
             settings.allowFileAccess = false
             settings.allowContentAccess = false
             addJavascriptInterface(Phone(), "Phone")
@@ -116,6 +126,7 @@ class MainActivity : Activity() {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
+        leaveFilm?.let { return it.onCustomViewHidden() }
         // The page closes an open window or goes back to its first view.
         web.evaluateJavascript("!!self.pickerBack && pickerBack()") { closed ->
             if (closed != "true") moveTaskToBack(true)
@@ -321,6 +332,30 @@ class MainActivity : Activity() {
     }
 
     private inner class Chooser : WebChromeClient() {
+        /** A recording in full screen lies above the page. */
+        override fun onShowCustomView(view: View, callback: CustomViewCallback) {
+            if (film != null) return callback.onCustomViewHidden()
+            film = view
+            leaveFilm = callback
+            (window.decorView as ViewGroup).addView(view, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            view.setBackgroundColor(Color.BLACK)
+            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            if (Build.VERSION.SDK_INT >= 30) {
+                window.insetsController?.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                window.insetsController?.hide(WindowInsets.Type.systemBars())
+            }
+        }
+
+        override fun onHideCustomView() {
+            (window.decorView as ViewGroup).removeView(film ?: return)
+            film = null
+            leaveFilm = null
+            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            if (Build.VERSION.SDK_INT >= 30) window.insetsController?.show(WindowInsets.Type.systemBars())
+        }
+
         override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
             chosenFile?.onReceiveValue(null)
             chosenFile = callback

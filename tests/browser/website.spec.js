@@ -9,12 +9,12 @@ import {events, programme} from './data.js';
 
 const SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 const repo = path => readFileSync(new URL(`../../${path}`, import.meta.url));
-const TYPES = {html: 'text/html', js: 'text/javascript', json: 'application/json', css: 'text/css', woff2: 'font/woff2'};
+const TYPES = {html: 'text/html', js: 'text/javascript', json: 'application/json', css: 'text/css', woff2: 'font/woff2', webmanifest: 'application/manifest+json'};
 const guids = events(programme().schedule).map(e => e.guid);
 
 let site, address;
 test.beforeAll(async () => {
-  const files = {'index.html': repo('index.html'), 'web.js': repo('web/web.js'), 'sw.js': repo('web/sw.js'), 'icon.png': repo('web/icon.png'), 'icon-home.png': repo('web/icon-home.png')};
+  const files = {'index.html': repo('index.html'), 'web.js': repo('web/web.js'), 'sw.js': repo('web/sw.js'), 'icon.png': repo('web/icon.png'), 'icon-home.png': repo('web/icon-home.png'), 'app.webmanifest': repo('web/app.webmanifest')};
   for (const [name, json] of Object.entries(programme())) files[`${name}.json`] = JSON.stringify(json);
   // Under load WebKit lets a request past context.route now and then, and the real schedule would open a window over the page.
   files['event.json'] = JSON.stringify({...programme().event, schedule: 'http://127.0.0.1:9/schedule.json', workshops: 'http://127.0.0.1:9/workshops.json'});
@@ -310,4 +310,23 @@ test('Android without the app gets a link to it', async ({browser}) => {
   await loaded(page);
   await expect(page.getByRole('link', {name: 'Get the app'})).toHaveAttribute('href', 'https://github.com/cmdjulian/fahrplan-picker/releases/latest');
   await context.close();
+});
+
+test('the website offers the app only where it is installed', async ({browser}) => {
+  for (const apps of [[{platform: 'play', id: 'dev.cmdjulian.fahrplan'}], []]) {
+    const context = await browser.newContext({serviceWorkers: 'block'}), page = await context.newPage();
+    await context.route('https://**', route => route.abort());
+    await page.addInitScript(l => {navigator.getInstalledRelatedApps = async () => l}, apps);
+    await page.goto(address);
+    await loaded(page);
+    const open = page.getByRole('link', {name: 'Open it'});
+    if (apps.length) {
+      await expect(open).toHaveAttribute('href', /^intent:\/\/.*package=dev\.cmdjulian\.fahrplan;end$/);
+      await page.getByRole('button', {name: 'Stay here'}).click();
+      await page.reload();
+      await loaded(page);
+    }
+    await expect(open).toHaveCount(0);
+    await context.close();
+  }
 });

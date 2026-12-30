@@ -23,6 +23,14 @@ export function appLink(id) {
   // An iPad calls itself Macintosh too, but only there "standalone" exists. Macs can have a touchscreen by now.
   return /Macintosh/.test(navigator.userAgent) && !('standalone' in navigator) ? `talkpicker://talk/${id}` : null;
 }
+// Chrome on Android tells a website whether its app is installed, if both name each other: app.webmanifest and strings.xml.
+export async function findApp(show) {
+  const own = document.createElement('link');
+  own.rel = 'manifest'; own.href = 'app.webmanifest'; document.head.append(own);
+  if (!navigator.getInstalledRelatedApps || sessionStorage.getItem('stay')) return;
+  const [found] = await navigator.getInstalledRelatedApps().catch(() => []);
+  if (found) show(`intent://${location.host}${location.pathname}#Intent;scheme=https;package=${found.id};end`);
+}
 // Keeps a copy, so the page also starts without a connection.
 export const offline = () => { navigator.serviceWorker?.register('sw.js').catch(() => {}) };
 

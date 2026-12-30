@@ -1,0 +1,149 @@
+// Recordings from media.ccc.de, the list of talks to watch later, and the congress in numbers.
+import {events, expect, makePlan, programme, test} from './harness.js';
+
+const {schedule, workshops} = programme(), all = events(schedule), talks = all.filter(t => !t.do_not_record), shop = events(workshops)[2];
+const [first, second, third] = talks, secret = all.find(t => t.do_not_record), end = Math.max(...all.map(t => {const [h, m] = t.duration.split(':').map(Number); return Date.parse(t.date) + (h * 60 + m) * 60e3}));
+const plan = extra => ({...makePlan(), picks: {}, done: {}, accepted: {}, breaks: {}, ...extra});
+test.use({inner: true, plan: plan({picks: {[first.guid]: 'later', [second.guid]: 'later'}})});
+
+/** Stands in for media.ccc.de. The list can be changed while the page is open. */
+async function media(page, released, {files = true} = {}) {
+  const state = {released, asked: 0, down: false}, link = name => `https://cdn.media.ccc.de/congress/2026/${name}.mp4`;
+  await page.route('https://media.ccc.de/graphql', route => {
+    state.asked++;
+    if (state.down) return route.abort();
+    const from = Number(JSON.parse(route.request().postData()).variables.after || 0);
+    return route.fulfill({headers: {'access-control-allow-origin': '*'}, json: {data: {conference: {lectures: {nodes: state.released.slice(from, from + 2).map(guid => ({guid, slug: `40c3-${guid.slice(0, 4)}-talk`})), pageInfo: {endCursor: String(from + 2), hasNextPage: from + 2 < state.released.length}}}}}});
+  });
+  await page.route('https://api.media.ccc.de/**', route => files ? route.fulfill({headers: {'access-control-allow-origin': '*'}, json: {original_language: 'eng', poster_url: 'https://static.media.ccc.de/a.jpg', recordings: [
+    {mime_type: 'video/webm', language: 'eng', high_quality: true, recording_url: link('webm')}, {mime_type: 'video/mp4', language: 'eng-deu', high_quality: true, recording_url: link('both')},
+    {mime_type: 'video/mp4', language: 'deu', high_quality: true, size: 200, recording_url: link('deu')}, {mime_type: 'video/mp4', language: 'eng', high_quality: true, size: 210, recording_url: link('eng')},
+    {mime_type: 'video/mp4', language: 'eng-deu', high_quality: false, size: 90, recording_url: link('small')}, {mime_type: 'video/mp4', language: 'fra', high_quality: true, recording_url: 'https://example.org/evil.mp4'},
+  ]}}) : route.fulfill({status: 404, body: ''}));
+  for (const host of ['cdn', 'static']) await page.route(`https://${host}.media.ccc.de/**`, route => route.fulfill({status: 404, body: ''}));
+  return state;
+}
+const berlin = ms => new Date(ms + 3600e3).toISOString().slice(0, 16).replace('T', ' ');
+/** Sets the time for the next app.open(). */
+const after = app => {app.now = berlin(end + 3600e3)};
+
+test('a video shows up at its talk by itself, also in an open window', async ({app, page}) => {
+  after(app);
+  const state = await media(page, [second.guid]);
+  await app.open();
+  await app.X('g=>showTalk(g)', first.guid);
+  await expect.poll(() => app.X('()=>Object.keys(videos).length')).toBe(1);
+  await expect(page.locator('#dlg [data-watch]')).toHaveCount(0);
+  state.released = [second.guid, third.guid, first.guid, shop.guid, 'of-another-congress'];
+  await app.X('()=>{videosAsked=0;return askVideos()}');
+  await expect(page.locator('#dlg').getByRole('button', {name: 'Watch the recording'})).toBeVisible();
+  expect(await app.X('()=>Object.keys(videos).sort()')).toEqual([first, second, third, shop].map(t => t.guid).sort());
+});
+
+test('a list that does not arrive changes nothing', async ({app, page}) => {
+  after(app);
+  const state = await media(page, [first.guid]);
+  await app.open();
+  await expect.poll(() => app.X('()=>Object.keys(videos).length')).toBe(1);
+  state.down = true;
+  await app.X('()=>{videosAsked=0;return askVideos()}');
+  expect(await app.X('()=>Object.keys(videos).length')).toBe(1);
+});
+
+test('before the congress nobody is asked for videos', async ({app, page}) => {
+  app.now = berlin(Date.parse(all[0].date) - 864e5);
+  const state = await media(page, [first.guid]);
+  await app.open();
+  await app.X('()=>askVideos()');
+  expect(state.asked).toBe(0);
+});
+
+test('the player offers the original first and only files of the CCC, and stops with the window', async ({app, page}) => {
+  after(app);
+  await media(page, [first.guid]);
+  await app.open();
+  await expect.poll(() => app.X('()=>Object.keys(videos).length')).toBe(1);
+  await app.X('g=>showTalk(g)', first.guid);
+  await page.locator('#dlg [data-watch]').click();
+  await expect(page.locator('#dlg video')).toHaveAttribute('src', /\/eng\.mp4$/);
+  await expect(page.locator('#dlg option')).toHaveText(['English (original), 210 MB', 'German, 200 MB', 'Small, saves data, 90 MB']);
+  await page.locator('#dlg select').selectOption('2');
+  await expect(page.locator('#dlg video')).toHaveAttribute('src', /\/small\.mp4$/);
+  await page.evaluate(() => {self.old = document.querySelector('#dlg video')});
+  await page.keyboard.press('Escape');
+  await expect.poll(() => page.evaluate(() => [self.old.paused, self.old.hasAttribute('src')])).toEqual([true, false]);
+  await app.X('g=>playVideo(g)', first.guid);
+  await expect(page.locator('#dlg video'), 'the choice is kept').toHaveAttribute('src', /\/small\.mp4$/);
+});
+
+test('without a file there is a way out', async ({app, page}) => {
+  after(app);
+  await media(page, [first.guid], {files: false});
+  await app.open();
+  await expect.poll(() => app.X('()=>Object.keys(videos).length')).toBe(1);
+  await app.X('g=>playVideo(g)', first.guid);
+  await expect(page.locator('#dlg')).toContainText('could not be loaded');
+  await expect(page.locator('#dlg').getByRole('link', {name: 'Open on media.ccc.de'})).toHaveAttribute('href', `https://media.ccc.de/v/40c3-${first.guid.slice(0, 4)}-talk`);
+});
+
+test('talks to watch later can be ticked off, and that is synced', async ({app, page}) => {
+  after(app);
+  await media(page, [first.guid]);
+  await app.open('later');
+  await expect(page.locator('#later')).toContainText('Ready to watch (1)');
+  await expect(page.locator('#later')).toContainText('Not online yet (1)');
+  await page.locator(`#later [data-seen="${first.guid}"]`).click();
+  await expect(page.locator('#later')).toContainText('Watched (1)');
+  await expect.poll(() => app.server.picks().accepted).toEqual({[`seen:${first.guid}`]: 1});
+  expect(app.server.picks().picks[first.guid], 'the pick stays').toBe('later');
+  await page.locator('#undo').click();
+  await expect(page.locator('#later')).toContainText('Ready to watch (1)');
+});
+
+test('watching to the end ticks a talk off', async ({app, page}) => {
+  after(app);
+  await media(page, [first.guid]);
+  await app.open('later');
+  await expect(page.locator('#later')).toContainText('Ready to watch (1)');
+  await page.locator(`#later [data-watch="${first.guid}"]`).click();
+  await page.locator('#dlg video').evaluate(v => {
+    Object.defineProperties(v, {duration: {value: 1000}, currentTime: {value: 980, writable: true}});
+    v.dispatchEvent(new Event('ended'));
+  });
+  await expect(page.locator('#dlg [data-seen]')).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#later')).toContainText('Watched (1)');
+});
+
+test('"Watch later" is only for talks that are recorded', async ({app, page}) => {
+  await app.open();
+  await app.X('g=>showTalk(g)', first.guid);
+  await expect(page.locator('#dlg').getByRole('button', {name: 'Watch later'})).toBeVisible();
+  await app.X('g=>showTalk(g)', secret.guid);
+  await expect(page.locator('#dlg').getByRole('button', {name: 'Watch later'})).toHaveCount(0);
+  await expect(page.locator('#dlg').getByRole('button', {name: 'Maybe'})).toBeVisible();
+});
+
+test.describe('after the last talk', () => {
+  test.use({plan: plan({picks: {[first.guid]: 'go', [second.guid]: 'go', [shop.guid]: 'go', [third.guid]: 'later'}, done: {[first.guid]: 'yes:up', [second.guid]: 'yes', [shop.guid]: 'yes', [third.guid]: 'full'}})});
+
+  test('but not a minute earlier', async ({app, page}) => {
+    app.now = berlin(end - 60e3);
+    await app.open('now');
+    await expect(page.locator('.wrap')).toHaveCount(0);
+  });
+
+  test('Today shows the congress in numbers', async ({app, page}) => {
+    await media(page, [third.guid]);
+    after(app);
+    await app.open();
+    expect(await app.view()).toBe('now');
+    const wrap = page.locator('.wrap');
+    await expect(wrap.locator('.nums')).toContainText(/2\s*talks/);
+    await expect(wrap.locator('.nums')).toContainText(/1\s*workshop/);
+    await expect(wrap.locator('.nums')).toContainText(/1\s*too full/);
+    await expect(wrap).toContainText(first.title);
+    await expect(page.locator('#now')).not.toContainText('Nothing planned');
+    await expect(page.locator('#now [data-watch]')).toHaveCount(1);
+  });
+});

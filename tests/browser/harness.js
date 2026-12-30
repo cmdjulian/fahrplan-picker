@@ -24,6 +24,8 @@ class App {
       this.outside.push(route.request().url());
       return route.abort();
     });
+    // No recordings, unless a test brings its own. See video.spec.js.
+    await this.page.context().route('https://media.ccc.de/graphql', route => route.fulfill({headers: {'access-control-allow-origin': '*'}, json: {data: {conference: {lectures: {nodes: [], pageInfo: {endCursor: null, hasNextPage: false}}}}}}));
     if (this.clock === 'running') await this.page.clock.install({time: at(this.now)});
     else await this.setNow(this.now);
     // Playwright's clock swallows errors thrown in timers. Throwing them again outside of the timer makes them count.

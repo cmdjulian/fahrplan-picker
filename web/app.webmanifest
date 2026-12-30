@@ -1,0 +1,7 @@
+{
+  "name": "Talk picker",
+  "display": "browser",
+  "start_url": "./",
+  "icons": [{"src": "icon-home.png", "sizes": "180x180", "type": "image/png"}],
+  "related_applications": [{"platform": "play", "id": "dev.cmdjulian.fahrplan"}]
+}

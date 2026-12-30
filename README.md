@@ -12,6 +12,8 @@ Pick your talks for the 40th Chaos Communication Congress, solve overlaps and al
 - **Workshops** to browse and to put into your plan, including which ones fit your free time
 - **Schedule updates**: changes to your talks are listed when you open the app
 - **Export** of your plan and ratings as JSON
+- **Watch the recordings** inside the picker: a video shows up at its talk by itself once media.ccc.de has released it
+- **Your congress in numbers** after the last talk
 - **Share** a talk: the link shows its card in messengers and opens it in the app, or in the browser
 - **c3nav**: one tap opens the way to the hall
 - **On Android**: reminders, the next talk on the lock screen, and a widget
