@@ -304,3 +304,13 @@ for (const width of [1440, 900, 821]) test(`the calendar has no scroll area of i
   await app.X('()=>render()');
   expect((await look()).y).toBe(y);
 });
+
+test('an address with a view does not scroll the header away', async ({app, page}) => {
+  await page.setViewportSize({width: 1100, height: 700});
+  await app.open('calendar');
+  for (const view of ['workshops', 'calendar', 'settings']) {
+    await page.evaluate(v => { location.hash = v; }, view);
+    await expect(page.locator(`#${view}`)).toBeVisible();
+    expect(await page.evaluate(() => scrollY), view).toBe(0);
+  }
+});

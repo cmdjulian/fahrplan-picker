@@ -3,6 +3,7 @@ package dev.cmdjulian.fahrplan
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.KeyguardManager
 import android.app.NotificationManager
 import android.appwidget.AppWidgetManager
 import android.content.ActivityNotFoundException
@@ -53,6 +54,7 @@ class MainActivity : Activity() {
         login = login(this)
         dropGitHub()
         updates = updates(this)
+        setShowWhenLocked(store.overLock)
         Installer.onResult = ::updateFailed
         Drive.onAccount = tellAccount
         Drive.onPicks = tellPicks
@@ -144,6 +146,17 @@ class MainActivity : Activity() {
 
     private fun changed() = event("phone-sync")
 
+    private fun locked() = getSystemService(KeyguardManager::class.java).isDeviceLocked
+
+    /** The app can stay open over the lock screen. Whatever leaves the app or changes the account then asks to unlock the phone first. */
+    private fun unlocked(action: () -> Unit) = runOnUiThread {
+        if (!locked()) return@runOnUiThread action()
+        val answer = object : KeyguardManager.KeyguardDismissCallback() {
+            override fun onDismissSucceeded() = action()
+        }
+        getSystemService(KeyguardManager::class.java).requestDismissKeyguard(this, answer)
+    }
+
     private fun finishExport(target: Uri?) {
         val text = export
         export = null
@@ -179,33 +192,45 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
-        fun share(title: String, text: String) = runOnUiThread {
+        fun share(title: String, text: String) = unlocked {
             startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TITLE, title).putExtra(Intent.EXTRA_TEXT, text), null))
         }
 
         @JavascriptInterface
         fun sharePicture(data: String) {
-            val uri = Pictures.keep(this@MainActivity, Base64.decode(data, Base64.DEFAULT))
+            val uri = Pictures.keep(this@MainActivity, Pictures.PICTURE, Base64.decode(data, Base64.DEFAULT))
             val send = Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             send.clipData = ClipData.newRawUri(null, uri)
-            runOnUiThread { startActivity(Intent.createChooser(send, null)) }
+            unlocked { startActivity(Intent.createChooser(send, null)) }
+        }
+
+        /** Hands talks to a calendar app, Android asks which one. Without such an app they are saved as a file. */
+        @JavascriptInterface
+        fun openCalendar(name: String, text: String) = unlocked {
+            val uri = Pictures.keep(this@MainActivity, Pictures.CALENDAR, text.toByteArray())
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "text/calendar").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+            } catch (_: ActivityNotFoundException) {
+                saveFile(name, text)
+            }
         }
 
         /** Lets the user choose where the file goes. */
         @JavascriptInterface
-        fun saveFile(name: String, text: String) = runOnUiThread {
+        fun saveFile(name: String, text: String) = unlocked {
             export = text
-            startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE, name), EXPORT)
+            val type = if (name.endsWith(".ics")) "text/calendar" else "application/json"
+            startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(type).putExtra(Intent.EXTRA_TITLE, name), EXPORT)
         }
 
         @JavascriptInterface
         fun account(): String = drive.account(ready = true).toString()
 
         @JavascriptInterface
-        fun signIn() = runOnUiThread { login.start(this@MainActivity, drive::signInDone) }
+        fun signIn() = unlocked { login.start(this@MainActivity, drive::signInDone) }
 
         @JavascriptInterface
-        fun signOut() {
+        fun signOut() = unlocked {
             login.signOut()
             drive.signInDone(null)
         }
@@ -232,7 +257,7 @@ class MainActivity : Activity() {
         fun allowed(): Boolean = getSystemService(NotificationManager::class.java).areNotificationsEnabled()
 
         @JavascriptInterface
-        fun ask() = startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+        fun ask() = unlocked { startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName)) }
 
         @JavascriptInterface
         fun remind(): Boolean = store.remind
@@ -242,6 +267,17 @@ class MainActivity : Activity() {
             store.remind = on
             if (!on) Reminders.clear(this@MainActivity)
             Reminders.schedule(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun overLock(): Boolean = store.overLock
+
+        /** Answers with a "phone-over" event. */
+        @JavascriptInterface
+        fun setOverLock(on: Boolean) = unlocked {
+            store.overLock = on
+            setShowWhenLocked(on)
+            event("phone-over")
         }
 
         @JavascriptInterface
@@ -280,8 +316,8 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
-        fun installUpdate() {
-            if (!Installer.allowed(this@MainActivity)) return
+        fun installUpdate() = unlocked {
+            if (!Installer.allowed(this@MainActivity)) return@unlocked
             thread {
                 val apk = File(cacheDir, "update.apk")
                 if (updates.download(apk) { event("phone-update") }) {
@@ -326,7 +362,7 @@ class MainActivity : Activity() {
 
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
             if (request.url.host == HOST) return false
-            if (request.url.scheme == "https") openOutside(request.url)
+            if (request.url.scheme == "https") unlocked { openOutside(request.url) }
             return true
         }
     }
@@ -365,6 +401,10 @@ class MainActivity : Activity() {
         }
 
         override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
+            if (locked()) {
+                unlocked { }
+                return false
+            }
             chosenFile?.onReceiveValue(null)
             chosenFile = callback
             @Suppress("DEPRECATION")

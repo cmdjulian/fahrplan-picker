@@ -97,6 +97,7 @@ class Server(private val home: File, feeds: Map<String, String> = FEEDS) {
             "show" -> open(a.getString(0))
             "opened" -> link.updateAndGet { it.takeIf { id -> id != a.getString(0) } }
             "saveFile" -> saveFile(a.getString(0), a.getString(1).toByteArray())
+            "openCalendar" -> openCalendar(a.getString(0), a.getString(1))
             "savePicture" -> saveFile(a.getString(0), Base64.getDecoder().decode(a.getString(1)))
             "checkUpdate" -> thread { updates.check() }
             "installUpdate" -> thread { Updater(updates, home).run() }
@@ -107,11 +108,20 @@ class Server(private val home: File, feeds: Map<String, String> = FEEDS) {
 
     /** Puts a file into the Downloads folder, without replacing another one, and shows it in the Finder. */
     private fun saveFile(name: String, data: ByteArray) {
-        require(Regex("[a-z0-9-]+\\.(json|png)").matches(name))
+        require(Regex("[a-z0-9-]+\\.(json|png|ics)").matches(name))
         val folder = File(System.getProperty("user.home"), "Downloads")
         val file = generateSequence(1) { it + 1 }.map { File(folder, if (it == 1) name else name.replace(".", " $it.")) }.first { it.createNewFile() }
         file.writeBytes(data)
         Computer.reveal(file)
+    }
+
+    /** The calendar of a Mac asks where the talks should go. On Linux there may be none, so there the file is saved. */
+    private fun openCalendar(name: String, text: String) {
+        require(Regex("[a-z0-9-]+\\.ics").matches(name))
+        if (Computer.linux) return saveFile(name, text.toByteArray())
+        val file = File(home, name)
+        file.writeText(text)
+        Computer.open(file.path)
     }
 
     private fun browse(url: String) {

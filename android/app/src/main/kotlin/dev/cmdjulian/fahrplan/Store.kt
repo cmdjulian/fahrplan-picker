@@ -56,6 +56,11 @@ class Store(private val context: Context) : Picks {
         get() = prefs.getBoolean("remind", true)
         set(value) = prefs.edit().putBoolean("remind", value).apply()
 
+    /** Whether the open app stays in front when the phone is locked. */
+    var overLock: Boolean
+        get() = prefs.getBoolean("overLock", false)
+        set(value) = prefs.edit().putBoolean("overLock", value).apply()
+
     /** Whether the next talk is shown live on the lock screen. */
     var live: Boolean
         get() = prefs.getBoolean("live", true)

@@ -485,3 +485,44 @@ test('a floating video goes on after the cross, with a bar over the whole width'
   await cross.click();
   await expect(mini, 'it does not float any more, so the cross ends it').toBeHidden();
 });
+
+test('the icons of a video are at the top, and the title keeps clear of them', async ({app, page}) => {
+  after(app);
+  await media(page, [first.guid]);
+  await page.setViewportSize({width: 360, height: 740});
+  await app.open('later');
+  await page.locator(`#later [data-watch="${first.guid}"]`).click();
+  await expect(page.locator('#dlg video')).toBeVisible();
+  const top = page.locator('#dlg .top');
+  for (const name of ['Watched', 'Small player', 'Share', 'Close']) await expect(top.getByRole('button', {name})).toBeVisible();
+  const clear = await page.evaluate(() => {
+    const h = document.querySelector('#dlg h3'), icons = [...document.querySelectorAll('#dlg .top button')].map(b => b.getBoundingClientRect());
+    const fits = title => {
+      h.textContent = title;
+      const range = document.createRange();
+      range.selectNodeContents(h);
+      return [...range.getClientRects()].every(t => icons.every(i => t.right <= i.left || t.left >= i.right || t.top >= i.bottom - 8 || t.bottom <= i.top));
+    };
+    return ['Short', 'From Ancient Holy Instruments to Doomscrolling and Slop', 'Donaudampfschifffahrtsgesellschaft and more words'].map(fits);
+  });
+  expect(clear).toEqual([true, true, true]);
+  await expect(page.locator('#dlg .where a')).toHaveAttribute('href', /c3nav/);
+});
+
+test('suggestions and shuffle lead back to the calendar', async ({app, page}) => {
+  await app.open('calendar');
+  for (const open of ['[data-sug]', '[data-view="shuffle"]']) {
+    await page.locator(`#calendar ${open}`).first().click();
+    await page.locator('main>section:not([hidden]) .back').click();
+    expect(await app.view()).toBe('calendar');
+  }
+});
+
+test('the highlights come from the own answers, not from the guess before the congress', async ({app}) => {
+  after(app);
+  await app.open('now');
+  const order = await app.X(`()=>{const l=talks.slice(0,4);l.forEach((t,i)=>{t.score=9-i;picks[t.guid]='go'});
+    done[l[0].guid]='yes:up';done[l[1].guid]='yes:up.right';done[l[2].guid]='yes:more';done[l[3].guid]='yes:down.right';
+    return best(l).map(t=>l.indexOf(t))}`);
+  expect(order).toEqual([2, 1, 0]);
+});

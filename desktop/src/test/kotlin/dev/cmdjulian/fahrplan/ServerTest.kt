@@ -169,6 +169,7 @@ class ServerTest {
     fun `a picture is saved under a plain name only`() {
         for (name in listOf("../my-40c3.png", "my-40c3.sh", "")) assertEquals(500, app("savePicture", name, "AAAA").status)
         assertEquals(500, app("savePicture", "my-40c3.png", "this is no picture").status)
+        for (name in listOf("../talks.ics", "talks.app", "")) assertEquals(500, app("openCalendar", name, "BEGIN:VCALENDAR").status)
     }
 
     @Test

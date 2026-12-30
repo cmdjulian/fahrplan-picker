@@ -11,15 +11,15 @@ import android.provider.OpenableColumns
 import java.io.File
 import java.io.FileNotFoundException
 
-/** Hands the picture of the congress to the app the user chose for sharing. Others get no access, and there is only this one file. */
+/** Hands the picture of the congress and the talks for a calendar to the app the user chose. Others get no access, and there are only these files. */
 class Pictures : ContentProvider() {
     override fun onCreate() = true
 
-    override fun getType(uri: Uri) = "image/png"
+    override fun getType(uri: Uri) = if (uri.lastPathSegment == CALENDAR) "text/calendar" else "image/png"
 
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
-        if (mode != "r" || uri.lastPathSegment != NAME) throw FileNotFoundException()
-        return ParcelFileDescriptor.open(file(context!!), ParcelFileDescriptor.MODE_READ_ONLY)
+        if (mode != "r" || uri.lastPathSegment !in listOf(PICTURE, CALENDAR)) throw FileNotFoundException()
+        return ParcelFileDescriptor.open(file(context!!, uri), ParcelFileDescriptor.MODE_READ_ONLY)
     }
 
     override fun query(uri: Uri, projection: Array<String>?, selection: String?, args: Array<String>?, order: String?): Cursor {
@@ -28,9 +28,9 @@ class Pictures : ContentProvider() {
             addRow(
                 columns.map {
                     if (it == OpenableColumns.DISPLAY_NAME) {
-                        NAME
+                        uri.lastPathSegment
                     } else if (it == OpenableColumns.SIZE) {
-                        file(context!!).length()
+                        file(context!!, uri).length()
                     } else {
                         null
                     }
@@ -46,13 +46,11 @@ class Pictures : ContentProvider() {
     override fun delete(uri: Uri, selection: String?, args: Array<String>?) = 0
 
     companion object {
-        private const val NAME = "my-congress.png"
+        const val PICTURE = "my-congress.png"
+        const val CALENDAR = "talks.ics"
 
-        private fun file(context: Context) = File(context.cacheDir, NAME)
+        private fun file(context: Context, uri: Uri) = File(context.cacheDir, if (uri.lastPathSegment == CALENDAR) CALENDAR else PICTURE)
 
-        fun keep(context: Context, data: ByteArray): Uri {
-            file(context).writeBytes(data)
-            return Uri.parse("content://${context.packageName}.pictures/$NAME")
-        }
+        fun keep(context: Context, name: String, data: ByteArray): Uri = Uri.parse("content://${context.packageName}.pictures/$name").also { file(context, it).writeBytes(data) }
     }
 }
