@@ -9,7 +9,14 @@ unset DISPLAY WAYLAND_DISPLAY
 printf 'output HEADLESS-1 resolution 1280x900\nxwayland disable\n' > "$run/config"
 sway -c "$run/config" --unsupported-gpu > "$run/sway.log" 2>&1 &
 sway=$!
-trap 'kill "$sway" 2>/dev/null || true; wait "$sway" 2>/dev/null || true; rm -rf "$run"' EXIT
+cleanup() {
+  kill "$sway" 2>/dev/null || true
+  wait "$sway" 2>/dev/null || true
+  # The desktop may still have its document folder mounted here. What stays behind says nothing about the test.
+  fusermount3 -uz "$run/doc" 2>/dev/null || fusermount -uz "$run/doc" 2>/dev/null || true
+  rm -rf "$run" 2>/dev/null || true
+}
+trap cleanup EXIT
 for _ in $(seq 50); do
   socket="$(find "$run" -maxdepth 1 -name 'wayland-?' | head -n 1)"
   [[ -z "$socket" ]] || break

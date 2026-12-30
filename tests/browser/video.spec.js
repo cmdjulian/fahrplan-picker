@@ -468,7 +468,8 @@ test('a floating video goes on after the cross, with a bar over the whole width'
   await page.evaluate(() => dispatchEvent(new Event('blur')));
   await cross.click();
   await expect(mini).toHaveClass(/up/);
-  expect((await mini.boundingBox()).width).toBe(await page.evaluate(() => document.documentElement.clientWidth));
+  // The place kept for a scrollbar is not part of the page. Linux has one, macOS does not.
+  expect((await mini.boundingBox()).width).toBe(await page.evaluate(() => document.documentElement.getBoundingClientRect().width));
   await mini.locator('.name').click();
   await expect(page.locator('#dlg video')).toBeAttached();
   await cross.click();
