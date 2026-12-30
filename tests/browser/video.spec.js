@@ -526,3 +526,16 @@ test('the highlights come from the own answers, not from the guess before the co
     return best(l).map(t=>l.indexOf(t))}`);
   expect(order).toEqual([2, 1, 0]);
 });
+
+test('the icons of a window stay in sight on a computer, and at the top of the text on a phone', async ({newApp}) => {
+  for (const [options, stays] of [[{viewport: {width: 1100, height: 320}}, true], [{viewport: {width: 390, height: 360}, hasTouch: true, isMobile: true}, false]]) {
+    const app = await newApp(options), {page} = app;
+    await app.open('calendar');
+    await app.X('g=>showTalk(g)', first.guid);
+    const cross = page.locator('#dlg .x'), dialog = page.locator('#dlg');
+    await dialog.evaluate(d => { d.scrollTop = 400; });
+    expect(await dialog.evaluate(d => d.scrollTop)).toBeGreaterThan(150);
+    const [c, d] = [await cross.boundingBox(), await dialog.boundingBox()];
+    expect(c.y + c.height > d.y, options.isMobile ? 'phone' : 'computer').toBe(stays);
+  }
+});
