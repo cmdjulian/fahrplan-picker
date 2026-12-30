@@ -29,9 +29,10 @@ header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-cont
 .wrap{background:linear-gradient(150deg,#ffbc40,#ea6f82 60%,#c58fd6);color:#0b140b;border-radius:14px;padding:clamp(20px,4vw,40px);margin:14px 0 26px}.wrap{position:relative}.wrap>.share{position:absolute;top:10px;right:10px}.corner{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;vertical-align:-4px;margin-right:8px}.corner .b{fill:currentColor}#mini{position:fixed;right:16px;bottom:16px;z-index:9;width:min(340px,calc(100vw - 32px));background:var(--panel);border:2px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 8px 30px #000a}#mini{touch-action:none;user-select:none;-webkit-user-select:none}#mini[data-corner^=t]{top:calc(var(--head,60px) + 8px);bottom:auto}#mini[data-corner$=l]{left:16px;right:auto}#mini.drag,#mini.drag *{cursor:grabbing!important}#mini .film{margin:0;cursor:pointer}#mini .film>:not(.stage){display:none}#mini video{border-radius:0}#mini .bar{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,auto);align-items:center}#mini .bar button:not(.name){width:44px}#mini .name small{display:none}#mini .name b{font:inherit}#mini.up.up{top:auto;bottom:0;left:0;right:0;width:auto;border-width:2px 0 0;border-radius:0;cursor:pointer;touch-action:auto;padding:0 max(8px,calc(50vw - 640px))}#mini.up::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--hot);transform:scaleX(var(--p,0));transform-origin:0 50%}#mini.up .bar{height:60px}#mini.up .name small{display:block;color:var(--dim);font-weight:400;font-size:14px;margin-top:2px}#mini.up .name{font-size:16px;overflow:hidden}#mini.up .name b{display:block;overflow:hidden;text-overflow:ellipsis}body:has(#mini.up:not([hidden])) main{padding-bottom:84px}body:has(#mini.up:not([hidden])) #toast{bottom:76px}#mini.up .film{height:1px;overflow:hidden;opacity:0;pointer-events:none}#mini .bar button{border:0;border-radius:0;background:none;min-height:44px;padding:0;color:var(--ink)}#mini .bar .name{width:100%}#mini .bar .name{text-align:left;font-family:"Atkinson Hyperlegible",system-ui,sans-serif;padding:0 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}#mini .play{width:18px;height:18px}#miniend svg,#miniopen svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.500;stroke-linecap:round;vertical-align:-4px}.stage{position:relative}.again{position:absolute;inset:0;display:flex;flex-wrap:wrap;gap:12px;align-items:center;align-content:center;justify-content:center;background:#000b;border-radius:10px}.again button:not(.main){background:var(--panel)}.pie{stroke-width:9.500!important;stroke-linecap:butt!important}.begun .check{color:var(--hot)!important}.begun small{display:block}.pic{display:block;max-width:100%;max-height:58vh;margin:12px auto;border-radius:12px}.wrap h2{font-size:clamp(48px,11vw,84px);line-height:.95;margin:4px 0 16px}.wrap h3{font-size:30px;margin:18px 0 8px}.wrap ul{list-style:none;padding:0;margin:14px 0 0}.wrap li{margin:5px 0}.nums{display:flex;flex-wrap:wrap;gap:12px 30px}.nums b{display:block;font:400 clamp(52px,12vw,80px)/.9 "Jersey 10",monospace}.wrap .alts button{position:relative;border:0;border-radius:11px;background:#fff6e6;color:#0b140b;font-weight:700;padding:11px 14px 11px 32px}.wrap .alts button::before{content:"";position:absolute;left:11px;top:9px;bottom:9px;width:9px;border-radius:5px;background:var(--c)}.wrap .alts button.over{background:#fff}.mark.two{grid-template-columns:minmax(0,1fr) 44px 44px}.mark.two .star{width:44px}.check svg,.bin svg{stroke-width:2}.mark .star{border-radius:50%;justify-self:center;transition:background .15s,color .15s,transform .15s}.mark.two .star{height:44px}.mark .star.over{background:#1a4220;color:var(--ink);transform:scale(1.08)}.mark .check.over{color:var(--hot)}.mark .bin.over{background:#4a1a22;color:#ff8f9f}.share.over{background:#0b140b2e}#dlg .share.over,#detail .share.over{background:#1a4220;color:var(--ink)}.check[aria-pressed=true]{background:none;color:var(--hot)}.mark .time .play{width:22px;height:22px;color:var(--hot)}.share{display:grid;place-items:center;flex:none;width:42px;height:42px;min-height:42px;padding:0;border:0;border-radius:50%;background:none;color:inherit}.share svg{width:23px;height:23px;grid-area:1/1;transition:opacity .18s,transform .3s cubic-bezier(.3,1.7,.5,1)}.share .ok{opacity:0;transform:scale(.3) rotate(-35deg);stroke-width:3;stroke-dasharray:24;stroke-dashoffset:24}.share.copied .ok{opacity:1;transform:none;stroke-dashoffset:0;transition:opacity .1s,transform .3s cubic-bezier(.3,1.7,.5,1),stroke-dashoffset .35s .05s}.share.copied .pin:not(.ok){opacity:0;transform:translateY(-12px) scale(.6)}.next .share.copied,#detail .share.copied,#dlg .share.copied{background:#0b140b;color:#ffbc40}@media(prefers-reduced-motion:reduce){.share svg,.share.copied .ok{transition:none}}#detail .share{float:right;margin:-6px -8px 4px 12px}.next{position:relative}.next .whole,.next .whole.over{all:unset;display:block;padding:4px 0;margin:-4px 0;cursor:pointer;color:inherit}.next .whole::after,.next .whole.over::after{content:'';position:absolute;inset:0;border-radius:14px;opacity:1;visibility:visible;transform:none}.next .whole:focus-visible::after{outline:3px solid #fff;outline-offset:-5px}.next .row>*,.next>.share{z-index:1}.next .row>*{position:relative}.next:has(.whole.over){filter:brightness(1.06)}.next>.share{position:absolute;top:10px;right:10px}.next>.share+p{padding-right:36px}
 .scroll{display:flex;gap:6px;overflow-x:auto;padding:4px 3px 10px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .scroll button{flex:none}
-#rounds button{padding:6px 11px;font-size:15px}
-#rounds .done{border-color:var(--hot);color:var(--hot)}
-#rounds .done[aria-current=true]{color:#001300}
+/* The day as a line with a dot for every round. A finger or the mouse can go along it. */
+#rounds{position:relative;height:66px;margin:6px 0 2px;padding:0 20px;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none;border-radius:12px}#rounds>div{position:relative;height:100%}#rounds .bar{position:absolute;left:-8px;right:-8px;top:22px;height:4px;border-radius:2px;background:var(--line)}
+#rounds i{position:absolute;top:24px;width:12px;height:12px;margin:-6px;border-radius:50%;box-sizing:border-box;background:var(--bg);border:2px solid #6b9a6e;box-shadow:0 0 0 3px var(--bg)}#rounds .done{background:var(--hot);border-color:var(--hot)}#rounds .now{z-index:1;width:24px;height:24px;margin:-12px;background:var(--ink);border:5px solid var(--hot)}#rounds span{position:absolute;top:43px;transform:translateX(-50%);font-size:13px;color:var(--dim);pointer-events:none}
+#rounds output{position:absolute;z-index:6;bottom:calc(100% - 4px);transform:translateX(-50%);display:grid;justify-items:center;padding:7px 14px 8px;border-radius:12px;background:var(--ink);color:#0b140b;font-size:14px;line-height:1.2;white-space:nowrap;pointer-events:none;box-shadow:0 4px 16px #000a}#rounds output b{font:400 32px/1 "Jersey 10",monospace}#rounds output[hidden]{display:none}
 .daynav{display:flex;align-items:center;gap:4px;margin:4px 0 10px -10px}.daynav button{border:0;background:none;min-height:52px}.daynav .mo{display:inline-block}.daynav .go{width:46px;padding:0;color:var(--hot);flex:none}.daynav .go:disabled{color:var(--dim)}.daynav svg{display:block;margin:auto;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.800;stroke-linecap:round;stroke-linejoin:round}.daynav button.over{background:#0c260f}
 .daynav .name{display:flex;align-items:center;gap:12px;padding:4px 10px;font:400 clamp(30px,4.200vw,46px)/1 "Jersey 10","Hack",monospace;text-align:left}.daynav .name svg{flex:none;width:18px;height:18px;margin:4px 0 0;color:var(--dim)}
 .stack{display:grid;flex:none}.stack>span{grid-area:1/1;white-space:nowrap}.stack .off{visibility:hidden}.short .daynav .mo,.tiny .daynav .wk{display:none}.daynav i{min-width:30px;box-sizing:border-box;text-align:center}
@@ -221,7 +222,7 @@ details{border-top:2px solid #21401f;margin-top:22px}summary{font:400 28px/1 "Je
 <main>
 <section id="pick" hidden>
   <div id="days"></div>
-  <div class="scroll" id="rounds" aria-label="Rounds of simultaneous talks"></div>
+  <div id="rounds" role="slider" tabindex="0" aria-label="Rounds of simultaneous talks"></div>
   <div class="head"><div><h2 id="rtitle"></h2><p class="dim" id="rsub"></p></div>
     <div class="row"><button id="left" aria-label="Previous talk">←</button><button id="right" aria-label="Next talk">→</button><button id="none">Nothing for me</button><button id="pause">Take a break</button><button id="next" class="main">Next round</button></div></div>
   <div id="deck" tabindex="0" aria-label="Simultaneous talks"></div>
@@ -825,10 +826,39 @@ function nowView(){
   ${ideas.length?`<details data-fold="ideas" ${folds.ideas?'open':''}><summary>Also starting soon (${ideas.length})</summary>${ideas.map(({t,ok})=>`<div class="item" style="--c:${t.color}"><div class="time">${t.at}</div><div><h3>${esc(t.title)}</h3>${about(t)}<p class="why">${ok?'Fits your plan':'Overlaps your plan'}${picks[t.guid]==='later'?`, on your ${laterName(t)} list`:''}</p><p class="dim">${esc(t.room)}</p></div><div class="row"><button data-fill="${esc(t.guid)}">${ok?'Go here':'Go here instead'}</button></div></div>`).join('')}</details>`:''}</div></div>`;
 }
 setInterval(()=>{if(view==='now'&&talks.length&&!document.hidden&&!$('now').contains(document.activeElement))render()},30000);
+// Where the dots are, from 0 to 1. They follow the time, but keep far enough apart for a finger.
+function places(l,room){
+  const n=l.length,a=l[0],z=l[n-1];if(n<2)return [.5];const need=Math.min(room,.98/(n-1)),even=1/(n-1);
+  let mix=0;for(let i=1;i<n;i++){const p=(l[i]-l[i-1])/(z-a);if(p<need)mix=Math.max(mix,(need-p)/(even-p))}
+  return l.map((t,i)=>mix*i*even+(1-mix)*(t-a)/(z-a))}
+let peek=null;
+const talksIn=r=>r.length===1?'one talk':r.length+' talks';
+function dayLine(d){
+  const el=$('rounds'),wide=(el.clientWidth||innerWidth-32)-40,l=d.rounds.map(x=>x[0].start),at=places(l,19/wide),done=x=>skipped[rkey(x)]||x.some(t=>picks[t.guid]),now=d.rounds[pos.round],pc=x=>`left:${(x*100).toFixed(2)}%`;
+  // The hours lie between the dots, as far as there is room for them.
+  let hours='',last=-1e4;for(let t=Math.ceil(l[0]/36e5)*36e5;t<=l.at(-1);t+=36e5){const i=Math.max(1,l.findIndex(x=>x>=t)),x=l.length<2?.5:at[i-1]+(at[i]-at[i-1])*(t-l[i-1])/(l[i]-l[i-1]);if((x-last)*wide<62)continue;last=x;hours+=`<span style="${pc(x)}">${clock(t)}</span>`}
+  const p=peek===null?null:d.rounds[peek];
+  el.innerHTML=`<div><div class="bar"></div>${d.rounds.map((x,i)=>`<i data-round="${i}" class="${done(x)?'done':''} ${i===pos.round?'now':''}" style="${pc(at[i])}"></i>`).join('')}${hours}<output ${p?'':'hidden'} style="left:clamp(28px,${((p?at[peek]:0)*100).toFixed(2)}%,calc(100% - 28px))">${p?`<b>${p[0].at}</b>${talksIn(p)}`:''}</output></div>`;
+  for(const [k,v] of [['min',1],['max',l.length],['now',pos.round+1],['text',`${now[0].at}, ${talksIn(now)}${done(now)?', decided':''}`]])el.setAttribute('aria-value'+k,v)}
+{const el=$('rounds');let hold=null;
+const near=x=>{let best=0,far=1e9;for(const i of el.querySelectorAll('i')){const b=i.getBoundingClientRect(),q=Math.abs(b.left+b.width/2-x);if(q<far){far=q;best=+i.dataset.round}}return best};
+const to=x=>{const i=near(x);if(i===peek&&i===pos.round)return;peek=i;if(i!==pos.round){pos.round=i;pos.cur=null}pickView()};
+const start=()=>{clearTimeout(hold.timer);hold.on=true;to(hold.x)};
+const end=back=>{if(!hold)return;clearTimeout(hold.timer);const h=hold;hold=null;if(back){if(h.on){[pos.round,pos.cur]=h.was}}else if(!h.on)[pos.round,pos.cur]=[near(h.x),null];peek=null;if(back&&!h.on)return;if(pos.round===h.was[0])pos.cur=h.was[1];save();pickView()};
+el.addEventListener('pointerdown',e=>{if(e.button||hold||!talks.length)return;hold={id:e.pointerId,x:e.clientX,from:e.clientX,was:[pos.round,pos.cur]};
+  // A finger may only want to scroll the page, so it has to rest for a moment or go sideways.
+  if(e.pointerType==='touch')hold.timer=setTimeout(start,110);else start();try{el.setPointerCapture(e.pointerId)}catch{/* Gone already. */}});
+el.addEventListener('pointermove',e=>{
+  if(!hold){if(e.pointerType==='mouse'){const i=near(e.clientX);if(i!==peek){peek=i;dayLine(day())}}return}
+  if(e.pointerId!==hold.id)return;hold.x=e.clientX;if(hold.on)to(e.clientX);else if(Math.abs(e.clientX-hold.from)>5)start()});
+el.addEventListener('pointerup',e=>{if(e.pointerId===hold?.id){hold.x=e.clientX;end()}});el.addEventListener('pointercancel',e=>{if(e.pointerId===hold?.id)end(true)});
+el.addEventListener('pointerleave',()=>{if(!hold&&peek!==null){peek=null;if(view==='pick'&&talks.length)dayLine(day())}});
+el.addEventListener('keydown',e=>{const n=day().rounds.length,i={ArrowLeft:pos.round-1,ArrowDown:pos.round-1,ArrowRight:pos.round+1,ArrowUp:pos.round+1,Home:0,End:n-1}[e.key];if(i===undefined)return;e.preventDefault();if(i>=0&&i<n&&i!==pos.round)goRound(i)});
+addEventListener('resize',()=>{if(view==='pick'&&talks.length)dayLine(day())})}
 function pickView(){
   const d=day(),r=d.rounds[pos.round=Math.min(pos.round,d.rounds.length-1)],last=pos.round===d.rounds.length-1;
   $('days').innerHTML=dayNav('day',d.date);
-  $('rounds').innerHTML=d.rounds.map((x,i)=>`<button data-round="${i}" class="${skipped[rkey(x)]||x.some(t=>picks[t.guid])?'done':''}" aria-current="${i===pos.round}">${x[0].at}</button>`).join('');
+  dayLine(d);
   $('rtitle').textContent=r.length>1?`${r[0].at}: ${r.length} talks at once`:`${r[0].at}: one talk`;
   $('rsub').textContent=`Round ${pos.round+1} of ${d.rounds.length}`;
   if(!r.some(t=>t.guid===pos.cur)) pos.cur=(r.find(t=>picks[t.guid]==='go')||r[0]).guid;
@@ -1242,7 +1272,7 @@ function beside(to){
 }
 const slide=x=>{const w=innerWidth;$(view).style.transform=`translateX(${x}px)`;if(drag.el)drag.el.style.transform=`translateX(${x+(drag.dir*w)}px)`};
 {const m=document.querySelector('main'),on=(t,f)=>m.addEventListener(t,f,{passive:true});
-on('touchstart',e=>{if(drag?.busy)return;if(drag)unpage();if(!small.matches||e.touches.length>1||!talks.length||!tabs().includes(view))return;const t=e.touches[0];drag={x:t.clientX,y:t.clientY,at:Date.now(),box:e.target.closest('#deck,.scroll,input,select')}});
+on('touchstart',e=>{if(drag?.busy)return;if(drag)unpage();if(!small.matches||e.touches.length>1||!talks.length||!tabs().includes(view)||e.target.closest('#rounds'))return;const t=e.touches[0];drag={x:t.clientX,y:t.clientY,at:Date.now(),box:e.target.closest('#deck,.scroll,input,select')}});
 on('touchmove',e=>{
   if(!drag||drag.busy)return;const dx=e.touches[0].clientX-drag.x,dy=e.touches[0].clientY-drag.y;
   if(!drag.lock){
@@ -1397,7 +1427,7 @@ if(d.act)choose(d.g,d.act);if(d.unbreak!==undefined){const before=snap(),q=day()
   else if(b.id==='widget'){if(!Phone.widget())toast('Hold your finger on the home screen, choose Widgets, then '+(EVENT.name||'Talk picker')+'.')}
   else if(b.id==='reset'){store.del('schedule');store.del('news');location.reload()}
 });
-document.addEventListener('keydown',e=>{if(view==='pick'&&$('finder').hidden&&!e.target.closest('input,.scroll')&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}});
+document.addEventListener('keydown',e=>{if(view==='pick'&&$('finder').hidden&&!e.target.closest('input,.scroll,#rounds')&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}});
 $('lead').addEventListener('change',e=>{Phone.setLead(+e.target.value);toast(remindText(+e.target.value))});
 $('file').addEventListener('change',async e=>{
   const f=e.target.files[0]; if(!f) return;

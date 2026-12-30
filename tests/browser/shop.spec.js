@@ -84,7 +84,7 @@ test('only picked workshops show up in other views, and none in Pick talks', asy
     expect([...await named('calendar')].sort(), date).toEqual(ids(on(date).filter(s => plan.picks[s.guid])));
 
     await app.go('pick');
-    const rounds = page.locator('#rounds button'), seen = [];
+    const rounds = page.locator('#rounds [data-round]'), seen = [];
     for (let i = 0; i < await rounds.count(); i++) {await rounds.nth(i).click(); seen.push(...await named('pick'))}
     expect(seen, date).toEqual([]);
   }
