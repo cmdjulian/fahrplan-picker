@@ -214,6 +214,36 @@ test('a running video goes on in the corner, and back in its window', async ({ap
   await expect(mini, 'the cross ends the video').toBeHidden();
 });
 
+test('a video can float above other apps, and nothing but Stop ends it then', async ({app, page}) => {
+  after(app);
+  await media(page, [first.guid]);
+  await app.open('later');
+  await page.locator(`#later [data-watch="${first.guid}"]`).click();
+  await page.locator('#dlg video').evaluate(v => {
+    let mode = 'inline', paused = false;
+    Object.defineProperties(v, {paused: {get: () => paused}, webkitPresentationMode: {get: () => mode}});
+    v.pause = () => {paused = true; v.dispatchEvent(new Event('pause'))};
+    v.webkitSupportsPresentationMode = () => true;
+    v.webkitSetPresentationMode = m => {mode = m; v.dispatchEvent(new Event('webkitpresentationmodechanged'))};
+    v.webkitSetPresentationMode('picture-in-picture');
+    self.shown = v;
+  });
+  const mini = page.locator('#mini'), state = () => page.evaluate(() => [self.shown.webkitPresentationMode, self.shown.paused, self.shown.isConnected]);
+  await page.locator('#dlg .x').click();
+  await expect(mini).toBeVisible();
+  await expect(mini).toHaveClass('up');
+  await page.locator('#tabs [data-view="calendar"]').click();
+  expect(await state()).toEqual(['picture-in-picture', false, true]);
+  await mini.getByRole('button', {name: 'Bring back'}).click();
+  await expect(mini).not.toHaveClass('up');
+  expect(await state()).toEqual(['inline', false, true]);
+  await mini.getByRole('button', {name: 'Show above other apps'}).click();
+  expect(await state()).toEqual(['picture-in-picture', false, true]);
+  await mini.getByRole('button', {name: 'Stop'}).click();
+  await expect(mini).toBeHidden();
+  expect(await state()).toEqual(['inline', true, false]);
+});
+
 test('the page behind an open window does not scroll', async ({app, page}) => {
   await app.open('calendar');
   await app.X('g=>showTalk(g)', first.guid);
