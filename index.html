@@ -24,7 +24,7 @@ button:disabled{opacity:.35;cursor:default}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 header,main{padding-inline:max(16px,calc(50vw - 620px))}
 header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-block:16px}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.play{width:.8em;height:.8em;fill:currentColor;vertical-align:-.04em}.film{margin:14px 0}.film:empty{display:none}.film .play{margin-right:8px}.film video{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px}.film .row{margin-top:10px}.film select{width:auto;min-height:44px;font:inherit;padding:0 10px;color:var(--ink);background:#001300;border:2px solid var(--line);border-radius:9px}#dlg.cinema{width:min(1040px,calc(100vw - 32px))}.wrap{background:linear-gradient(150deg,#ffbc40,#ea6f82 60%,#c58fd6);color:#0b140b;border-radius:14px;padding:clamp(20px,4vw,40px);margin:14px 0 26px}.wrap h2{font-size:clamp(48px,11vw,84px);line-height:.95;margin:4px 0 16px}.wrap h3{font-size:30px;margin:18px 0 8px}.wrap ul{list-style:none;padding:0;margin:14px 0 0}.wrap li{margin:5px 0}.nums{display:flex;flex-wrap:wrap;gap:12px 30px}.nums b{display:block;font:400 clamp(52px,12vw,80px)/.9 "Jersey 10",monospace}.wrap .alts button{background:#0b140b;color:#ebedf0}.check svg{stroke-width:2}.check[aria-pressed=true]{background:none;color:var(--hot)}.mark .time .play{width:22px;height:22px;color:var(--hot)}.share{display:grid;place-items:center;flex:none;width:42px;height:42px;min-height:42px;padding:0;border:0;border-radius:50%;background:none;color:inherit}.share svg{width:23px;height:23px;grid-area:1/1;transition:opacity .18s,transform .3s cubic-bezier(.3,1.7,.5,1)}.share .ok{opacity:0;transform:scale(.3) rotate(-35deg);stroke-width:3;stroke-dasharray:24;stroke-dashoffset:24}.share.copied .ok{opacity:1;transform:none;stroke-dashoffset:0;transition:opacity .1s,transform .3s cubic-bezier(.3,1.7,.5,1),stroke-dashoffset .35s .05s}.share.copied .pin:not(.ok){opacity:0;transform:translateY(-12px) scale(.6)}.next .share.copied,#detail .share.copied,#dlg .share.copied{background:#0b140b;color:#ffbc40}@media(prefers-reduced-motion:reduce){.share svg,.share.copied .ok{transition:none}}#detail .share{float:right;margin:-6px -8px 4px 12px}.next{position:relative}.next .whole,.next .whole.over{all:unset;display:block;padding:4px 0;margin:-4px 0;cursor:pointer;color:inherit}.next .whole::after,.next .whole.over::after{content:'';position:absolute;inset:0;border-radius:14px;opacity:1;visibility:visible;transform:none}.next .whole:focus-visible::after{outline:3px solid #fff;outline-offset:-5px}.next .row>*,.next>.share{z-index:1}.next .row>*{position:relative}.next:has(.whole.over){filter:brightness(1.06)}.next>.share{position:absolute;top:10px;right:10px}.next>.share+p{padding-right:36px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.play{width:.8em;height:.8em;fill:currentColor;vertical-align:-.04em}.film{margin:14px 0}.film:empty{display:none}.film .play{margin-right:8px}.film video,.screen{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px}.screen{display:grid;place-items:center;color:var(--dim)}.film .row{margin-top:10px}.film select{width:auto;min-height:44px;font:inherit;padding:0 10px;color:var(--ink);background:#001300;border:2px solid var(--line);border-radius:9px}#dlg.cinema{width:min(1040px,calc(100vw - 32px))}.wrap{background:linear-gradient(150deg,#ffbc40,#ea6f82 60%,#c58fd6);color:#0b140b;border-radius:14px;padding:clamp(20px,4vw,40px);margin:14px 0 26px}.wrap h2{font-size:clamp(48px,11vw,84px);line-height:.95;margin:4px 0 16px}.wrap h3{font-size:30px;margin:18px 0 8px}.wrap ul{list-style:none;padding:0;margin:14px 0 0}.wrap li{margin:5px 0}.nums{display:flex;flex-wrap:wrap;gap:12px 30px}.nums b{display:block;font:400 clamp(52px,12vw,80px)/.9 "Jersey 10",monospace}.wrap .alts button{background:#0b140b;color:#ebedf0}.check svg{stroke-width:2}.check[aria-pressed=true]{background:none;color:var(--hot)}.mark .time .play{width:22px;height:22px;color:var(--hot)}.share{display:grid;place-items:center;flex:none;width:42px;height:42px;min-height:42px;padding:0;border:0;border-radius:50%;background:none;color:inherit}.share svg{width:23px;height:23px;grid-area:1/1;transition:opacity .18s,transform .3s cubic-bezier(.3,1.7,.5,1)}.share .ok{opacity:0;transform:scale(.3) rotate(-35deg);stroke-width:3;stroke-dasharray:24;stroke-dashoffset:24}.share.copied .ok{opacity:1;transform:none;stroke-dashoffset:0;transition:opacity .1s,transform .3s cubic-bezier(.3,1.7,.5,1),stroke-dashoffset .35s .05s}.share.copied .pin:not(.ok){opacity:0;transform:translateY(-12px) scale(.6)}.next .share.copied,#detail .share.copied,#dlg .share.copied{background:#0b140b;color:#ffbc40}@media(prefers-reduced-motion:reduce){.share svg,.share.copied .ok{transition:none}}#detail .share{float:right;margin:-6px -8px 4px 12px}.next{position:relative}.next .whole,.next .whole.over{all:unset;display:block;padding:4px 0;margin:-4px 0;cursor:pointer;color:inherit}.next .whole::after,.next .whole.over::after{content:'';position:absolute;inset:0;border-radius:14px;opacity:1;visibility:visible;transform:none}.next .whole:focus-visible::after{outline:3px solid #fff;outline-offset:-5px}.next .row>*,.next>.share{z-index:1}.next .row>*{position:relative}.next:has(.whole.over){filter:brightness(1.06)}.next>.share{position:absolute;top:10px;right:10px}.next>.share+p{padding-right:36px}
 .scroll{display:flex;gap:6px;overflow-x:auto;padding:4px 3px 10px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .scroll button{flex:none}
 #rounds button{padding:6px 11px;font-size:15px}
@@ -498,9 +498,10 @@ function lunch(){
 }
 function showTalk(g){
   const t=get(g);if(!t)return;if(t.shop)return openShop(g);const other=talks.filter(o=>o.day===t.day&&overlap(o,t));
-  $('dlg').innerHTML=`${shareBtn(t)}<h3>${esc(t.title)}</h3>${where(t)}${videoBox(t)}${picks[t.guid]==='go'&&!done[t.guid]?leaveNote(t):''}<p class="dim">${esc([lang(t),t.who,t.norec?'not recorded':''].filter(Boolean).join(', '))}</p><p>${tier(t)}</p>${about(t,'window')}${t.n?.why?`<p class="dim">${esc(t.n.why)}</p>`:''}<div class="row">${acts(t)}</div>${other.length?`<p><b>At the same time</b></p><div class="alts">${other.map(o=>`<button data-alt="${esc(o.guid)}" style="--c:${o.color}">${esc(o.title)}<br><span class="dim">${esc([o.at,o.room,{go:"I'll go",later:'Watch later'}[picks[o.guid]]].filter(Boolean).join(', '))}</span></button>`).join('')}</div>`:''}`;
+  $('dlg').innerHTML=`${shareBtn(t)}<h3>${esc(t.title)}</h3>${where(t)}${videoBox(t,true)}${picks[t.guid]==='go'&&!done[t.guid]?leaveNote(t):''}<p class="dim">${esc([lang(t),t.who].filter(Boolean).join(', '))}</p><p>${tier(t)}</p>${about(t,'window')}${t.n?.why?`<p class="dim">${esc(t.n.why)}</p>`:''}<div class="row">${acts(t)}</div>${other.length?`<p><b>At the same time</b></p><div class="alts">${other.map(o=>`<button data-alt="${esc(o.guid)}" style="--c:${o.color}">${esc(o.title)}<br><span class="dim">${esc([o.at,o.room,{go:"I'll go",later:'Watch later'}[picks[o.guid]]].filter(Boolean).join(', '))}</span></button>`).join('')}</div>`:''}`;
   $('dlg').scrollTop=0;
   if(!$('dlg').open)$('dlg').showModal();
+  if(hasVideo(t))playVideo(g);
 }
 // Every window gets the same small cross in its corner.
 new MutationObserver(()=>{if($('dlg').querySelector('.x'))return;const b=document.createElement('button');b.className='x';b.dataset.close='';b.setAttribute('aria-label','Close');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';if(film&&!film.isConnected)stopVideo();const s=$('dlg').querySelector('.share');$('dlg').prepend(...s?[b,s]:[b])}).observe($('dlg'),{childList:true});
@@ -592,7 +593,7 @@ const mins=ms=>{const n=Math.max(0,Math.ceil(ms/MIN));return n<60?`${n} min`:n<1
 const folds={ask:false,ideas:false};
 for(const id of ['now','later'])$(id).addEventListener('toggle',e=>{if(e.target.dataset?.fold)folds[e.target.dataset.fold]=e.target.open},true);
 // Recordings: media.ccc.de uses the ids of the schedule, so a video shows up by itself once it is released.
-let videos=store.get('videos',{}),videosAsked=0,film=null,heard=store.get('heard',{});
+let videos=store.get('videos',{}),videosKnown=Object.keys(videos).length>0,videosAsked=0,film=null,heard=store.get('heard',{});
 const PLAY='<svg class="play" viewBox="0 0 24 24" aria-label="Video"><path d="M7 4.500v15l12.500-7.500z"/></svg>',MEDIA='https://media.ccc.de',API='https://api.media.ccc.de/public/events/';
 const hasVideo=t=>!!videos[t.guid],time=s=>`${s>=3600?Math.floor(s/3600)+':':''}${String(Math.floor(s/60)%60).padStart(s>=3600?2:1,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 const seenAll=g=>heard[g]&&heard[g][0]>heard[g][1]*.95;
@@ -606,12 +607,17 @@ async function askVideos(){
       if(!pageInfo.hasNextPage)break;after=pageInfo.endCursor;
     }
     const mine=Object.fromEntries(every().filter(t=>l[t.guid]).map(t=>[t.guid,l[t.guid]]));
-    if(JSON.stringify(mine)!==JSON.stringify(videos)){videos=mine;store.set('videos',videos);if(!$('dlg').open)render();else for(const e of document.querySelectorAll('.film:empty'))e.outerHTML=videoBox(get(e.dataset.film))}
+    if(JSON.stringify(mine)!==JSON.stringify(videos)||!videosKnown){videos=mine;videosKnown=true;store.set('videos',videos);if(!$('dlg').open)render();else for(const e of document.querySelectorAll('[data-film]'))if(!e.querySelector('video')){const t=get(e.dataset.film),win=!!e.dataset.win;e.outerHTML=videoBox(t,win);if(win&&hasVideo(t))playVideo(t.guid)}}
   }catch{videosAsked=Date.now()-12*MIN}
 }
 setInterval(()=>{if(!document.hidden)askVideos()},MIN);
-// Empty until there is a video. If that arrives while the window is open, it is filled in.
-const videoBox=t=>{const h=heard[t.guid];return `<div class="film" data-film="${esc(t.guid)}">${hasVideo(t)?`<button class="main" data-watch="${esc(t.guid)}">${PLAY}${seenAll(t.guid)||watched(t.guid)?'Watch again':h?`Continue at ${time(h[0])}`:'Watch the recording'}</button>`:''}</div>`};
+// The place of the recording at a talk, or why there is none. It is drawn again when the list of videos changes.
+function videoBox(t,win){
+  const T=Date.now(),say=x=>`<div class="film" data-film="${esc(t.guid)}" ${win?'data-win="1"':''}>${x}</div>`;
+  if(hasVideo(t)){const h=heard[t.guid];return say(win?'<div class="screen"></div>':`<button class="main" data-watch="${esc(t.guid)}">${PLAY}${seenAll(t.guid)||watched(t.guid)?'Watch again':h?`Continue at ${time(h[0])}`:'Watch the recording'}</button>`)}
+  if(t.shop)return say('');
+  return say(`<p class="dim">${t.norec?'This talk is not recorded.':t.end>T?'The recording comes some hours after the talk.':videosKnown?'There is no recording yet. It shows up here by itself.':'It is not known yet whether there is a recording.'}</p>`);
+}
 function stopVideo(){if(!film)return;const v=film;film=null;v.pause();v.removeAttribute('src');v.load();$('dlg').classList.remove('cinema')}
 $('dlg').addEventListener('close',()=>{const on=film;stopVideo();if(on&&talks.length)render()});
 const SPOKEN={deu:'German',eng:'English',fra:'French',spa:'Spanish',ita:'Italian',nld:'Dutch',pol:'Polish',rus:'Russian'};
@@ -623,21 +629,23 @@ function versions(e){
   for(const r of single)add(r,(SPOKEN[r.language]||r.language)+(r.language===own&&single.length>1?' (original)':''));
   if(!single.length)add(l.find(r=>r.high_quality),'HD');add(l.find(r=>!r.high_quality),'Small, saves data');return out;
 }
+// Puts the player into the window of the talk. Nothing of the video is loaded before the user starts it.
 async function playVideo(g){
-  const t=get(g);if(!t||!hasVideo(t))return;if(!$('dlg').open||!$('dlg').querySelector(`[data-watch="${CSS.escape(g)}"]`))showTalk(g);
-  const box=$('dlg').querySelector('.film'),page=`${MEDIA}/v/${videos[g]}`;box.innerHTML='<p class="dim">Loading the video…</p>';
+  const t=get(g);if(!t||!hasVideo(t))return;if($('dlg').querySelector('[data-win]')?.dataset.film!==g||!$('dlg').open){showTalk(g);return}
+  const box=$('dlg').querySelector('.film'),page=`${MEDIA}/v/${videos[g]}`;box.innerHTML='<div class="screen">Loading…</div>';
   try{
     const r=await fetch(API+encodeURIComponent(g),{signal:AbortSignal.timeout(30e3)});if(!r.ok)throw Error(r.status);const e=await r.json(),l=versions(e);if(!l.length)throw Error('no file');
     if(!box.isConnected||!$('dlg').open)return;
     const saved=store.get('version',''),first=Math.max(0,l.findIndex(x=>saved==='small'?x.small:x.name.startsWith(saved||'\0')));
-    box.innerHTML=`<video controls playsinline preload="metadata"></video><div class="row"><select aria-label="Version">${l.map((x,i)=>`<option value="${i}" ${i===first?'selected':''}>${esc(x.name)}</option>`).join('')}</select><a href="${esc(page)}" target="_blank" rel="noopener">media.ccc.de</a>${was(g)?'':`<button data-seen="${esc(g)}" aria-pressed="${watched(g)}">Watched</button>`}</div><p class="dim" hidden></p>`;
-    const v=film=box.querySelector('video'),say=box.querySelector('p');$('dlg').classList.add('cinema');$('dlg').scrollTop=0;if(/^https:/.test(e.poster_url||''))v.poster=e.poster_url;
-    const load=(i,at,go)=>{say.hidden=true;v.src=l[i].url;v.addEventListener('loadedmetadata',()=>{if(at&&at<v.duration-5)v.currentTime=at},{once:true});if(go)v.play().catch(()=>{})};
+    box.innerHTML=`<video controls playsinline preload="none"></video><div class="row"><select aria-label="Version">${l.map((x,i)=>`<option value="${i}" ${i===first?'selected':''}>${esc(x.name)}</option>`).join('')}</select><a href="${esc(page)}" target="_blank" rel="noopener">media.ccc.de</a>${was(g)?'':`<button data-seen="${esc(g)}" aria-pressed="${watched(g)}">Watched</button>`}</div><p class="dim" hidden></p>`;
+    const v=film=box.querySelector('video'),say=box.querySelector('p');if(/^https:/.test(e.poster_url||''))v.poster=e.poster_url;
+    v.addEventListener('play',()=>{$('dlg').classList.add('cinema');$('dlg').scrollTop=0});
+    const load=(i,at,go)=>{say.hidden=true;v.src=l[i].url;v.addEventListener('loadedmetadata',()=>{say.hidden=true;if(at&&at<v.duration-5)v.currentTime=at},{once:true});if(go)v.play().catch(()=>{})};
     let last=0;const keep=()=>{if(film===v&&v.duration&&v.currentTime>5){heard={...heard,[g]:[Math.floor(v.currentTime),Math.floor(v.duration)]};store.set('heard',heard);if(seenAll(g)&&!was(g))markWatched(g,true)}};
     v.addEventListener('timeupdate',()=>{if(Math.abs(v.currentTime-last)>5){last=v.currentTime;keep()}});v.addEventListener('pause',keep);v.addEventListener('ended',keep);
     v.addEventListener('error',()=>{if(film===v){say.textContent='The video could not be played here. The link above opens it on media.ccc.de.';say.hidden=false}});
-    box.querySelector('select').onchange=e=>{const x=l[e.target.value];store.set('version',x.small?'small':x.name.split(/[ ,]/)[0]);load(e.target.value,v.currentTime||heard[g]?.[0],true)};
-    load(first,seenAll(g)?0:heard[g]?.[0],true);
+    box.querySelector('select').onchange=e=>{const x=l[e.target.value];store.set('version',x.small?'small':x.name.split(/[ ,]/)[0]);load(e.target.value,v.currentTime||heard[g]?.[0],!v.paused)};
+    const from=seenAll(g)?0:heard[g]?.[0];load(first,from);if(from){say.textContent=`Continues at ${time(from)}.`;say.hidden=false}
   }catch{if(box.isConnected)box.innerHTML=`<p class="dim">The video could not be loaded.</p><div class="row"><button data-watch="${esc(g)}">Try again</button><a href="${esc(page)}" target="_blank" rel="noopener">Open on media.ccc.de</a></div>`}
 }
 // Watch later: what I marked for it, missed or found too full. Watched talks are kept next to the accepted conflicts, because every
@@ -899,8 +907,9 @@ $('workshops').addEventListener('toggle',e=>{if(e.target.dataset?.fold)folds.sho
 const planned=t=>openEnd(t)?null:days.flatMap(d=>agenda(d.date)).find(x=>x.t!==t&&!(x.t&&(out(x.t.guid)||openEnd(x.t)))&&overlap(x,t));
 function openShop(g){
   const t=shops.find(x=>x.guid===g);if(!t)return;const h=planned(t);
-  $('dlg').innerHTML=`${shareBtn(t)}<h3>${esc(t.title)}</h3>${where(t)}${videoBox(t)}<p class="dim">${esc(['Workshop',openEnd(t)?'open for hours, drop by any time':'',lang(t),t.who].filter(Boolean).join(', '))}</p>${h?`<p class="why">Overlaps “${esc(h.t?h.t.title:h.b.label||'Break')}” in your plan.</p>`:''}<div class="row">${acts(t)}</div>${about(t,'shop')}<div class="row">${t.url?`<a href="${esc(t.url)}" target="_blank" rel="noopener">Open in the congress hub</a>`:''}</div>`;
+  $('dlg').innerHTML=`${shareBtn(t)}<h3>${esc(t.title)}</h3>${where(t)}${videoBox(t,true)}<p class="dim">${esc(['Workshop',openEnd(t)?'open for hours, drop by any time':'',lang(t),t.who].filter(Boolean).join(', '))}</p>${h?`<p class="why">Overlaps “${esc(h.t?h.t.title:h.b.label||'Break')}” in your plan.</p>`:''}<div class="row">${acts(t)}</div>${about(t,'shop')}<div class="row">${t.url?`<a href="${esc(t.url)}" target="_blank" rel="noopener">Open in the congress hub</a>`:''}</div>`;
   $('dlg').scrollTop=0;if(!$('dlg').open)$('dlg').showModal();
+  if(hasVideo(t))playVideo(g);
 }
 function planView(){
   const n=clashCount(),html=days.map(d=>{const l=[...every().filter(t=>t.day===d.date&&picks[t.guid]),...breaksOn(d.date)].sort((a,b)=>a.start-b.start);return l.length?`<h2 class="sub">${dayNo(d.date)}: ${esc(dname(d.date,1))}</h2>${l.map(line).join('')}`:''}).join('');

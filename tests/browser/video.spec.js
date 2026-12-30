@@ -33,10 +33,11 @@ test('a video shows up at its talk by itself, also in an open window', async ({a
   await app.open();
   await app.X('g=>showTalk(g)', first.guid);
   await expect.poll(() => app.X('()=>Object.keys(videos).length')).toBe(1);
-  await expect(page.locator('#dlg [data-watch]')).toHaveCount(0);
+  await expect(page.locator('#dlg')).toContainText('There is no recording yet');
   state.released = [second.guid, third.guid, first.guid, shop.guid, 'of-another-congress'];
   await app.X('()=>{videosAsked=0;return askVideos()}');
-  await expect(page.locator('#dlg').getByRole('button', {name: 'Watch the recording'})).toBeVisible();
+  await expect(page.locator('#dlg video')).toBeVisible();
+  await expect(page.locator('#dlg')).not.toContainText('no recording yet');
   expect(await app.X('()=>Object.keys(videos).sort()')).toEqual([first, second, third, shop].map(t => t.guid).sort());
 });
 
@@ -64,11 +65,12 @@ test('the player offers the original first and only files of the CCC, and stops 
   await app.open();
   await expect.poll(() => app.X('()=>Object.keys(videos).length')).toBe(1);
   await app.X('g=>showTalk(g)', first.guid);
-  await page.locator('#dlg [data-watch]').click();
   await expect(page.locator('#dlg video')).toHaveAttribute('src', /\/eng\.mp4$/);
+  expect(await page.locator('#dlg video').evaluate(v => [v.paused, v.autoplay, v.preload]), 'the user starts it').toEqual([true, false, 'none']);
   await expect(page.locator('#dlg option')).toHaveText(['English (original), 210 MB', 'German, 200 MB', 'Small, saves data, 90 MB']);
   await page.locator('#dlg select').selectOption('2');
   await expect(page.locator('#dlg video')).toHaveAttribute('src', /\/small\.mp4$/);
+  expect(await page.locator('#dlg video').evaluate(v => v.paused)).toBe(true);
   await page.evaluate(() => {self.old = document.querySelector('#dlg video')});
   await page.keyboard.press('Escape');
   await expect.poll(() => page.evaluate(() => [self.old.paused, self.old.hasAttribute('src')])).toEqual([true, false]);
@@ -146,4 +148,18 @@ test.describe('after the last talk', () => {
     await expect(page.locator('#now')).not.toContainText('Nothing planned');
     await expect(page.locator('#now [data-watch]')).toHaveCount(1);
   });
+});
+
+test('a talk says why there is no recording', async ({app, page}) => {
+  await media(page, [second.guid]);
+  after(app);
+  await app.open();
+  await expect.poll(() => app.X('()=>Object.keys(videos).length')).toBe(1);
+  for (const [t, text] of [[first, 'There is no recording yet'], [secret, 'This talk is not recorded']]) {
+    await app.X('g=>showTalk(g)', t.guid);
+    await expect(page.locator('#dlg')).toContainText(text);
+  }
+  await app.setNow(berlin(Date.parse(first.date) - 3600e3));
+  await app.X('g=>showTalk(g)', first.guid);
+  await expect(page.locator('#dlg')).toContainText('some hours after the talk');
 });

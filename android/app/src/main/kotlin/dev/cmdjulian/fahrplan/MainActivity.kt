@@ -61,8 +61,6 @@ class MainActivity : Activity() {
             setBackgroundColor(getColor(R.color.ground))
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
-            // A recording starts after its address was looked up, which is too late to count as part of the tap.
-            settings.mediaPlaybackRequiresUserGesture = false
             settings.allowFileAccess = false
             settings.allowContentAccess = false
             addJavascriptInterface(Phone(), "Phone")
