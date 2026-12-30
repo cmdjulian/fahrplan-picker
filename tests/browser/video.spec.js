@@ -218,6 +218,36 @@ test('a running video goes on in the corner, and back in its window', async ({ap
   await expect(mini, 'a video that does not run is not kept').toBeHidden();
 });
 
+test('the small player can be dragged into every corner and stays there', async ({app, page}) => {
+  after(app);
+  await media(page, [first.guid]);
+  await app.open('later');
+  await page.locator(`#later [data-watch="${first.guid}"]`).click();
+  await page.locator('#dlg video').evaluate(v => {Object.defineProperty(v, 'paused', {value: false}); v.pause = () => {}});
+  await page.keyboard.press('Escape');
+  const mini = page.locator('#mini'), size = page.viewportSize(), place = () => mini.evaluate(m => {m.getAnimations().forEach(a => a.finish()); const r = m.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]});
+  await expect(mini).toBeVisible();
+  for (const [corner, x, y] of [['tl', .2, .2], ['bl', .2, .8], ['tr', .8, .2], ['br', .8, .8]]) {
+    const [l, t, right] = await place();
+    await page.mouse.move((l + right) / 2, t + 40);
+    await page.mouse.down();
+    await page.mouse.move(size.width / 2, size.height / 2, {steps: 4});
+    await page.mouse.move(size.width * x, size.height * y, {steps: 4});
+    await page.waitForTimeout(100);
+    await page.mouse.up();
+    await expect(mini).toHaveAttribute('data-corner', corner);
+    const [a, b, c, d] = await place();
+    expect(corner[1] === 'l' ? a : size.width - c, 'close to the side').toBeLessThan(40);
+    expect(corner[0] === 'b' ? d : size.height - b, 'inside the window').toBeLessThanOrEqual(size.height);
+    expect(corner[0] === 't' ? b : a, 'not beyond the edge').toBeGreaterThanOrEqual(0);
+    await expect(page.locator('#dlg'), 'letting go is no click').toBeHidden();
+  }
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('fp-corner')))).toBe('br');
+  await page.waitForTimeout(350);
+  await mini.getByRole('button', {name: first.title}).click();
+  await expect(page.locator('#dlg video')).toBeVisible();
+});
+
 test('a video can float above other apps, and nothing but Stop ends it then', async ({app, page}) => {
   after(app);
   await media(page, [first.guid]);
