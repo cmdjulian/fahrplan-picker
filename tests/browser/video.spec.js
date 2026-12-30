@@ -112,7 +112,7 @@ test('watching to the end ticks a talk off', async ({app, page}) => {
     Object.defineProperties(v, {duration: {value: 1000}, currentTime: {value: 980, writable: true}});
     v.dispatchEvent(new Event('ended'));
   });
-  await expect(page.locator('#dlg [data-seen]')).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => app.X('g=>watched(g)', first.guid)).toBe(true);
   await page.keyboard.press('Escape');
   await expect(page.locator('#later')).toContainText('Watched (1)');
 });
@@ -300,11 +300,10 @@ test('the page behind an open window does not scroll', async ({app, page}) => {
 test('"Watch later" is only for talks that are recorded', async ({app, page}) => {
   await app.open();
   await app.X('g=>showTalk(g)', first.guid);
-  const ask = page.locator('#dlg .ask');
-  await expect(ask).toContainText('Watch later');
+  const mark = page.locator('#dlg').getByRole('button', {name: 'Watch later'});
+  await expect(mark).toBeVisible();
   await app.X('g=>showTalk(g)', secret.guid);
-  await expect(ask).toContainText('Maybe');
-  await expect(ask).not.toContainText('Watch later');
+  await expect(mark).toHaveCount(0);
 });
 
 test.describe('after the last talk', () => {
@@ -495,7 +494,7 @@ test('the icons of a video are at the top, and the title keeps clear of them', a
   await page.locator(`#later [data-watch="${first.guid}"]`).click();
   await expect(page.locator('#dlg video')).toBeVisible();
   const top = page.locator('#dlg .top');
-  for (const name of ['Watched', 'Small player', 'Share', 'Close']) await expect(top.getByRole('button', {name})).toBeVisible();
+  for (const name of ['Watch later', 'Small player', 'Share', 'Close']) await expect(top.getByRole('button', {name})).toBeVisible();
   const clear = await page.evaluate(() => {
     const h = document.querySelector('#dlg h3'), icons = [...document.querySelectorAll('#dlg .top button')].map(b => b.getBoundingClientRect());
     const fits = title => {

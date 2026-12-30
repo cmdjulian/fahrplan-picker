@@ -87,10 +87,10 @@ button,.btn,.line b{overflow-wrap:anywhere}
 .col.me{background-color:#133016}
 .ev{position:absolute;left:3px;right:3px;min-height:0;padding:4px 7px;border:0;border-radius:7px;text-align:left;font-size:14px;line-height:1.2;overflow:hidden;display:block;background:color-mix(in srgb,var(--c) 26%,#001300);color:var(--ink)}
 .ev small{display:block;font-size:13px;font-weight:400}
-.ev.later{background:color-mix(in srgb,var(--c) 38%,#001300)}.ev .flag{position:absolute;top:0;right:7px;width:13px;height:19px;fill:#fff}.ev.later>span{padding-right:20px}
+.ev.later{background:color-mix(in srgb,var(--c) 38%,#001300)}.ev .flag{position:absolute;top:0;right:7px;width:13px;height:19px;fill:#fff}.ev:has(.flag)>span{padding-right:20px}
 /* One sticky line without height. Sticky floats made Firefox draw the title and a running video apart from each other while scrolling. */
-#dlg .top{position:sticky;top:0;z-index:3;height:0;display:flex;justify-content:flex-end;gap:2px}#dlg .top button{width:42px;height:42px;min-height:42px;flex:none;padding:0;margin:-8px 0 0;border:0;border-radius:50%;background:var(--panel);color:var(--dim)}#dlg .top button:last-child{margin-right:-8px}#dlg .top svg{width:24px;height:24px;margin:auto;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#dlg .top :disabled{opacity:.4}#dlg .top .corner .b{fill:currentColor}#dlg .top [aria-pressed=true]{color:var(--hot)}#dlg .top button.over{color:var(--ink);background:#1a4220}/* The title starts next to the icons and has the whole width below them. */
-.ask{display:grid;gap:9px;justify-items:start;margin:18px 0}.ask>b{font-size:17px}.ask>*{margin:0}.seg{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}.seg button{border:0;border-radius:0;min-height:46px;padding:0 18px;background:none}.seg button+button{border-left:2px solid var(--line)}.seg button[aria-pressed=true]{background:var(--hot);color:#001300}.link{min-height:36px;padding:0;border:0;background:none;color:inherit;font-weight:400;text-decoration:underline;text-decoration-color:var(--line);text-decoration-thickness:2px;text-underline-offset:5px}.link.over{background:none;color:inherit;text-decoration-color:currentColor}#dlg .top [hidden]{display:none}
+#dlg .top{position:sticky;top:0;z-index:3;height:0;display:flex;justify-content:flex-end;gap:2px}#dlg .top button{width:42px;height:42px;min-height:42px;flex:none;padding:0;margin:-8px 0 0;border:0;border-radius:50%;background:var(--panel);color:var(--dim)}#dlg .top button:last-child{margin-right:-8px}#dlg .top svg{width:24px;height:24px;margin:auto;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#dlg .top :disabled{opacity:.4}#dlg .top .corner .b{fill:currentColor}#dlg .top [aria-pressed=true]{color:var(--hot)}#dlg .top .list[aria-pressed=true] svg{fill:currentColor}#dlg .top button.over{color:var(--ink);background:#1a4220}/* The title starts next to the icons and has the whole width below them. */
+.ask{display:grid;gap:9px;justify-items:start;margin:18px 0}.ask>b{font-size:17px}.ask>*{margin:0}.ask .moods,.ask .depth{width:min(100%,440px);margin:2px 0}.told{display:flex;flex-wrap:wrap;align-items:center;gap:2px 9px}.told .link{margin-right:6px}.told>svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:24px;height:24px;color:var(--hot);flex:none}.told b{font-size:16px}.seg{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}.seg button{border:0;border-radius:0;min-height:46px;padding:0 18px;background:none}.seg button+button{border-left:2px solid var(--line)}.seg button[aria-pressed=true]{background:var(--hot);color:#001300}.link{min-height:36px;padding:0;border:0;background:none;color:inherit;font-weight:400;text-decoration:underline;text-decoration-color:var(--line);text-decoration-thickness:2px;text-underline-offset:5px}.link.over{background:none;color:inherit;text-decoration-color:currentColor}#dlg .top [hidden]{display:none}
 /* A phone has its own way back, so there the icons stay at the top of the page and do not cover the text. */
 @media(hover:none) and (pointer:coarse){#dlg .top{position:relative}}
 #dlg .top~h3::before{content:"";float:right;width:var(--icons,40px);height:32px}#dlg .x.over{color:var(--ink);background:#1a4220}#dlg .x svg{display:block;width:22px;height:22px;margin:auto;fill:none;stroke:currentColor;stroke-width:2.500;stroke-linecap:round}
@@ -341,8 +341,9 @@ function unfold(b){
   const q=document.createElement('div');q.innerHTML=about(t,box.dataset.kind);const now=q.firstChild;box.replaceWith(now);now.querySelector('.fold').focus({preventScroll:true});if(now.getBoundingClientRect().top<(now.closest('dialog')?.getBoundingClientRect().top??0))now.scrollIntoView({block:'start'})}
 // The start of a text, cut between two words.
 const brief=(x,n=150)=>x.length<=n?x:x.slice(0,n+1).replace(/\s+\S*$/,'')+'…';
-const every=()=>[...talks,...shops],laterName=t=>t.shop||t.norec?'Maybe':'Watch later',GREY='#a4aea7';
+const every=()=>[...talks,...shops],canList=t=>!t.norec||!!hasVideo(t),laterName=t=>canList(t)?'Watch later':'Maybe',GREY='#a4aea7';
 const CUP='<svg class="cup" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10.500h1.500a2.500 2.500 0 0 1 0 5H17M8 2.500v3M12.500 2.500v3"/></svg>';
+const MARK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.500h12v17l-6-4.500-6 4.500z"/></svg>';
 const FLAG='<svg class="flag" viewBox="0 0 13 19" aria-hidden="true"><path d="M0 0h13v19l-6.500-5L0 19z"/></svg>';
 const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.700 5.800 6.300.8-4.600 4.400 1.200 6.300L12 17.200l-5.600 3.100 1.200-6.300L3 9.600l6.300-.8z"/></svg>';
 const FACE={up:'<path d="M7 10v11M15 6l-1 4h5.800a2 2 0 0 1 2 2.500l-2.300 7a2 2 0 0 1-2 1.500H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3l4.500-8A3 3 0 0 1 15 6z"/>',ok:'<circle cx="12" cy="12" r="9.500"/><path d="M8 15h8M9 9v.5M15 9v.5"/>',down:'<path d="M17 14V3M9 18l1-4H4.200a2 2 0 0 1-2-2.500l2.300-7a2 2 0 0 1 2-1.500H20a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3l-4.500 8A3 3 0 0 1 9 18z"/>'};
@@ -440,16 +441,27 @@ const clashCount=()=>clashGroups().length;
 // The user decided for one: the overlapping talks go to "Watch later", an overlapping break is removed.
 function only(key){
   const before=snap(),x=get(key)||Object.values(breaks).flat().find(b=>'b'+b.start===key); if(!x) return;
-  const hit=clashes(x); if(x.guid) picks[x.guid]='go';
+  const hit=clashes(x); if(x.guid) intoPlan(x.guid);
   hit.forEach(o=>{if(o.guid)picks[o.guid]='later'}); breaks=Object.fromEntries(Object.entries(breaks).map(([d,l])=>[d,l.filter(b=>!hit.includes(b))]));
   save();render();toast(`Going with ${x.title||x.label||'Break'}.${hit.length?` Changed: ${few(hit)}.`:''}`,before);
 }
+// Whether a talk is on the list to watch has nothing to do with going there. Without a place in the plan the pick itself says it,
+// as in earlier versions. Next to "go" it is a mark of its own, which those versions keep but do not show.
+const listed=g=>picks[g]==='later'||!!accepted['list:'+g];
+function toList(g,on=!listed(g)){
+  accepted={...accepted};delete accepted['seen:'+g];
+  if(!on){delete accepted['list:'+g];if(picks[g]==='later')delete picks[g]}else if(picks[g]==='go')accepted['list:'+g]=1;else picks[g]='later';
+  save();render()}
+// Into the plan. A talk that came on the list only because it was missed leaves it.
+function intoPlan(g){
+  if(picks[g]==='later'&&canList(get(g))&&!out(g))accepted={...accepted,['list:'+g]:1};
+  picks[g]='go'}
 function choose(g,kind){
   const t=get(g),before=snap(); if(!t) return;
-  if(picks[g]===kind) delete picks[g]; else{
-    picks[g]=kind;
-    if(kind==='go'){const m=clashes(t); if(m.length) toast(`Overlaps ${few(m,(n,x)=>`${n} (${shared(x,t)} min)`)}. ${m.length>1?'All':'Both'} stay in your plan.`,before,1)}
-  }
+  if(kind==='later'&&canList(t))return toList(g);
+  if(picks[g]===kind){if(accepted['list:'+g]){accepted={...accepted};delete accepted['list:'+g];picks[g]='later'}else delete picks[g]}
+  else if(kind==='go'){intoPlan(g);const m=clashes(t); if(m.length) toast(`Overlaps ${few(m,(n,x)=>`${n} (${shared(x,t)} min)`)}. ${m.length>1?'All':'Both'} stay in your plan.`,before,1)}
+  else picks[g]=kind;
   save();render();
 }
 const snap=()=>({picks:{...picks},skipped:{...skipped},breaks:{...breaks},done:{...done},accepted:{...accepted}});
@@ -479,7 +491,7 @@ function dayList(k){const {list,cur}=navs[k];$('dlg').innerHTML=`<h3>Go to</h3><
 // The new day comes in from the side it lies on.
 function slideIn(way){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(const e of $(view).children)if(!e.matches('.daynav,#days'))e.animate([{transform:`translateX(${way*36}px)`,opacity:.2},{transform:'none',opacity:1}],{duration:190,easing:'cubic-bezier(.2,.7,.2,1)'})}
 const line=x=>{const t=x.guid&&x,on=!t||picks[t.guid]==='go',s=t&&(was(t.guid)?rateText(t.guid)||'Attended':done[t.guid]==='full'?'Too full':out(t.guid)?'Missed':on?'':laterName(t)),tag=t?'button':'div';
-  return `<${tag} class="line ${on?'':'off'}" ${t?`data-open="${esc(t.guid)}"`:''} style="--c:${t?t.color:GREY}"><span class="time">${clock(x.start)}</span><span><b>${t?hasVideo(t)?PLAY+' ':'':CUP+' '}${esc(x.title||x.label||'Break')}</b><small>${esc([t?.shop?'Workshop':'',x.room,'until '+clock(x.end),s].filter(Boolean).join(', '))}${on&&clashes(x).length?' <em>Conflict</em>':''}</small></span></${tag}>`};
+  return `<${tag} class="line ${on?'':'off'}" ${t?`data-open="${esc(t.guid)}"`:''} style="--c:${t?t.color:GREY}"><span class="time">${clock(x.start)}</span><span><b>${t?hasVideo(t)?PLAY+' ':'':CUP+' '}${esc(x.title||x.label||'Break')}</b><small>${esc([t?.shop?'Workshop':'',x.room,'until '+clock(x.end),s,t&&on&&listed(t.guid)&&'Watch later'].filter(Boolean).join(', '))}${on&&clashes(x).length?' <em>Conflict</em>':''}</small></span></${tag}>`};
 const tools=n=>`<button data-view="shuffle" class="main">Shuffle my day</button><button data-sug="1">Suggest talks${n?` <i class="n tipn" aria-label="for ${n} free ${n===1?'slot':'slots'}">${n}</i>`:''}</button><button id="lunch">Find time for lunch</button><button id="addbreak">Add a break</button>`;
 // Free times of a day that are not over. Either something suits me there, or between two things in the plan it is good for a break.
 function freeTimes(date){const T=Date.now(),all=candidates(date),plan=agenda(date);return gaps(date).filter(g=>g.end-Math.max(g.start,T)>=30*MIN).map(g=>({...g,l:ideasFor(date,g,all)})).map(g=>({...g,good:g.l.filter(x=>x.level).length})).filter(g=>g.good||plan.some(x=>x.end<=g.start)&&plan.some(x=>x.start>=g.end))}
@@ -496,7 +508,7 @@ function calView(){
       return x=>{const n=wide.get(x),i=at.get(x),to=Math.min(n,...[...at].filter(([q,k])=>k>i&&overlap(q,x)).map(([,k])=>k));return n>1?`;left:calc(${i/n*100}% + 3px);right:calc(${(1-to/n)*100}% + 3px)`:''}})(),
     box=t=>`top:${((t.start-h0)/MIN*PX).toFixed(1)}px;height:${((t.end-t.start)/MIN*PX-3).toFixed(1)}px`,
     side=t=>{const ends=[],at=new Map();ws.forEach(q=>{let i=ends.findIndex(e=>e<=q.start);if(i<0)i=ends.length;ends[i]=q.end;at.set(q,i)});const n=Math.max(...ws.filter(q=>q===t||overlap(q,t)).map(q=>at.get(q)))+1,i=at.get(t);return n>1?`;left:calc(${i/n*100}% + 1px);right:calc(${(1-(i+1)/n)*100}% + 1px)`:''},
-    ev=(t,c='',mine)=>`<button class="ev ${picks[t.guid]||''} ${mine&&clashes(t).length?'hit':''} ${t.end<T?'past':''}" aria-label="${esc([t.title,t.at,t.room,{go:"I'll go",later:laterName(t)}[picks[t.guid]]].filter(Boolean).join(', '))}" data-open="${esc(t.guid)}" style="--c:${t.color};${box(t)}${mine?lane(t):t.shop?side(t):''}" title="${esc(t.title)}">${picks[t.guid]==='later'?FLAG:''}${small.matches&&!mine?'':`<span style="--l:${Math.max(1,Math.floor(((t.end-t.start)/MIN*PX-28)/17))}">${esc(t.title)}</span><small>${was(t.guid)?'Attended, ':out(t.guid)?'Missed, ':''}${t.at}${c}</small>`}</button>`,
+    ev=(t,c='',mine)=>`<button class="ev ${picks[t.guid]||''} ${mine&&clashes(t).length?'hit':''} ${t.end<T?'past':''}" aria-label="${esc([t.title,t.at,t.room,{go:"I'll go",later:laterName(t)}[picks[t.guid]],picks[t.guid]==='go'&&listed(t.guid)&&'Watch later'].filter(Boolean).join(', '))}" data-open="${esc(t.guid)}" style="--c:${t.color};${box(t)}${mine?lane(t):t.shop?side(t):''}" title="${esc(t.title)}">${listed(t.guid)?FLAG:''}${small.matches&&!mine?'':`<span style="--l:${Math.max(1,Math.floor(((t.end-t.start)/MIN*PX-28)/17))}">${esc(t.title)}</span><small>${was(t.guid)?'Attended, ':out(t.guid)?'Missed, ':''}${t.at}${c}</small>`}</button>`,
     nl=T>h0&&T<end?`<i class="nl" style="top:${((T-h0)/MIN*PX).toFixed(1)}px"></i>`:'',
     me=`<div class="col me">${nl}${going(d.date).map(t=>ev(t,', '+esc(t.room),1)).join('')}${breaksOn(d.date).map((b,i)=>`<button class="ev break ${clashes(b).length?'hit':''}" data-break="${i}" style="${box(b)}${lane(b)}"><b>${CUP}${esc(b.label||'Break')}</b><small>${clock(b.start)} to ${clock(b.end)}</small></button>`).join('')}${gaps(d.date).map(g=>{const q=slots.find(x=>x.start===g.start),high=(g.end-g.start)/MIN*PX,tip=q?.good&&q.l[0].t;return `<button class="ev free ${tip?'tips':''}" ${q?'data-gap':'data-free'}="${g.start}" data-end="${g.end}" data-date="${esc(d.date)}" style="${box(g)}"><b>Free, ${mins(g.end-g.start)}</b>${tip?high>=62?`<span style="--l:${high>=95?2:1}">${tip.shop?'Workshop: ':''}${openEnd(tip)?'':tip.at+' '}${esc(tip.title)}</span><small>${(n=>n>1?`and ${n-1} more for you`:'fits you')(q.l.filter(x=>x.level).length)}</small>`:`<small>${(n=>`${n} ${n===1?'idea':'ideas'} for you`)(q.l.filter(x=>x.level).length)}</small>`:`<small>${q?(n=>n==='Break'?'time for a break':'time for '+n.toLowerCase())(mealAt(Math.max(g.start,T))):`from ${clock(g.start)}`}</small>`}</button>`}).join('')}</div>`,
     lanes=rooms.map(q=>`<div class="col lane">${small.matches?'':nl}${l.filter(t=>t.room===q).map(t=>ev(t)).join('')}${small.matches?nl:''}</div>`).join('')+(wc?`<div class="col lane">${small.matches?'':nl}${ws.map(t=>ev(t)).join('')}${small.matches?nl:''}</div>`:''),heads=rooms.map(q=>`<b class="lane">${esc(q)}</b>`).join('')+(wc?'<b class="lane">workshops</b>':'');
@@ -515,20 +527,20 @@ function lunch(){
   shuf={i:0};go('shuffle');toast('No free half hour around noon. Here are ways to make room.');
 }
 function showTalk(g){
-  const t=get(g);if(!t)return;if(t.shop)return openShop(g);const other=talks.filter(o=>o.day===t.day&&overlap(o,t));
+  const t=get(g);if(!t)return;asking='';if(t.shop)return openShop(g);const other=talks.filter(o=>o.day===t.day&&overlap(o,t));
   $('dlg').innerHTML=`${shareBtn(t)}<h3>${esc(t.title)}</h3>${where(t)}${videoBox(t,true)}${ask(t)}<p class="dim">${esc([lang(t),t.who].filter(Boolean).join(', '))}</p><p>${tier(t)}</p>${about(t,'window')}${t.n?.why?`<p class="dim">${esc(t.n.why)}</p>`:''}${other.length?`<p><b>At the same time</b></p><div class="alts">${other.map(o=>`<button data-alt="${esc(o.guid)}" style="--c:${o.color}">${esc(o.title)}<br><span class="dim">${esc([o.at,o.room,{go:"I'll go",later:'Watch later'}[picks[o.guid]]].filter(Boolean).join(', '))}</span></button>`).join('')}</div>`:''}`;
   $('dlg').scrollTop=0;
   if(!$('dlg').open)$('dlg').showModal();
   if(hasVideo(t))playVideo(g);
 }
 // They are there before the video is, so that the title does not move when it comes.
-function videoIcons(g){
+function videoIcons(){
   const top=$('dlg').querySelector('.top');if(!top)return;
-  if(!top.querySelector('[data-shrink]'))top.insertAdjacentHTML('afterbegin',`<button data-seen="${esc(g)}" aria-pressed="${watched(g)}" aria-label="Watched" title="Watched" ${was(g)?'hidden':''}>${CHECK}</button><button data-shrink aria-label="Small player" title="Small player">${CORNER}</button>`);
+  if(!top.querySelector('[data-shrink]')){const b=`<button data-shrink aria-label="Small player" title="Small player">${CORNER}</button>`,l=top.querySelector('.list');if(l)l.insertAdjacentHTML('afterend',b);else top.insertAdjacentHTML('afterbegin',b)}
   top.querySelector('[data-shrink]').disabled=!film;fitTop()}
 const fitTop=()=>$('dlg').style.setProperty('--icons',$('dlg').querySelectorAll('.top>:not([hidden])').length*44-2+'px');
 // Every window gets the same small cross in its corner.
-new MutationObserver(()=>{if($('dlg').querySelector('.x'))return;const b=document.createElement('button');b.className='x';b.dataset.close='';b.setAttribute('aria-label','Close');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';if(film&&!film.isConnected)stopVideo();const s=$('dlg').querySelector('.share'),top=document.createElement('div');top.className='top';top.append(...s?[s,b]:[b]);$('dlg').prepend(top);const g=$('dlg').querySelector('[data-win]')?.dataset.film;if(g&&hasVideo(get(g)))videoIcons(g);fitTop()}).observe($('dlg'),{childList:true});
+new MutationObserver(()=>{if($('dlg').querySelector('.x'))return;const b=document.createElement('button');b.className='x';b.dataset.close='';b.setAttribute('aria-label','Close');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';if(film&&!film.isConnected)stopVideo();const s=$('dlg').querySelector('.share'),top=document.createElement('div');top.className='top';top.append(...s?[s,b]:[b]);$('dlg').prepend(top);const g=$('dlg').querySelector('[data-win]')?.dataset.film;if(g&&canList(get(g)))top.insertAdjacentHTML('afterbegin',`<button class="list" data-list="${esc(g)}" aria-pressed="${listed(g)}" aria-label="Watch later" title="Watch later">${MARK}</button>`);if(g&&hasVideo(get(g)))videoIcons();fitTop()}).observe($('dlg'),{childList:true});
 function breakForm(i,start,len){
   const b=breaksOn(day().date)[i],t0=b?.start??start??midnight(day().date)+12*36e5,n=b?(b.end-b.start)/MIN:len||45,name=b?.label||(mealAt(t0)==='Break'&&new Date(t0+zone()).getUTCHours()<15?'Lunch':mealAt(t0));
   const lens=[...new Set([15,30,45,60,90,120,n])].sort((x,y)=>x-y),names=[...new Set(['Lunch','Dinner','Break','Meet friends','Hang out',name])];
@@ -706,7 +718,7 @@ function versions(e){
 // Puts the player into the window of the talk. Nothing of the video is loaded before the user starts it.
 async function playVideo(g){
   const t=get(g);if(!t||!hasVideo(t))return;if($('dlg').querySelector('[data-win]')?.dataset.film!==g||!$('dlg').open){showTalk(g);return}
-  if(mini&&$('mini').dataset.g===g){const v=film=mini;mini=null;v.controls=true;moveFilm(v,$('mini').querySelector('.film'),$('dlg').querySelector('.film'));$('mini').hidden=true;videoIcons(g);return}
+  if(mini&&$('mini').dataset.g===g){const v=film=mini;mini=null;v.controls=true;moveFilm(v,$('mini').querySelector('.film'),$('dlg').querySelector('.film'));$('mini').hidden=true;videoIcons();return}
   const box=$('dlg').querySelector('.film'),page=`${MEDIA}/v/${videos[g]}`;box.innerHTML='<div class="screen">Loading…</div>';
   try{
     const r=await fetch(API+encodeURIComponent(g),{signal:AbortSignal.timeout(30e3)});if(!r.ok)throw Error(r.status);const e=await r.json(),l=versions(e);if(!l.length)throw Error('no file');
@@ -714,14 +726,14 @@ async function playVideo(g){
     const saved=store.get('version',''),first=Math.max(0,l.findIndex(x=>saved==='small'?x.small:x.name.startsWith(saved||'\0')));
     box.innerHTML=`<div class="stage"><video controls playsinline preload="none"></video></div><div class="row"><select aria-label="Version">${l.map((x,i)=>`<option value="${i}" ${i===first?'selected':''}>${esc(x.name)}</option>`).join('')}</select><a href="${esc(page)}" target="_blank" rel="noopener">media.ccc.de</a></div><p class="dim" hidden></p>`;
     const v=film=box.querySelector('video'),say=box.querySelector('p');
-    videoIcons(g);
+    videoIcons();
     // Firefox keeps the place of what was in sight while the player came in, and that pushed the title out.
     if($('dlg').scrollTop<160)$('dlg').scrollTop=0;
     if(/^https:/.test(e.poster_url||''))v.poster=e.poster_url;
     v.addEventListener('play',()=>{if(film!==v)return;endMini();$('dlg').scrollTop=0});for(const e of ['play','pause','loadedmetadata','webkitpresentationmodechanged','enterpictureinpicture','leavepictureinpicture'])v.addEventListener(e,miniState);watchFloat(v);
     let at=0;v.addEventListener('loadedmetadata',()=>{say.hidden=true;if(at&&at<v.duration-5)v.currentTime=at});
     const load=(i,start,go)=>{say.hidden=true;at=start;v.src=l[i].url;if(go)v.play().catch(()=>{})};
-    let last=0;const keep=()=>{if((film===v||mini===v)&&v.duration&&v.currentTime>5){heard={...heard,[g]:[Math.floor(v.currentTime),Math.floor(v.duration)]};store.set('heard',heard);if(seenAll(g)&&!was(g))markWatched(g,true)}};
+    let last=0;const keep=()=>{if((film===v||mini===v)&&v.duration&&v.currentTime>5){heard={...heard,[g]:[Math.floor(v.currentTime),Math.floor(v.duration)]};store.set('heard',heard);if(seenAll(g)&&(!was(g)||listed(g)))markWatched(g,true)}};
     v.addEventListener('timeupdate',()=>{if(Math.abs(v.currentTime-last)>5){last=v.currentTime;keep()}});v.addEventListener('pause',keep);v.addEventListener('ended',keep);
     v.addEventListener('error',()=>{if(film===v){say.textContent='The video could not be played here. The link above opens it on media.ccc.de.';say.hidden=false}});
     box.querySelector('select').onchange=e=>{const x=l[e.target.value];store.set('version',x.small?'small':x.name.split(/[ ,]/)[0]);load(e.target.value,v.currentTime||heard[g]?.[0],!v.paused)};
@@ -734,7 +746,7 @@ async function playVideo(g){
 }
 // Watch later: what I marked for it, missed or found too full. Watched talks are kept next to the accepted conflicts, because every
 // version of the app passes those on when it syncs.
-const watched=g=>!!accepted['seen:'+g],toWatch=()=>every().filter(t=>(!t.norec||hasVideo(t))&&!was(t.guid)&&picks[t.guid]&&(picks[t.guid]==='later'||out(t.guid)||watched(t.guid))).sort((a,b)=>a.start-b.start);
+const watched=g=>!!accepted['seen:'+g],toWatch=()=>every().filter(t=>canList(t)&&(listed(t.guid)||!was(t.guid)&&picks[t.guid]&&(out(t.guid)||watched(t.guid)))).sort((a,b)=>a.start-b.start);
 function markWatched(g,on=!watched(g)){
   if(on===watched(g))return;const before=snap();accepted={...accepted};if(on)accepted['seen:'+g]=1;else delete accepted['seen:'+g];save();
   // While a video runs only its button changes, the page behind follows when the window closes.
@@ -742,7 +754,7 @@ function markWatched(g,on=!watched(g)){
   if(!$('dlg').open){render();toast(on?'Marked as watched.':'Back on the list.',before)}
 }
 // Takes a talk off the list. That it was too full or missed is still remembered.
-function dropLater(g){const before=snap();picks={...picks};accepted={...accepted};delete picks[g];delete accepted['seen:'+g];save();render();toast(`${few([get(g)])} is off your list.`,before)}
+function dropLater(g){const before=snap();toList(g,false);toast(`${few([get(g)])} is off your list.`,before)}
 const BIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.500h16M9 6V3.500h6V6M6 6.500l1 14h10l1-14M10 10.500v6M14 10.500v6"/></svg>';
 const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.500"/><path d="M7.500 12.300l3.200 3.200 5.800-6.500"/></svg>';
 // A video that was begun fills the circle as far as it was watched.
@@ -750,7 +762,7 @@ const PART=([at,all])=>{const c=2*Math.PI*4.75;return `<svg viewBox="0 0 24 24" 
 const watchRow=(t,bin)=>{const h=begun(t.guid)&&heard[t.guid];return `<div class="mark ${h?'begun':''} ${bin?'two':''}"><button class="line" data-${hasVideo(t)?'watch':'open'}="${esc(t.guid)}" style="--c:${t.color}"><span class="time">${hasVideo(t)?PLAY:t.at}</span><span><b>${esc(t.title)}</b><small>${esc([dname(t.day).split(' ')[0],t.mins+' min',lang(t),t.who,].filter(Boolean).join(', '))}</small>${h?`<small class="tag">Begun, ${time(h[0])} of ${time(h[1])}</small>`:''}</span></button><button class="star check" data-seen="${esc(t.guid)}" aria-pressed="${watched(t.guid)}" aria-label="Watched: ${esc(t.title)}">${h?PART(h):CHECK}</button>${bin?`<button class="star bin" data-bin="${esc(t.guid)}" aria-label="Remove from the list: ${esc(t.title)}">${BIN}</button>`:''}</div>`};
 function laterView(){
   const T=Date.now(),l=toWatch(),open=l.filter(t=>!watched(t.guid)),ready=open.filter(hasVideo),part=(l,name,note)=>l.length?`<h2 class="sub">${name} (${l.length})</h2>${note?`<p class="dim">${note}</p>`:''}${l.map(t=>watchRow(t,true)).join('')}`:'',old=l.filter(t=>watched(t.guid));
-  $('later').innerHTML=!l.length?'<div class="empty"><h2>Nothing to watch later</h2><p>Choose “Watch later” at a talk. Talks you missed or that were too full come here by themselves.</p></div>':
+  $('later').innerHTML=!l.length?'<div class="empty"><h2>Nothing to watch later</h2><p>Choose “Watch later” at a talk. It does not matter whether you go there. Talks you missed or that were too full come here by themselves.</p></div>':
   `<div class="head"><div><h2>Watch later</h2><p class="dim">${ready.length} of ${open.length} online${ready.length?`, ${(m=>m<60?`${m} min`:`${Math.round(m/60)} h`)(ready.reduce((s,t)=>s+t.mins,0))} to watch`:''}.</p></div></div>${part(ready.filter(t=>begun(t.guid)),'Begun')}${part(ready.filter(t=>!begun(t.guid)),'Ready to watch')}${part(open.filter(t=>!hasVideo(t)&&t.end<=T),'Not online yet','They show up by themselves as soon as media.ccc.de has released them.')}${part(open.filter(t=>!hasVideo(t)&&t.end>T),'Coming up')}${old.length?`<details data-fold="seen" ${folds.seen?'open':''}><summary>Watched (${old.length})</summary>${old.map(t=>watchRow(t,true)).join('')}</details>`:''}`;
 }
 function videoList(){
@@ -910,22 +922,30 @@ $('dlg').addEventListener('close',()=>{delete $('dlg').dataset.shared});
 {let next=false;const beside=e=>{const d=$('dlg'),b=d.getBoundingClientRect();return d.open&&(e.target===d||!d.contains(e.target))&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)};
 addEventListener('pointerdown',e=>{next=beside(e)},true);
 addEventListener('click',e=>{if(next&&beside(e)){e.preventDefault();e.stopPropagation();$('dlg').close()}next=false},true)}
-const acts=(t,card)=>`<button data-act="go" data-g="${esc(t.guid)}" aria-pressed="${picks[t.guid]==='go'}">I'll go</button><button data-act="later" data-g="${esc(t.guid)}" aria-pressed="${picks[t.guid]==='later'}">${laterName(t)}</button>${card?'':sheet(t)}`;
+const acts=(t,card)=>`<button data-act="go" data-g="${esc(t.guid)}" aria-pressed="${picks[t.guid]==='go'}">I'll go</button><button data-act="later" data-g="${esc(t.guid)}" aria-pressed="${listed(t.guid)}">${laterName(t)}</button>${card?'':sheet(t)}`;
 const shareBtn=t=>canShare()?`<button class="share" data-share="${esc(t.guid)}" aria-label="Share" title="Share">${SHARE}<svg class="pin ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 12.500l5 5L19.500 7"/></svg></button>`:'';
-// The question in the window of a talk: before it whether to go, after it whether the person was there.
+// The question in the window of a talk: before it whether to go, after it whether the person was there and how it was.
+// Once that is answered only a line is left, and "Change" brings the question back.
+let asking='';
+const seg=(g,l)=>`<div class="seg" role="group" aria-labelledby="asked">${l.map(([k,v,name,on])=>`<button data-${k}="${v}" data-g="${esc(g)}" aria-pressed="${on}">${name}</button>`).join('')}</div>`;
 function ask(t){
-  const g=t.guid,T=Date.now(),past=t.end<=T,live=!past&&t.start<=T,later=laterName(t),m=picks[g]==='go'&&!past&&!done[g]?clashes(t):[],
-    plan=[['act','go',"I'll go",picks[g]==='go'],['act','later',later,picks[g]==='later']],there=(yes,no)=>[['been','yes',yes,was(g)],...(no?[['been','no','Missed it',done[g]==='no']]:[]),['been','full','Too full',done[g]==='full']],
-    [title,l]=past?['Were you there?',there('Yes',1)]:live?['Are you there?',there("I'm here")]:[t.shop?'Do you want to go?':'Do you want to see it?',plan];
-  const notes=[past&&was(g)&&`<button class="link" data-sheet="${esc(g)}">${rated(g).mood?'Change my rating':`Rate this ${t.shop?'workshop':'talk'}`}</button>`,
-    (past||live)&&!was(g)&&(!t.shop||picks[g]==='later')&&`${picks[g]==='later'?`<span class="dim">On your ${later} list.</span> `:''}<button class="link" data-act="later" data-g="${esc(g)}">${picks[g]==='later'?'Take it off':`Add to ${later}`}</button>`,
-    m.length&&`<span class="why">Overlaps ${esc(few(m,n=>`“${n}”`))} in your plan.</span>`].filter(Boolean);
-  return `<div class="ask" data-ask="${esc(g)}"><b id="asked">${title}</b><div class="seg" role="group" aria-labelledby="asked">${l.map(([k,v,name,on])=>`<button data-${k}="${v}" data-g="${esc(g)}" aria-pressed="${on}">${name}</button>`).join('')}</div>${notes.map(x=>`<div>${x}</div>`).join('')}${picks[g]==='go'&&!done[g]&&!past?leaveNote(t):''}</div>`}
-// The window stays open after an answer, only the question is drawn again.
+  const g=t.guid,T=Date.now(),past=t.end<=T,live=!past&&t.start<=T,{mood,depth}=rated(g),again=asking===g,box=(q,x)=>`<div class="ask"><b id="asked">${q}</b>${x}</div>`,
+    link=(k,v,x)=>`<button class="link" data-${k}="${v}" data-g="${esc(g)}">${x}</button>`,there=(yes,no)=>[['been','yes',yes,was(g)],...(no?[['been','no','Missed it',done[g]==='no']]:[]),['been','full','Too full',done[g]==='full']],
+    line=(icon,x,more='')=>`<div class="ask"><p class="told">${icon}<b>${x}</b>${more?`<span class="dim">${more}</span>`:''}${link('asked',esc(g),'Change')}</p></div>`;
+  if(past&&was(g)){
+    if(mood&&!again)return line(face(mood),{up:'You were there and liked it',ok:'You were there, it was okay',down:'You were there, it was not for you'}[mood],DEPTHS[depth]||'');
+    return box(again?'How was it?':'You were there. How was it?',`${moods(t,1)}${again?depthRow(t):''}<p class="told">${again?link('asked','','Done'):''}${link('been','yes','I was not there')}</p>`)}
+  if(past&&out(g)&&!again)return line('',done[g]==='full'?'It was too full':'You missed it');
+  if(past)return box('Were you there?',seg(g,there('Yes',1)));
+  if(live)return box('Are you there?',seg(g,there("I'm here")));
+  const m=picks[g]==='go'?clashes(t):[];
+  return box('Are you going?',`${seg(g,[['act','go',"I'll go",picks[g]==='go'],...(canList(t)?[]:[['act','later','Maybe',picks[g]==='later']])])}${m.length?`<p class="why">Overlaps ${esc(few(m,n=>`“${n}”`))} in your plan.</p>`:''}${picks[g]==='go'&&!done[g]?leaveNote(t):''}`)}
+// The window stays open after an answer, only the question and the bookmark are drawn again.
 function answered(g){
-  const box=$('dlg').querySelector('.ask'),t=get(g);if(!box||!t)return;const f=document.activeElement?.dataset||{},key=f.act?`[data-act="${f.act}"]`:f.been?`[data-been="${f.been}"]`:'';
-  box.outerHTML=ask(t);if(key)$('dlg').querySelector('.ask '+key)?.focus({preventScroll:true});
-  const seen=$('dlg').querySelector('.top [data-seen]');if(seen){seen.hidden=was(g);fitTop()}}
+  const box=$('dlg').querySelector('.ask'),t=get(g);if(!box||!t)return;const had=box.contains(document.activeElement),f=document.activeElement?.dataset||{},key=['act','been','mood'].find(k=>f[k]);
+  box.outerHTML=ask(t);const now=$('dlg').querySelector('.ask');if(had)(key&&now.querySelector(`[data-${key}="${f[key]}"]`)||now.querySelector('button'))?.focus({preventScroll:true});
+  $('dlg').querySelector('.top .list')?.setAttribute('aria-pressed',listed(g))}
+const depthRow=t=>{const {depth}=rated(t.guid),i=depth?Object.keys(DEPTHS).indexOf(depth):1;return `<div class="depth ${depth?'':'unset'}"><label for="depth">How deep was it? <b id="depthnow">${DEPTHS[depth]||'Not set'}</b></label><input type="range" id="depth" min="0" max="2" step="1" value="${i}" data-g="${esc(t.guid)}"><div class="ends"><span>Too basic</span><span>Just right</span><span>Too deep</span></div></div>`};
 const been=t=>[['yes',"I'm here"],['full','Too full']].map(([v,l])=>`<button data-been="${v}" data-g="${esc(t.guid)}" aria-pressed="${v==='yes'?was(t.guid):done[t.guid]===v}">${l}</button>`).join('');
 const moods=(t,big)=>`<div class="moods ${big?'big':''}">${Object.entries(MOODS).map(([m,l])=>`<button data-mood="${m}" data-g="${esc(t.guid)}" aria-pressed="${rated(t.guid).mood===m}" ${big?'':`aria-label="${l}" title="${l}"`}>${face(m)}${big?l:''}</button>`).join('')}</div>`;
 const sheet=t=>t.start>Date.now()?'':t.end>Date.now()?been(t):`<button data-sheet="${esc(t.guid)}">${was(t.guid)?'Change my rating':'How was it?'}</button>`;
@@ -933,15 +953,15 @@ function mark(g,v,quiet){
   const t=get(g),before=snap(); if(!t) return;
   if(v==='yes'?was(g):done[g]===v){if(quiet)return;delete done[g];save();return render()}
   if(v==='yes'){if(picks[g]!=='go')choose(g,'go');done[g]='yes';save();render();return}
-  done[g]=v;picks[g]='later';if(v==='full')folds.ideas=true;save();render();const put=t.norec?'It is under "Maybe" now.':'It is in "Watch later" now.';
+  if(listed(g)&&!out(g))accepted={...accepted,['list:'+g]:1};done[g]=v;picks[g]='later';if(v==='full')folds.ideas=true;save();render();const put=t.norec?'It is under "Maybe" now.':'It is in "Watch later" now.';
   toast(v==='full'?`Noted, you get more time for the next talks. ${put}`:`Marked as missed. ${put}`,before);
 }
 // A rating says that you were there, so nobody has to answer twice.
-function setRating(g,x){const q={...rated(g),...x};if(picks[g]!=='go')picks[g]='go';done[g]=['yes',[q.mood,q.depth].filter(Boolean).join('.')].filter(Boolean).join(':');save();render()}
+function setRating(g,x){const q={...rated(g),...x};if(picks[g]!=='go')intoPlan(g);done[g]=['yes',[q.mood,q.depth].filter(Boolean).join('.')].filter(Boolean).join(':');save();render()}
 function rateSheet(g){
-  const t=get(g);if(!t)return;const {depth}=rated(g),i=depth?Object.keys(DEPTHS).indexOf(depth):1;
+  const t=get(g);if(!t)return;
   $('dlg').innerHTML=`<button class="share" data-open="${esc(g)}" aria-label="About this ${t.shop?'workshop':'talk'}">${INFO}</button><h3>${esc(t.title)}</h3><p class="dim">${esc([dname(t.day),t.at,t.room].join(', '))}</p>${moods(t,1)}
-  <div class="depth ${depth?'':'unset'}"><label for="depth">How deep was it? <b id="depthnow">${DEPTHS[depth]||'Not set'}</b></label><input type="range" id="depth" min="0" max="2" step="1" value="${i}" data-g="${esc(g)}"><div class="ends"><span>Too basic</span><span>Just right</span><span>Too deep</span></div></div>
+  ${depthRow(t)}
   <div class="row"><button data-close class="main">Done</button><button data-away="full" data-g="${esc(g)}" aria-pressed="${done[g]==='full'}">Too full</button><button data-away="no" data-g="${esc(g)}" aria-pressed="${done[g]==='no'}">Missed it</button>${done[g]?`<button data-away="" data-g="${esc(g)}">Delete my answer</button>`:''}</div>`;
   $('dlg').scrollTop=0;if(!$('dlg').open)$('dlg').showModal();
 }
@@ -1080,7 +1100,7 @@ function shopView(){
 $('workshops').addEventListener('toggle',e=>{if(e.target.dataset?.fold)folds.shops=e.target.open},true);
 const planned=t=>openEnd(t)?null:days.flatMap(d=>agenda(d.date)).find(x=>x.t!==t&&!(x.t&&(out(x.t.guid)||openEnd(x.t)))&&overlap(x,t));
 function openShop(g){
-  const t=shops.find(x=>x.guid===g);if(!t)return;const h=planned(t);
+  const t=shops.find(x=>x.guid===g);if(!t)return;asking='';const h=planned(t);
   $('dlg').innerHTML=`${shareBtn(t)}<h3>${esc(t.title)}</h3>${where(t)}${videoBox(t,true)}${ask(t)}<p class="dim">${esc(['Workshop',openEnd(t)?'open for hours, drop by any time':'',lang(t),t.who].filter(Boolean).join(', '))}</p>${h&&picks[t.guid]!=='go'?`<p class="why">Overlaps “${esc(h.t?h.t.title:h.b.label||'Break')}” in your plan.</p>`:''}${about(t,'shop')}<div class="row">${t.url?`<a href="${esc(t.url)}" target="_blank" rel="noopener">Open in the congress hub</a>`:''}</div>`;
   $('dlg').scrollTop=0;if(!$('dlg').open)$('dlg').showModal();
   if(hasVideo(t))playVideo(g);
@@ -1109,7 +1129,7 @@ const FILTERS={
   kind:['Kind',()=>[['talk','Talks'],['shop','Workshops']],(t,v)=>!!t.shop===(v==='shop')],
   track:['Track',()=>[...new Set(talks.map(t=>t.track).filter(Boolean))].sort().map(x=>[x,x]),(t,v)=>t.track===v],
   rec:['Recording',()=>[['video','Video is online'],['yes','Recorded'],['no','Not recorded']],(t,v)=>v==='video'?hasVideo(t):t.norec===(v==='no')],
-  mine:['My plan',()=>[['go',"I'll go"],['later','Watch later or maybe'],['any','Both'],['none','Not picked']],(t,v)=>v==='any'?!!picks[t.guid]:v==='none'?!picks[t.guid]:picks[t.guid]===v],
+  mine:['My plan',()=>[['go',"I'll go"],['later','Watch later or maybe'],['any','Both'],['none','Not picked']],(t,v)=>v==='any'?!!picks[t.guid]:v==='none'?!picks[t.guid]:v==='later'?listed(t.guid):picks[t.guid]===v],
   room:['Hall or room',()=>[...new Set(every().map(t=>t.room))].map(x=>[x,x]),(t,v)=>t.room===v],
   lang:['Language',()=>[...new Set(every().map(t=>t.lang).filter(Boolean))].sort().map(x=>[x,LANGS[x]||x]),(t,v)=>t.lang===v],
   time:['Time',()=>[['next','Still to come'],['free','Fits my plan']],(t,v)=>t.end>Date.now()&&(v==='next'||!busy.some(x=>x.t!==t&&overlap(x,t)))]};
@@ -1176,7 +1196,7 @@ document.addEventListener('keydown',e=>{
 
 // Everything the app knows about the user, readable by people and by other programs.
 function exportData(){
-  const plan=every().filter(t=>picks[t.guid]||done[t.guid]).sort((a,b)=>a.start-b.start).map(t=>{const {mood,depth}=rated(t.guid);return {kind:t.shop?'workshop':'talk',guid:t.guid,title:t.title,speakers:t.who,room:t.room,start:t.iso,end:new Date(t.end).toISOString(),url:t.url,choice:{go:'going',later:t.shop?'maybe':'watch later'}[picks[t.guid]]||null,attended:was(t.guid)?true:out(t.guid)?false:null,too_full:done[t.guid]==='full',liked:{up:'yes',ok:'okay',down:'no'}[mood]||null,depth:{basic:'too basic',right:'just right',deep:'too deep'}[depth]||null}});
+  const plan=every().filter(t=>picks[t.guid]||done[t.guid]).sort((a,b)=>a.start-b.start).map(t=>{const {mood,depth}=rated(t.guid);return {kind:t.shop?'workshop':'talk',guid:t.guid,title:t.title,speakers:t.who,room:t.room,start:t.iso,end:new Date(t.end).toISOString(),url:t.url,choice:{go:'going',later:t.shop?'maybe':'watch later'}[picks[t.guid]]||null,watch_later:canList(t)&&listed(t.guid),attended:was(t.guid)?true:out(t.guid)?false:null,too_full:done[t.guid]==='full',liked:{up:'yes',ok:'okay',down:'no'}[mood]||null,depth:{basic:'too basic',right:'just right',deep:'too deep'}[depth]||null}});
   const pauses=Object.values(breaks).flat().sort((a,b)=>a.start-b.start).map(b=>({label:b.label||'Break',start:new Date(b.start).toISOString(),end:new Date(b.end).toISOString()}));
   const {plan:_,...raw}=state(),text=JSON.stringify({app:shown+' talk picker',exported:new Date().toISOString(),plan,breaks:pauses,raw},null,2),name=`${shown.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,40)}-plan-${new Date(Date.now()+zone()).toISOString().slice(0,10)}.json`;
   saveText(name,text,'application/json');
@@ -1342,13 +1362,16 @@ document.addEventListener('click',async e=>{
   if(d.cal){const t=get(d.cal);if(t)toCalendar([t],`${EVENT.id}-${t.guid.slice(0,8).toLowerCase().replace(/[^a-z0-9]/g,'')}.ics`);return}
   if(d.seen){markWatched(d.seen);return}
   if(d.bin){dropLater(d.bin);return}
+  if(d.list){toList(d.list);answered(d.list);return}
   if(d.share){shareTalk(get(d.share),b);return}
   if(d.take){if($('dlg').open)$('dlg').close();const before=snap(),t=get(d.take);choose(d.take,'go');toast(`${few([t])} is in your plan.`,before,clashes(t).length);return}
   if(d.alltips){$('dlg').close();pos.day=d.alltips;save();suggest();return}
   if(d.free){if($('dlg').open)$('dlg').close();if(d.date&&d.date!==pos.day){pos.day=d.date;pos.round=0;pos.cur=null;save()}breakForm(-1,+d.free,Math.min(60,Math.floor((+d.end-d.free)/MIN)));return}
   if(b.closest('#dlg')&&!b.closest('.daylist')){
     if(d.alt){showTalk(d.alt);return}
-    if(b.closest('.ask')&&(d.act||d.been)){if(d.act)choose(d.g,d.act);else mark(d.g,d.been);answered(d.g);return}
+    if(b.closest('.ask')){
+      if(d.act)choose(d.g,d.act);else if(d.been){asking='';mark(d.g,d.been)}else if(d.mood)setRating(d.g,{mood:rated(d.g).mood===d.mood?'':d.mood});else asking=d.asked||'';
+      answered(d.g);return}
     if(d.view||d.sug||b.id==='lunch'||b.id==='addbreak'){$('dlg').close();if(d.view)go(d.view);else if(d.sug)suggest();else if(b.id==='lunch')lunch();else breakForm(-1);return}
     if(b.id==='newsok'||b.id==='newsclash'||d.peek){store.set('news',{...store.get('news',{}),seen:true});$('dlg').close();if(d.peek)showTalk(d.peek);if(b.id==='newsclash')go('conflicts');return}
 if(d.act)choose(d.g,d.act);if(d.unbreak!==undefined){const before=snap(),q=day().date;breaks={...breaks,[q]:breaksOn(q).filter((_,i)=>i!==+d.unbreak)};save();render();toast('Break removed.',before)}
