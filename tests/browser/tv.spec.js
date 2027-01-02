@@ -231,7 +231,7 @@ test('AirPlay: the button comes with the first device, and the video stays the p
   await page.locator('#dlg .x').click();
   await expect(page.locator('#mini'), 'the cross does not end it').toHaveClass('up');
   await page.locator('#mini video').evaluate(v => {v.air = false; v.dispatchEvent(new Event('webkitcurrentplaybacktargetiswirelesschanged'))});
-  await expect(page.locator('#mini')).not.toHaveClass('up');
+  await expect(page.locator('#mini'), 'paused, and no longer on the television').toBeHidden();
 });
 
 test('in the Android app the page lists the devices and steers the chosen one', async ({app, page}) => {

@@ -1,6 +1,6 @@
 // Recordings from media.ccc.de, the list of talks to watch later, and the congress in numbers.
 import {events, expect, makePlan, programme, test} from './harness.js';
-import {media} from './media.js';
+import {corner, media} from './media.js';
 
 const {schedule, workshops} = programme(), all = events(schedule), talks = all.filter(t => !t.do_not_record), shop = events(workshops)[2];
 const [first, second, third] = talks, secret = all.find(t => t.do_not_record), end = Math.max(...all.map(t => {const [h, m] = t.duration.split(':').map(Number); return Date.parse(t.date) + (h * 60 + m) * 60e3}));
@@ -180,7 +180,8 @@ test('a running video goes on in the corner, and back in its window', async ({ap
     });
   };
   await open();
-  await page.keyboard.press('Escape');
+  await corner(page);
+  await expect(page.locator('#dlg')).toBeHidden();
   await expect(mini).toBeVisible();
   await expect(mini).toContainText(first.title);
   await page.locator('#tabs [data-view="calendar"]').click();
@@ -192,24 +193,19 @@ test('a running video goes on in the corner, and back in its window', async ({ap
   expect(await page.locator('#dlg video').evaluate(v => [v.same, v.paused])).toEqual(['the same player', false]);
   await expect(page.locator('#dlg media-time-range')).toBeVisible();
   expect((await page.locator('#dlg media-time-range').boundingBox()).height, 'easy to hit').toBeGreaterThan(24);
-  await page.evaluate(() => {
-    Object.defineProperty(document, 'pictureInPictureEnabled', {configurable: true, value: false});
-    document.querySelector('#dlg video').webkitSupportsPresentationMode = undefined;
-  });
-  await page.locator('#dlg .stage').hover();
-  await page.locator('#dlg .stage').getByRole('button', {name: 'Small player'}).click();
+  await corner(page);
   await expect(mini).toBeVisible();
   await mini.getByRole('button', {name: 'Stop'}).click();
   await expect(mini).toBeHidden();
   await app.X("()=>go('later')");
-  await open();
-  await page.locator('#dlg .x').click();
-  await expect(page.locator('#dlg')).toBeHidden();
-  await expect(mini, 'the cross ends the video').toBeHidden();
-  await open();
-  await page.mouse.click(4, 4);
-  await expect(page.locator('#dlg')).toBeHidden();
-  await expect(mini, 'a click beside the window does not').toBeVisible();
+  for (const [how, close] of [['the cross', () => page.locator('#dlg .x').click()], ['a click beside it', () => page.mouse.click(4, 4)], ['Escape', () => page.keyboard.press('Escape')]]) {
+    await open();
+    await page.locator('#dlg video').evaluate(v => {self.shown = v});
+    await close();
+    await expect(page.locator('#dlg')).toBeHidden();
+    await expect(mini, `${how} closes the talk and ends the video`).toBeHidden();
+    await expect.poll(() => page.evaluate(() => self.shown.paused)).toBe(true);
+  }
 });
 
 test('the small player can be dragged into every corner and stays there', async ({app, page}) => {
@@ -218,7 +214,7 @@ test('the small player can be dragged into every corner and stays there', async 
   await app.open('later');
   await page.locator(`#later [data-watch="${first.guid}"]`).click();
   await page.locator('#dlg video').evaluate(v => {Object.defineProperty(v, 'paused', {value: false}); v.pause = () => {}});
-  await page.keyboard.press('Escape');
+  await corner(page);
   const mini = page.locator('#mini'), size = page.viewportSize(), place = () => mini.evaluate(m => {m.getAnimations().forEach(a => a.finish()); const r = m.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]});
   await expect(mini).toBeVisible();
   for (const [corner, x, y] of [['tl', .2, .2], ['bl', .2, .8], ['tr', .8, .2], ['br', .8, .8]]) {
@@ -242,88 +238,81 @@ test('the small player can be dragged into every corner and stays there', async 
   await expect(page.locator('#dlg video')).toBeVisible();
 });
 
-test('a video can float above other apps, and nothing but Stop ends it then', async ({app, page}) => {
+/** A video that can float, the way Safari and the Mac app do it, or the standard way of Chrome and Firefox. */
+const floating = (page, way) => page.locator('#dlg video').evaluate((v, safari) => {
+  let on = false, paused = false;
+  const left = () => {on = false; v.dispatchEvent(new Event(safari ? 'webkitpresentationmodechanged' : 'leavepictureinpicture'))};
+  Object.defineProperties(v, {readyState: {value: 4}, paused: {configurable: true, get: () => paused}});
+  v.play = async () => {paused = false; v.dispatchEvent(new Event('play'))};
+  v.pause = () => {paused = true; v.dispatchEvent(new Event('pause'))};
+  const float = () => {if (self.refuse) throw new Error('not now'); on = true; v.dispatchEvent(new Event(safari ? 'webkitpresentationmodechanged' : 'enterpictureinpicture'))};
+  Object.defineProperty(document, 'pictureInPictureEnabled', {configurable: true, value: !safari});
+  Object.defineProperty(document, 'pictureInPictureElement', {configurable: true, get: () => !safari && on ? v : null});
+  document.exitPictureInPicture = async () => left();
+  v.webkitSupportsPresentationMode = safari ? () => true : undefined;
+  v.webkitSetPresentationMode = safari ? mode => mode === 'inline' ? left() : float() : undefined;
+  Object.defineProperty(v, 'webkitPresentationMode', {get: () => safari && on ? 'picture-in-picture' : 'inline'});
+  v.requestPictureInPicture = async () => float();
+  // What the two buttons of the floating window do.
+  Object.assign(self, {shown: v, floats: () => on, sendBack: left, closeThere: () => {v.pause(); left()}});
+}, way === 'Safari');
+
+for (const way of ['Safari', 'the standard']) test(`a video is in one place at a time, floating the way of ${way}`, async ({app, page}) => {
   after(app);
-  await media(page, [first.guid]);
+  await media(page, [first.guid, second.guid]);
   await app.open('later');
-  await page.locator(`#later [data-watch="${first.guid}"]`).click();
-  await page.locator('#dlg video').evaluate(v => {
-    let mode = 'inline', paused = false;
-    Object.defineProperties(v, {paused: {get: () => paused}, webkitPresentationMode: {get: () => mode}});
-    v.pause = () => {paused = true; v.dispatchEvent(new Event('pause'))};
-    v.webkitSupportsPresentationMode = () => true;
-    v.webkitSetPresentationMode = m => {mode = m; v.dispatchEvent(new Event('webkitpresentationmodechanged'))};
-    v.webkitSetPresentationMode('picture-in-picture');
-    self.shown = v;
-  });
-  const mini = page.locator('#mini'), state = () => page.evaluate(() => [self.shown.webkitPresentationMode, self.shown.paused, self.shown.isConnected]);
-  await page.locator('#dlg .x').click();
-  await expect(mini).toBeVisible();
+  const mini = page.locator('#mini'), dlg = page.locator('#dlg'), press = () => dlg.getByRole('button', {name: 'Small player'}).click(), floats = () => page.evaluate(() => self.floats());
+  const open = async () => {await page.locator(`#later [data-watch="${first.guid}"]`).click(); await floating(page, way)};
+  await open();
+  await page.evaluate(() => {self.refuse = true});
+  await press();
+  await expect(dlg.locator('video'), 'the talk stays when the video cannot float').toBeVisible();
+  await expect(mini).toBeHidden();
+  await page.evaluate(() => {self.refuse = false});
+  await press();
+  await expect(dlg, 'the talk makes room').toBeHidden();
   await expect(mini).toHaveClass('up');
-  await page.locator('#tabs [data-view="calendar"]').click();
-  expect(await state()).toEqual(['picture-in-picture', false, true]);
+  expect(await floats()).toBe(true);
+  // The place kept for a scrollbar is not part of the page. Linux has one, macOS does not.
+  expect((await mini.boundingBox()).width).toBe(await page.evaluate(() => document.documentElement.getBoundingClientRect().width));
+
+  await app.X('g=>showTalk(g)', second.guid);
+  await page.locator('#dlg .x').click();
+  await expect(mini, 'other talks can be read meanwhile').toHaveClass('up');
+  expect(await floats()).toBe(true);
+
   await mini.getByRole('button', {name: first.title}).click();
-  await expect(page.locator('#dlg video'), 'the details open, and the video still floats').toBeAttached();
-  expect(await state()).toEqual(['picture-in-picture', false, true]);
-  await page.locator('#dlg .x').click();
-  await expect(mini).toBeVisible();
-  await page.evaluate(() => self.shown.webkitSetPresentationMode('inline'));
-  await expect(page.locator('#dlg video'), 'back from the system, it goes on in the window of the talk').toBeVisible();
-  expect(await state()).toEqual(['inline', false, true]);
-  await page.evaluate(() => self.shown.webkitSetPresentationMode('picture-in-picture'));
-  await page.locator('#dlg .x').click();
+  await expect(dlg.locator('video'), 'the bar makes it big again').toBeVisible();
+  await expect(mini).toBeHidden();
+  expect(await floats()).toBe(false);
+
+  await press();
   await expect(mini).toHaveClass('up');
+  await page.evaluate(() => self.sendBack());
+  await expect(dlg.locator('video'), 'sent back, it goes on in its talk').toBeVisible();
+  expect(await page.evaluate(() => self.shown.paused)).toBe(false);
+
+  await press();
+  await expect(mini).toHaveClass('up');
+  await page.waitForTimeout(100);
+  await page.evaluate(() => self.closeThere());
+  await expect(mini, 'closed there, it is over').toBeHidden();
+  await expect(dlg).toBeHidden();
+
+  await open();
+  await press();
   await mini.getByRole('button', {name: 'Stop'}).click();
   await expect(mini).toBeHidden();
-  expect(await state()).toEqual(['inline', true, false]);
+  expect(await floats()).toBe(false);
 });
 
-test('where the system has a small player, the button in the player asks for that one', async ({app, page}) => {
+test('Firefox shows no button of its own on the video', async ({app, page}) => {
   after(app);
   await media(page, [first.guid]);
+  await page.addInitScript(() => {HTMLVideoElement.prototype.mozPaintedFrames = 0});
   await app.open('later');
   await page.locator(`#later [data-watch="${first.guid}"]`).click();
-  await page.locator('#dlg video').evaluate(v => {
-    Object.defineProperties(v, {readyState: {value: 4}, webkitPresentationMode: {get: () => self.mode || 'inline'}});
-    v.webkitSupportsPresentationMode = () => true;
-    v.webkitSetPresentationMode = mode => {self.mode = mode; v.dispatchEvent(new Event('webkitpresentationmodechanged'))};
-  });
-  const press = () => page.locator('#dlg').getByRole('button', {name: 'Small player'}).click(), mini = page.locator('#mini');
-  await page.evaluate(() => {const v = self.shown = document.querySelector('#dlg video'); self.set = v.webkitSetPresentationMode; v.webkitSetPresentationMode = () => {throw new Error('not now')}});
-  await press();
-  await expect(page.locator('#dlg'), 'the talk stays when the video could not float').toBeVisible();
-  await page.evaluate(() => {self.shown.webkitSetPresentationMode = self.set});
-  await press();
-  expect(await page.evaluate(() => self.mode)).toBe('picture-in-picture');
-  await expect(page.locator('#dlg'), 'the talk makes room').toBeHidden();
-  await expect(mini).toHaveClass('up');
-  await mini.getByRole('button', {name: first.title}).click();
-  await expect(page.locator('#dlg')).toBeVisible();
-  await press();
-  expect(await page.evaluate(() => self.mode)).toBe('inline');
-  await expect(page.locator('#dlg'), 'back in the talk').toBeVisible();
-});
-
-test('the same with the standard way to let a video float', async ({app, page}) => {
-  after(app);
-  await media(page, [first.guid]);
-  await app.open('later');
-  await page.locator(`#later [data-watch="${first.guid}"]`).click();
-  await page.locator('#dlg video').evaluate(v => {
-    let floating = null;
-    Object.defineProperty(v, 'readyState', {value: 4});
-    Object.defineProperty(document, 'pictureInPictureEnabled', {configurable: true, value: true});
-    Object.defineProperty(document, 'pictureInPictureElement', {configurable: true, get: () => floating});
-    v.webkitSupportsPresentationMode = v.webkitSetPresentationMode = undefined;
-    v.requestPictureInPicture = async () => {if(!self.may) throw new Error('not now'); floating = v; v.dispatchEvent(new Event('enterpictureinpicture'))};
-  });
-  const press = () => page.locator('#dlg').getByRole('button', {name: 'Small player'}).click();
-  await press();
-  await expect(page.locator('#dlg')).toBeVisible();
-  await page.evaluate(() => {self.may = true});
-  await press();
-  await expect(page.locator('#dlg')).toBeHidden();
-  await expect(page.locator('#mini')).toHaveClass('up');
+  expect(await page.locator('#dlg video').evaluate(v => v.disablePictureInPicture)).toBe(true);
 });
 
 test('on a touchscreen the line has its knob only under the finger', async ({newApp}) => {
@@ -359,10 +348,11 @@ test('the line of the small player can be dragged, and skips ten seconds', async
     self.sets = [];
     Object.defineProperties(v, {paused: {value: false}, duration: {value: 1000}, currentTime: {get: () => at, set: x => {at = x; self.sets.push(Math.round(x))}}});
   });
-  await page.keyboard.press('Escape');
+  await corner(page);
   const mini = page.locator('#mini'), line = mini.getByRole('slider', {name: 'Position'});
   await expect(line).toHaveValue('100');
-  const box = await line.boundingBox(), y = box.y + box.height / 2, x = part => box.x + 7 + part * (box.width - 14), corner = await mini.getAttribute('data-corner');
+  await page.evaluate(() => {self.sets = []});
+  const box = await line.boundingBox(), y = box.y + box.height / 2, x = part => box.x + 7 + part * (box.width - 14), place = await mini.getAttribute('data-corner');
   await page.mouse.move(x(.1), y);
   await page.mouse.down();
   await page.mouse.move(x(.3), y, {steps: 4});
@@ -373,7 +363,7 @@ test('the line of the small player can be dragged, and skips ten seconds', async
   expect(Math.abs(at - 500)).toBeLessThan(12);
   await page.waitForTimeout(350);
   await expect(page.locator('#dlg'), 'dragging does not open the talk').toBeHidden();
-  await expect(mini, 'and does not move the player').toHaveAttribute('data-corner', corner);
+  await expect(mini, 'and does not move the player').toHaveAttribute('data-corner', place);
   await mini.getByRole('button', {name: 'Forward 10 seconds'}).click();
   await mini.getByRole('button', {name: 'Back 10 seconds'}).click();
   await line.press('ArrowRight');
@@ -547,43 +537,6 @@ test('the window of a talk with a video keeps its size, and the line below the v
   expect(row.height, 'everything is in one line').toBeLessThan(50);
   await video.evaluate(v => v.dispatchEvent(new Event('play')));
   expect(await box()).toEqual(before);
-});
-
-test('a floating video goes on after the cross, with a bar over the whole width', async ({app, page}) => {
-  after(app);
-  await media(page, [first.guid]);
-  await app.open('later');
-  await page.locator(`#later [data-watch="${first.guid}"]`).click();
-  const mini = page.locator('#mini'), cross = page.locator('#dlg .x');
-  // Firefox tells nothing about its own button. The page only loses the focus while the mouse is on the video.
-  await page.locator('#dlg video').evaluate(v => {
-    let paused = false;
-    Object.defineProperty(v, 'paused', {get: () => paused});
-    Object.defineProperty(v, 'mozPaintedFrames', {value: 1});
-    v.play = async () => { paused = false; };
-    v.pause = () => { paused = true; };
-  });
-  await page.locator('#dlg .stage').hover();
-  await page.evaluate(() => dispatchEvent(new Event('blur')));
-  await cross.click();
-  await expect(mini).toHaveClass(/up/);
-  // The place kept for a scrollbar is not part of the page. Linux has one, macOS does not.
-  expect((await mini.boundingBox()).width).toBe(await page.evaluate(() => document.documentElement.getBoundingClientRect().width));
-  await mini.locator('.name').click();
-  await expect(page.locator('#dlg video')).toBeAttached();
-  await cross.click();
-  await expect(mini, 'and it is still the bar the next time').toHaveClass(/up/);
-  // A click into the page gives it the focus too, and the video still floats.
-  await page.waitForTimeout(450);
-  await page.evaluate(() => { dispatchEvent(new Event('blur')); dispatchEvent(new Event('focus')); dispatchEvent(new PointerEvent('pointerdown')); });
-  await page.waitForTimeout(400);
-  await expect(mini).toHaveClass(/up/);
-  // Without the mouse on the page it was the button in the floating window.
-  await page.evaluate(() => { dispatchEvent(new Event('blur')); dispatchEvent(new Event('focus')); });
-  await expect(page.locator('#dlg video'), 'the talk opens again').toBeVisible();
-  expect(await page.locator('#dlg video').evaluate(v => v.paused)).toBe(false);
-  await cross.click();
-  await expect(mini, 'it does not float any more, so the cross ends it').toBeHidden();
 });
 
 test('the icons of a video are at the top, and the title keeps clear of them', async ({app, page}) => {

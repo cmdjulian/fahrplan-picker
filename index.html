@@ -541,7 +541,7 @@ function showTalk(g){
 }
 const fitTop=()=>$('dlg').style.setProperty('--icons',$('dlg').querySelectorAll('.top>:not([hidden])').length*44-2+'px');
 // Every window gets the same small cross in its corner.
-new MutationObserver(()=>{if($('dlg').querySelector('.x'))return;const b=document.createElement('button');b.className='x';b.dataset.close='';b.setAttribute('aria-label','Close');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';if(film&&!film.isConnected)film.tv?shrink():stopVideo();const s=$('dlg').querySelector('.share'),top=document.createElement('div');top.className='top';top.append(...s?[s,b]:[b]);$('dlg').prepend(top);const g=$('dlg').querySelector('[data-win]')?.dataset.film;if(g&&canList(get(g)))top.insertAdjacentHTML('afterbegin',`<button class="list" data-list="${esc(g)}" aria-pressed="${listed(g)}" aria-label="Watch later" title="Watch later">${MARK}</button>`);fitTop()}).observe($('dlg'),{childList:true});
+new MutationObserver(()=>{if($('dlg').querySelector('.x'))return;const b=document.createElement('button');b.className='x';b.dataset.close='';b.setAttribute('aria-label','Close');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';if(film&&!film.isConnected)floats(film)?shrink():stopVideo();const s=$('dlg').querySelector('.share'),top=document.createElement('div');top.className='top';top.append(...s?[s,b]:[b]);$('dlg').prepend(top);const g=$('dlg').querySelector('[data-win]')?.dataset.film;if(g&&canList(get(g)))top.insertAdjacentHTML('afterbegin',`<button class="list" data-list="${esc(g)}" aria-pressed="${listed(g)}" aria-label="Watch later" title="Watch later">${MARK}</button>`);fitTop()}).observe($('dlg'),{childList:true});
 function breakForm(i,start,len){
   const b=breaksOn(day().date)[i],t0=b?.start??start??midnight(day().date)+12*36e5,n=b?(b.end-b.start)/MIN:len||45,name=b?.label||(mealAt(t0)==='Break'&&new Date(t0+zone()).getUTCHours()<15?'Lunch':mealAt(t0));
   const lens=[...new Set([15,30,45,60,90,120,n])].sort((x,y)=>x-y),names=[...new Set(['Lunch','Dinner','Break','Meet friends','Hang out',name])];
@@ -657,10 +657,11 @@ function videoBox(t,win){
   return say(`<p class="dim">${t.norec?'This talk is not recorded.':t.end>T?'The recording comes some hours after the talk.':videosKnown?'There is no recording yet. It shows up here by itself.':'It is not known yet whether there is a recording.'}</p>`);
 }
 function stopVideo(){if(!film)return;const v=film;film=null;v.pause();v.removeAttribute('src');v.load()}
-// The cross ends a video. Closed in any other way, a running one goes on in the corner. One that floats above the other apps always goes on.
-let mini=null,quitting=false;
-$('dlg').addEventListener('click',e=>{if(e.target.closest('.x'))quitting=true},true);
-$('dlg').addEventListener('close',()=>{const on=film;if(film&&(film.paused?floats(film)&&!('mozPaintedFrames' in film):!quitting||film.away||floats(film)))shrink();quitting=false;stopVideo();if(on&&talks.length)render()});
+// A video is in one place at a time. Big it is in the window of its talk, and closing that ends it. The button in the player makes it small: where
+// the system has floating windows it is in one of them, and a bar in the page steers it. Elsewhere, as in the Android app, it is in the corner of the
+// page. A television has the same bar. Opening the talk makes the video big again, and closing the floating window ends it.
+let mini=null;
+$('dlg').addEventListener('close',()=>{const on=film;if(film&&(film.small||floats(film)))shrink();stopVideo();if(on&&talks.length)render()});
 // Moving the player would stop it in some browsers.
 function moveFilm(v,from,to){v.movedAt=performance.now();v.goOn=!v.paused;const go=()=>{if(v.goOn&&v.paused&&v.isConnected)v.play().catch(()=>{})};to.replaceChildren(...from.childNodes);go();setTimeout(go,60)}
 function shrink(){
@@ -670,24 +671,15 @@ function shrink(){
 function showMini(g){
   $('mini').dataset.g=g;$('mini').querySelector('.name b').textContent=get(g).title;miniTime();$('mini').style.setProperty('--head',document.querySelector('body>header').offsetHeight+document.querySelector('body>header').offsetTop+'px');$('mini').hidden=false;miniState();
 }
-// The system can show the video in a window of its own above all others, or a television shows it. Here only a bar stays then.
-// Firefox does not tell when its own button did that. But the page loses the focus in that moment: up means the mouse was on the video
-// just then, away that it can have been anything. A video that may float is never ended by the cross.
-const floats=v=>v.webkitPresentationMode==='picture-in-picture'||document.pictureInPictureElement===v||!!v.up||onAir(v);
-let moved=-1e4;addEventListener('pointermove',()=>{moved=performance.now()},{passive:true,capture:true});
-addEventListener('blur',()=>{const v=film||mini;if(!v||v.paused||!('mozPaintedFrames' in v))return;v.away=true;if(performance.now()-moved<2500&&v.closest('.stage').matches(':hover'))v.up=true;miniState()});
-// Back from the system: a running video goes on in the window of its talk. One that was closed there is paused and stays in the corner.
-function landed(v,sure){setTimeout(()=>{if(mini!==v||v.paused||$('dlg').open)return miniState();v.up=false;v.away=!sure;showTalk($('mini').dataset.g)},sure?120:0)}
-// Firefox only gives the page the focus then. A click into the page or a move over it does that too, but then the mouse is there.
-// After a short absence it was the button for sure. After a longer one it can also be a return from another app, so the video may still float.
-let pressed=-1e4,left=-1e4;addEventListener('pointerdown',()=>{pressed=performance.now()},true);addEventListener('blur',()=>{left=performance.now()});
-addEventListener('focus',e=>{const v=mini,at=performance.now(),sure=at-left<1500;if(e.target!==window||!v?.up||!('mozPaintedFrames' in v)||at-moved<400)return;setTimeout(()=>{if(v.up&&pressed<at-50)landed(v,sure)},250)});
+const floats=v=>v.webkitPresentationMode==='picture-in-picture'||document.pictureInPictureElement===v||!!v.rises||onAir(v);
+const canFloat=v=>v.webkitSupportsPresentationMode?.('picture-in-picture')||document.pictureInPictureEnabled&&!!v.requestPictureInPicture;
+// The floating window or the television is gone. A running video was sent back and goes on in its talk, a paused one was closed there.
+function landed(v){setTimeout(()=>{if(mini!==v||floats(v))return;if(!v.paused){showTalk($('mini').dataset.g);return}endMini();if(!$('dlg').open)render()},250)}
 function watchFloat(v){
-  let was=false;v.addEventListener('webkitpresentationmodechanged',()=>{const is=v.webkitPresentationMode==='picture-in-picture';if(was&&!is)landed(v,true);if(is&&!was&&performance.now()-v.asked<3000)tuck(v);was=is});
-  v.addEventListener('enterpictureinpicture',()=>{v.up=true;miniState()});
-  // Firefox also says so when the player only moves to another place in the page.
-  v.addEventListener('leavepictureinpicture',()=>{if(performance.now()-(v.movedAt||-1e4)>500){v.up=false;miniState();landed(v,true)}});
-  v.addEventListener('pause',()=>{v.away=false;if(v===film&&'mozPaintedFrames' in v&&document.hasFocus())v.up=false});v.addEventListener('play',()=>{if('mozPaintedFrames' in v&&!document.hasFocus())v.away=true});
+  // Firefox puts a button of its own on every video, and tells nobody when it is pressed. This takes it away.
+  const alone=()=>{if('mozPaintedFrames' in v)v.disablePictureInPicture=true};alone();
+  let was=false;v.addEventListener('webkitpresentationmodechanged',()=>{const is=v.webkitPresentationMode==='picture-in-picture';if(was&&!is)landed(v);if(is&&!was&&performance.now()-v.asked<3000)tuck(v);was=is});
+  v.addEventListener('leavepictureinpicture',()=>{alone();miniState();landed(v)});
   v.addEventListener('timeupdate',miniTime)}
 let sliding=false,slid=-1e4;
 function miniTime(){
@@ -702,12 +694,9 @@ b.addEventListener('pointerdown',()=>on(true));b.addEventListener('input',()=>{i
 b.addEventListener('change',()=>{if(mini?.duration)mini.currentTime=Math.min(+b.value,mini.duration-1);on(false);miniTime()});
 for(const e of ['pointerup','pointercancel'])b.addEventListener(e,()=>setTimeout(()=>{if(sliding){on(false);miniTime()}}));
 b.addEventListener('keydown',e=>{const by={ArrowLeft:-10,ArrowDown:-10,ArrowRight:10,ArrowUp:10}[e.key];if(by){e.preventDefault();e.stopPropagation();miniSkip(by)}})}
-function land(v){
-  if(v.tv)return null;if(v.webkitSetPresentationMode){v.webkitSetPresentationMode('inline');return null}
-  // Firefox keeps the floating window when the player moves to another place in the page, but no longer knows whose it is. Asking for it again helps.
-  const back=()=>document.exitPictureInPicture();return (v.up&&!document.pictureInPictureElement&&v.requestPictureInPicture?v.requestPictureInPicture().then(back):back()).catch(()=>{});
-}
-function endMini(){if(!mini)return;const v=mini;const empty=()=>{v.removeAttribute('src');v.load()},landing=floats(v)&&land(v);v.pause();mini=null;landing?landing.then(empty):empty();hideMini()}
+// Firefox leaves the floating window open if the video is moved or emptied before this is done.
+async function land(v){if(v.tv)return;if(v.webkitSetPresentationMode)v.webkitSetPresentationMode('inline');else await document.exitPictureInPicture().catch(()=>{})}
+function endMini(){if(!mini)return;const v=mini;const empty=()=>{v.removeAttribute('src');v.load()};v.pause();mini=null;if(floats(v))land(v).then(empty);else empty();hideMini()}
 function hideMini(){$('mini').hidden=true;$('mini').querySelector('.film').replaceChildren()}
 function miniState(){if(!mini)return;$('mini').classList.toggle('up',floats(mini));const b=$('miniplay');b.setAttribute('aria-label',mini.paused?'Play':'Pause');b.innerHTML=mini.paused?PLAY:'<svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg>'}
 // The small player follows the finger or the pressed mouse and settles in the nearest corner, also when it is thrown there.
@@ -753,13 +742,17 @@ function barIcons(){
   c.classList.toggle('ontv',!!v.tv);tv.hidden=!way;tv.setAttribute('aria-pressed',onAir(v));tv.setAttribute('aria-label',v.tv?`Stop playing on ${v.link.name}`:'Play on a TV');if(tv.dataset.look!==way){tv.dataset.look=way;tv.innerHTML=look}
   c.querySelector('[data-float]').hidden=!!v.tv;
 }
-// The small player floats above the other apps where the system can do that. Elsewhere, as in the Android app, it is the one in the corner of the page.
-// Either way the window of the talk closes, but only once the video really floats, and not when the system made it float by itself.
-async function tuck(v){if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{});if(film===v)$('dlg').close()}
+async function tuck(v){if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{});if(film!==v)return;
+  // The window tells a moment later that it is closed, and only then the player has moved.
+  const closed=new Promise(ok=>$('dlg').addEventListener('close',ok,{once:true}));$('dlg').close();await closed}
 async function floatPress(){
-  const v=film;if(!v||v.tv)return;if(floats(v)&&!onAir(v)){land(v);return}
-  if(!(v.webkitSupportsPresentationMode?.('picture-in-picture')||document.pictureInPictureEnabled&&v.requestPictureInPicture)){if(v.paused)v.play().catch(()=>{});await tuck(v);return}
-  try{if(!v.readyState)await v.play();if(v.webkitSetPresentationMode){v.asked=performance.now();v.webkitSetPresentationMode('picture-in-picture')}else{await v.requestPictureInPicture();await tuck(v)}}catch{}
+  const v=film,g=v?.info?.g;if(!v||v.tv)return;if(floats(v)&&!onAir(v)){land(v);return}
+  try{
+    if(!canFloat(v)){if(v.paused)v.play().catch(()=>{});v.small=true;await tuck(v);return}
+    if(!v.readyState)await v.play();if(v.webkitSetPresentationMode){v.asked=performance.now();v.webkitSetPresentationMode('picture-in-picture');return}
+    // Firefox loses sight of a floating video that is moved in the page, so the page is ready before it floats.
+    v.disablePictureInPicture=false;v.small=v.rises=true;await tuck(v);await v.requestPictureInPicture();
+  }catch{v.rises=false;if(mini===v)showTalk(g)}finally{v.rises=false;miniState()}
 }
 let phoneTv={devices:[],session:'',media:null},phoneLoads=0,phoneWait=null,castReady=null,castSession=null;
 const onAir=v=>!!v&&(!!v.tv||!!v.webkitCurrentPlaybackTargetIsWireless);
@@ -769,7 +762,7 @@ const tvWay=v=>v?.tv?'cast':v?.airplay||onAir(v)?'air':self.Phone?.tvLook?(phone
 function airPlay(v){
   if(!v.webkitShowPlaybackTargetPicker)return;v.setAttribute('x-webkit-airplay','allow');
   v.addEventListener('webkitplaybacktargetavailabilitychanged',e=>{v.airplay=e.availability==='available';barIcons()});
-  v.addEventListener('webkitcurrentplaybacktargetiswirelesschanged',()=>{barIcons();miniState()});
+  v.addEventListener('webkitcurrentplaybacktargetiswirelesschanged',()=>{barIcons();miniState();if(!onAir(v))landed(v)});
 }
 function tvSay(x){const p=$('dlg').open&&$('dlg').querySelector('.film>p');if(p){p.textContent=x;p.hidden=!x}else if(x)toast(x)}
 function tvFilm(link,info,at){
@@ -889,7 +882,7 @@ function versions(e){
 // Puts the player into the window of the talk. Nothing of the video is loaded before the user starts it.
 async function playVideo(g){
   const t=get(g);if(!t||!hasVideo(t))return;if($('dlg').querySelector('[data-win]')?.dataset.film!==g||!$('dlg').open){showTalk(g);return}
-  if(mini&&$('mini').dataset.g===g){const v=film=mini;mini=null;v.closest('media-controller')?.removeAttribute('gesturesdisabled');moveFilm(v,$('mini').querySelector('.film'),$('dlg').querySelector('.film'));$('mini').hidden=true;barIcons();return}
+  if(mini&&$('mini').dataset.g===g){const v=mini;if(floats(v)&&!onAir(v)){await land(v);if(mini!==v)return;if(!$('dlg').open||$('dlg').querySelector('[data-win]')?.dataset.film!==g){miniState();return}}film=v;v.small=false;mini=null;v.closest('media-controller')?.removeAttribute('gesturesdisabled');moveFilm(v,$('mini').querySelector('.film'),$('dlg').querySelector('.film'));$('mini').hidden=true;barIcons();return}
   const box=$('dlg').querySelector('.film'),page=`${MEDIA}/v/${videos[g]}`;box.innerHTML='<div class="screen">Loading…</div>';
   try{
     const [r]=await Promise.all([fetch(API+encodeURIComponent(g),{signal:AbortSignal.timeout(30e3)}),loadControls()]);if(!r.ok)throw Error(r.status);const e=await r.json(),l=versions(e);if(!l.length)throw Error('no file');

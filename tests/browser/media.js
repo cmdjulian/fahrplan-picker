@@ -15,3 +15,13 @@ export async function media(page, released, {files = true} = {}) {
   for (const host of ['cdn', 'static']) await page.route(`https://${host}.media.ccc.de/**`, route => route.fulfill({status: 404, body: ''}));
   return state;
 }
+
+/** Presses the button for the small player in a browser without floating windows. The player is in the corner of the page then. */
+export async function corner(page) {
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'pictureInPictureEnabled', {configurable: true, value: false});
+    document.querySelector('#dlg video').webkitSupportsPresentationMode = undefined;
+  });
+  await page.locator('#dlg .stage').hover();
+  await page.locator('#dlg .stage').getByRole('button', {name: 'Small player'}).click();
+}
