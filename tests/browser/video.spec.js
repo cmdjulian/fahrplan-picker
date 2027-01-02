@@ -192,7 +192,12 @@ test('a running video goes on in the corner, and back in its window', async ({ap
   expect(await page.locator('#dlg video').evaluate(v => [v.same, v.paused])).toEqual(['the same player', false]);
   await expect(page.locator('#dlg media-time-range')).toBeVisible();
   expect((await page.locator('#dlg media-time-range').boundingBox()).height, 'easy to hit').toBeGreaterThan(24);
-  await page.locator('#dlg [data-shrink]').click();
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'pictureInPictureEnabled', {configurable: true, value: false});
+    document.querySelector('#dlg video').webkitSupportsPresentationMode = undefined;
+  });
+  await page.locator('#dlg .stage').hover();
+  await page.locator('#dlg .stage').getByRole('button', {name: 'Small player'}).click();
   await expect(mini).toBeVisible();
   await mini.getByRole('button', {name: 'Stop'}).click();
   await expect(mini).toBeHidden();
@@ -271,6 +276,23 @@ test('a video can float above other apps, and nothing but Stop ends it then', as
   await mini.getByRole('button', {name: 'Stop'}).click();
   await expect(mini).toBeHidden();
   expect(await state()).toEqual(['inline', true, false]);
+});
+
+test('where the system has a small player, the button in the player asks for that one', async ({app, page}) => {
+  after(app);
+  await media(page, [first.guid]);
+  await app.open('later');
+  await page.locator(`#later [data-watch="${first.guid}"]`).click();
+  await page.locator('#dlg video').evaluate(v => {
+    Object.defineProperties(v, {readyState: {value: 4}, webkitPresentationMode: {get: () => self.mode || 'inline'}});
+    v.webkitSupportsPresentationMode = () => true;
+    v.webkitSetPresentationMode = mode => {self.mode = mode; v.dispatchEvent(new Event('webkitpresentationmodechanged'))};
+  });
+  await page.locator('#dlg').getByRole('button', {name: 'Small player'}).click();
+  expect(await page.evaluate(() => self.mode)).toBe('picture-in-picture');
+  await expect(page.locator('#dlg')).toBeVisible();
+  await page.locator('#dlg').getByRole('button', {name: 'Small player'}).click();
+  expect(await page.evaluate(() => self.mode)).toBe('inline');
 });
 
 test('the page behind an open window does not scroll', async ({app, page}) => {
@@ -484,7 +506,7 @@ test('the icons of a video are at the top, and the title keeps clear of them', a
   await page.locator(`#later [data-watch="${first.guid}"]`).click();
   await expect(page.locator('#dlg video')).toBeVisible();
   const top = page.locator('#dlg .top');
-  for (const name of ['Watch later', 'Small player', 'Share', 'Close']) await expect(top.getByRole('button', {name})).toBeVisible();
+  for (const name of ['Watch later', 'Share', 'Close']) await expect(top.getByRole('button', {name})).toBeVisible();
   const clear = await page.evaluate(() => {
     const h = document.querySelector('#dlg h3'), icons = [...document.querySelectorAll('#dlg .top button')].map(b => b.getBoundingClientRect());
     const fits = title => {
