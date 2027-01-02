@@ -14,6 +14,7 @@ Pick your talks for the 40th Chaos Communication Congress, solve overlaps and al
 - **A short tour** on the first start, which you can repeat in the settings
 - **Export** of your talks for any calendar (`.ics`), and of your plan and ratings as JSON
 - **Watch the recordings** inside the picker: a video shows up at its talk by itself once media.ccc.de has released it, and goes on where you stopped. A small player keeps it running while you look around, in the corner you drag it to
+- **On the TV**: send a recording to an Apple TV or another AirPlay device from the Mac app and Safari, or to a Chromecast from the Android app and Chrome. The picker stays the remote control and remembers where you stopped. Firefox can cast too with the add-on [fx_cast](https://hensm.github.io/fx_cast/), once you allow the website in it. The Linux app cannot do this
 - **Your congress in numbers** after the last talk, also as a picture to share
 - **Share** a talk: the link shows its card in messengers and opens it in the app, or in the browser
 - **c3nav**: one tap opens the way to the hall
