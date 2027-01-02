@@ -371,6 +371,7 @@ class MainActivity : Activity() {
             val type = when (path.substringAfterLast('.')) {
                 "html" -> "text/html"
                 "css" -> "text/css"
+                "js" -> "text/javascript"
                 "json" -> "application/json"
                 "woff2" -> "font/woff2"
                 else -> "application/octet-stream"

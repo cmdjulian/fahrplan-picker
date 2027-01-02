@@ -1,5 +1,5 @@
 // Lets the website start without a connection. The network always comes first, the copy is only used if it does not answer.
-const NAME = 'talk-picker', FILES = ['./', 'web.js', 'event.json', 'schedule.json', 'notes.json', 'workshops.json', 'fonts/fonts.css'];
+const NAME = 'talk-picker', FILES = ['./', 'web.js', 'player.js', 'event.json', 'schedule.json', 'notes.json', 'workshops.json', 'fonts/fonts.css'];
 
 self.addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));

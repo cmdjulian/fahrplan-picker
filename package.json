@@ -10,14 +10,17 @@
     "test": "playwright test",
     "test:chromium": "playwright test --project=chromium",
     "test:webkit": "playwright test --project=webkit",
-    "lint": "eslint --max-warnings=0 .",
+    "lint": "eslint --max-warnings=0 . && node scripts/build-player.js --check",
+    "player": "node scripts/build-player.js",
     "fixtures": "node tests/browser/fixtures/make.js"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.66.1",
+    "esbuild": "0.28.2",
     "eslint": "10.17.0",
     "eslint-plugin-html": "8.2.1",
-    "globals": "17.15.1"
+    "globals": "17.15.1",
+    "media-chrome": "4.19.5"
   }
 }

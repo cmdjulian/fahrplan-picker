@@ -265,7 +265,7 @@ class ServerTest {
         assertEquals(200, page.status)
         assertTrue("text/html" in page.head)
         assertTrue("<html" in page.body)
-        for (path in listOf("/index.html", "/schedule.json", "/notes.json", "/workshops.json", "/fonts/fonts.css", "/fonts/font1.woff2")) {
+        for (path in listOf("/index.html", "/player.js", "/schedule.json", "/notes.json", "/workshops.json", "/fonts/fonts.css", "/fonts/font1.woff2")) {
             assertEquals(200, ask("GET", path).status, path)
         }
         assertEquals(404, ask("GET", "/nothing.json").status)

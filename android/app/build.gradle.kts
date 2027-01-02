@@ -66,7 +66,7 @@ abstract class WebFiles : DefaultTask() {
 }
 
 val webFiles = tasks.register<WebFiles>("webFiles") {
-    files.from(listOf("index.html", "event.json", "schedule.json", "notes.json", "workshops.json").map(web::resolve))
+    files.from(listOf("index.html", "player.js", "event.json", "schedule.json", "notes.json", "workshops.json").map(web::resolve))
     // For testing the updater: -PtestConfig=/path/to/test.json
     providers.gradleProperty("testConfig").orNull?.let { files.from(it) }
     fonts = web.resolve("fonts")

@@ -47,7 +47,7 @@ export async function startServer({plan = null, feeds = {}, inner = false} = {})
     mkdirSync(home);
     const html = readFileSync(join(repo, 'index.html'), 'utf8');
     writeFileSync(join(root, 'index.html'), inner ? withInner(html) : html);
-    symlinkSync(join(repo, 'fonts'), join(root, 'fonts'));
+    for (const name of ['fonts', 'player.js']) symlinkSync(join(repo, name), join(root, name));
     for (const [name, json] of Object.entries(programme())) write(join(root, `${name}.json`), json);
     if (plan) write(join(root, 'picks.json'), plan);
     const source = name => {

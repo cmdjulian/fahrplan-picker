@@ -67,7 +67,7 @@ def answers(url, version, pid):
         sys.exit(f"The app says it is version {app['update']['version']}, but the bundle says {version}.")
     if '<title>' not in request(url + '/') or not talks(url):
         sys.exit('The page or its schedule is missing.')
-    for name in ('notes.json', 'workshops.json', 'fonts/fonts.css'):
+    for name in ('player.js', 'notes.json', 'workshops.json', 'fonts/fonts.css'):
         request(f'{url}/{name}')
 
 

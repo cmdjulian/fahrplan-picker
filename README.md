@@ -52,6 +52,7 @@ The ratings and short summaries are predictions written by Claude from title, ab
 | Path | What it is |
 |---|---|
 | `index.html` | The whole interface, shared by all versions |
+| `player.js` | The controls of the video player, [Media Chrome](https://github.com/muxinc/media-chrome). Made by `npm run player` from the version in `package.json` |
 | `shared/` | Kotlin code shared by all apps: Google Drive sync and updates |
 | `android/` | Android app: the page in a WebView, reminders, lock screen, widget |
 | `desktop/` | Mac and Linux app: a Compose window with the system's web view and a small local server |
@@ -95,4 +96,4 @@ APKs are signed with `scripts/sign-apk.sh`. `signing/lineage.bin` proves that th
 
 ## Credits
 
-Schedule data: [40C3 Fahrplan](https://events.ccc.de/congress/2026/hub/). Fonts: Jersey 10 and Atkinson Hyperlegible, both under the SIL Open Font License (texts in `fonts/`). Navigation: [c3nav](https://c3nav.de).
+Schedule data: [40C3 Fahrplan](https://events.ccc.de/congress/2026/hub/). Fonts: Jersey 10 and Atkinson Hyperlegible, both under the SIL Open Font License (texts in `fonts/`). Navigation: [c3nav](https://c3nav.de). Video controls: [Media Chrome](https://github.com/muxinc/media-chrome), MIT License.

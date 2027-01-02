@@ -148,18 +148,21 @@ test('the mouse brings the buttons of a running video back in the Mac app', asyn
   await app.open('later');
   await page.locator(`#later [data-watch="${first.guid}"]`).click();
   const seen = await page.locator('#dlg video').evaluate(async v => {
-    const log = [], {x, y, width, height} = v.getBoundingClientRect(), move = () => self.hoverAt(x + width / 2, y + height / 2);
-    new MutationObserver(() => log.push(v.controls)).observe(v, {attributes: true, attributeFilter: ['controls']});
-    move();
-    await new Promise(ok => {setTimeout(ok, 200)});
-    log.push('paused');
+    const log = [], c = v.closest('media-controller'), {x, y, width, height} = v.getBoundingClientRect(), move = () => self.hoverAt(x + width / 2, y + height / 4);
+    const shown = name => log.push([name, !c.hasAttribute('userinactive')]), wait = ms => new Promise(ok => {setTimeout(ok, ms)});
     Object.defineProperty(v, 'paused', {value: false});
-    await new Promise(ok => {setTimeout(ok, 4300)});
-    for (let i = 0; i < 5; i++) move();
-    await new Promise(ok => {setTimeout(ok, 200)});
+    v.dispatchEvent(new Event('play'));
+    move();
+    shown('the mouse moves');
+    await wait(3400);
+    shown('it rests');
+    move();
+    shown('it moves again');
+    self.hoverAt(1, 1);
+    shown('it is gone');
     return log;
   });
-  expect(seen).toEqual(['paused', false, true]);
+  expect(seen).toEqual([['the mouse moves', true], ['it rests', false], ['it moves again', true], ['it is gone', false]]);
 });
 
 test('a running video goes on in the corner, and back in its window', async ({app, page}) => {
@@ -186,7 +189,9 @@ test('a running video goes on in the corner, and back in its window', async ({ap
   await mini.getByRole('button', {name: 'Play'}).click();
   await mini.getByRole('button', {name: first.title}).click();
   await expect(mini).toBeHidden();
-  expect(await page.locator('#dlg video').evaluate(v => [v.same, v.paused, v.controls])).toEqual(['the same player', false, true]);
+  expect(await page.locator('#dlg video').evaluate(v => [v.same, v.paused])).toEqual(['the same player', false]);
+  await expect(page.locator('#dlg media-time-range')).toBeVisible();
+  expect((await page.locator('#dlg media-time-range').boundingBox()).height, 'easy to hit').toBeGreaterThan(24);
   await page.locator('#dlg [data-shrink]').click();
   await expect(mini).toBeVisible();
   await mini.getByRole('button', {name: 'Stop'}).click();
@@ -448,7 +453,7 @@ test('a floating video goes on after the cross, with a bar over the whole width'
     v.play = async () => { paused = false; };
     v.pause = () => { paused = true; };
   });
-  await page.locator('#dlg video').hover();
+  await page.locator('#dlg .stage').hover();
   await page.evaluate(() => dispatchEvent(new Event('blur')));
   await cross.click();
   await expect(mini).toHaveClass(/up/);

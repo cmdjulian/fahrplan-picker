@@ -155,7 +155,7 @@ class Server(private val home: File, feeds: Map<String, String> = FEEDS) {
     companion object {
         /** Fixed, because the web view keeps its data per address. Only tests set another one, or 0 for any free port. */
         val PORT: Int = Integer.getInteger("fahrplan.port", 8047)
-        private val TYPES = mapOf("html" to "text/html; charset=utf-8", "css" to "text/css", "json" to "application/json", "woff2" to "font/woff2")
+        private val TYPES = mapOf("html" to "text/html; charset=utf-8", "css" to "text/css", "js" to "text/javascript", "json" to "application/json", "woff2" to "font/woff2")
         private val NAMES = Regex("[a-z0-9-]+\\.[a-z0-9]+|fonts/[a-z0-9]+\\.[a-z0-9]+")
 
         // After NAMES, which resource() needs.

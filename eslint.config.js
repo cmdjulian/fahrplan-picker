@@ -20,7 +20,7 @@ const mistakes = {
 };
 
 export default [
-  {ignores: ['**/build/**', '**/.gradle/**', '**/.kotlin/**', 'test-results/**', 'playwright-report/**']},
+  {ignores: ['**/build/**', '**/.gradle/**', '**/.kotlin/**', 'test-results/**', 'playwright-report/**', 'player.js']},
   {linterOptions: {reportUnusedDisableDirectives: 'error'}},
   js.configs.recommended,
   {rules: mistakes},

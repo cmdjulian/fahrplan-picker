@@ -11,7 +11,9 @@ test.beforeEach(async ({app, page}) => {
   await media(page, [first.guid, second.guid]);
 });
 
-const button = page => page.locator('#dlg').getByRole('button', {name: 'Play on a TV'});
+const button = page => page.locator('#dlg [data-tv]');
+/** A button of the player, and its clock. */
+const control = (page, name) => page.locator('#dlg .stage').getByRole('button', {name, exact: true}), clock = page => page.locator('#dlg media-time-display');
 const openTalk = async (app, page, talk) => {
   await expect.poll(() => app.X('()=>Object.keys(videos).length')).toBe(2);
   await app.X('g=>showTalk(g)', talk.guid);
@@ -79,25 +81,28 @@ test('a Chromecast takes the video over at the same place, and the page steers i
   await button(page).click();
   const tv = page.locator('#dlg .tv');
   await expect(tv).toContainText('Playing on Living room');
-  await expect(tv).toContainText('10:00 of 50:00');
+  await expect(clock(page)).toHaveText(/^\s*10:00\s*\/\s*50:00\s*$/);
   if (process.env.SHOTS) await page.screenshot({path: `${process.env.SHOTS}/desk-${test.info().project.name}.png`});
   await expect(page.locator('#dlg video')).toHaveCount(0);
   await expect(button(page)).toHaveAttribute('aria-pressed', 'true');
   expect(await told(page)).toEqual([['ask'], ['load', 'https://cdn.media.ccc.de/congress/2026/eng.mp4', 600, first.title]]);
 
-  await tv.getByRole('button', {name: 'Pause'}).click();
-  await tv.getByRole('button', {name: 'Forward 30 seconds'}).click();
-  await tv.getByRole('button', {name: 'Back 30 seconds'}).click();
-  await tv.getByRole('slider').fill('1200');
-  await tv.getByRole('button', {name: 'Play', exact: true}).click();
+  await control(page, 'pause').click();
+  await control(page, 'seek forward 15 seconds').click();
+  await expect.poll(() => page.evaluate(() => self.told.length)).toBe(2);
+  await control(page, 'seek back 15 seconds').click();
+  await expect.poll(() => page.evaluate(() => self.told.length)).toBe(3);
+  await page.locator('#dlg media-time-range').evaluate(r => {for (const at of [300, 700, 1200]) r.dispatchEvent(new CustomEvent('mediaseekrequest', {bubbles: true, composed: true, detail: at}))});
+  await expect.poll(() => page.evaluate(() => self.told.length), 'dragging asks the television once').toBe(4);
+  await control(page, 'play').click();
   const acts = await told(page);
   expect(acts.map(x => x[0])).toEqual(['pause', 'seek', 'seek', 'seek', 'play']);
   expect(acts[3]).toEqual(['seek', 1200]);
-  expect(acts[1][1] - acts[2][1]).toBe(30);
+  expect(acts[1][1] - acts[2][1]).toBe(15);
 
   await page.evaluate(() => self.tv({at: 1500, playerState: 'PAUSED'}));
-  await expect(tv, 'paused with another remote control').toContainText('25:00 of 50:00');
-  await expect(tv.getByRole('button', {name: 'Play', exact: true})).toBeVisible();
+  await expect(clock(page), 'paused with another remote control').toHaveText(/25:00/);
+  await expect(control(page, 'play')).toBeVisible();
   expect(await app.X('g=>heard[g]', first.guid)).toEqual([1500, 3000]);
 
   await page.locator('#dlg select').selectOption('1');
@@ -143,7 +148,7 @@ test('back from the television the player offers to go on', async ({app, page}) 
   await button(page).click();
   await expect(page.locator('#dlg .tv')).toBeVisible();
   await page.evaluate(() => self.tv({at: 900, playerState: 'PAUSED'}));
-  await page.locator('#dlg').getByRole('button', {name: 'Watch here instead'}).click();
+  await page.locator('#dlg').getByRole('button', {name: 'Stop playing on Living room'}).click();
   await expect(page.locator('#dlg video')).toBeVisible();
   await expect(page.locator('#dlg').getByRole('button', {name: 'Continue at 15:00'})).toBeVisible();
   await expect(button(page)).toHaveAttribute('aria-pressed', 'false');
@@ -254,8 +259,8 @@ test('in the Android app the page lists the devices and steers the chosen one', 
   await report({n: 0, over: 'finished'});
   await expect(tv, 'news about an earlier video do not count').toContainText(/loading/i);
   await report({});
-  await expect(tv).toContainText('1:40 of 50:00');
-  await tv.getByRole('button', {name: 'Pause'}).click();
+  await expect(clock(page)).toHaveText(/1:40/);
+  await control(page, 'pause').click();
   expect(await told(page)).toEqual([['tvDo', 'pause', 0]]);
   await page.evaluate(() => self.says({}));
   await expect(page.locator('#dlg video')).toBeVisible();
@@ -268,10 +273,10 @@ test('the television fits into the window of a talk on a phone', async ({app, pa
   await openTalk(app, page, first);
   await button(page).click();
   const tv = page.locator('#dlg .tv');
-  await expect(tv).toContainText('0:00 of 50:00');
+  await expect(clock(page)).toHaveText(/50:00/);
   if (process.env.SHOTS) await page.screenshot({path: `${process.env.SHOTS}/phone-${test.info().project.name}.png`});
   expect(await tv.evaluate(v => {
     const a = v.getBoundingClientRect();
-    return [...v.querySelectorAll('p,input,button')].every(x => {const b = x.getBoundingClientRect(); return b.top >= a.top && b.bottom <= a.bottom && b.left >= a.left && b.right <= a.right});
+    return [...v.querySelectorAll('p'), ...v.closest('.stage').querySelectorAll('media-play-button,media-time-range,[data-tv]')].every(x => {const b = x.getBoundingClientRect(); return b.top >= a.top && b.bottom <= a.bottom && b.left >= a.left && b.right <= a.right});
   })).toBe(true);
 });

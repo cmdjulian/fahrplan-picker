@@ -26,7 +26,7 @@ header,main{padding-inline:max(16px,calc(50vw - 620px))}
 header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-block:16px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.play{width:.8em;height:.8em;fill:currentColor;vertical-align:-.04em}.film{margin:14px 0}.film:empty{display:none}.film .play{margin-right:8px}.film video,.film .tv,.screen{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px}.screen{display:grid;place-items:center;color:var(--dim)}.film .row{margin-top:10px}.film select{width:auto;min-height:44px;font:inherit;padding:0 10px;color:var(--ink);background:#001300;border:2px solid var(--line);border-radius:9px}/* A talk with a video gets as much room as the screen has, and the line below the video is still in sight. */
 #dlg:has(.film video,.film .tv,.film .screen){max-height:92vh;width:min(1040px,calc(100vw - 32px),max(560px,calc((92vh - 262px)*16/9 + 48px)))}#dlg:has(.film video,.film .tv,.film .screen) p{max-width:74ch}.film .row{flex-wrap:nowrap}.film select{min-width:0;flex:0 1 auto;text-overflow:ellipsis}.film .row a{flex:none;margin-left:6px}
-.wrap{background:linear-gradient(150deg,#ffbc40,#ea6f82 60%,#c58fd6);color:#0b140b;border-radius:14px;padding:clamp(20px,4vw,40px);margin:14px 0 26px}.wrap{position:relative}.wrap>.share{position:absolute;top:10px;right:10px}.corner{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;vertical-align:-4px;margin-right:8px}.corner .b{fill:currentColor}#mini{position:fixed;right:16px;bottom:16px;z-index:9;width:min(340px,calc(100vw - 32px));background:var(--panel);border:2px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 8px 30px #000a}#mini{touch-action:none;user-select:none;-webkit-user-select:none}#mini[data-corner^=t]{top:calc(var(--head,60px) + 8px);bottom:auto}#mini[data-corner$=l]{left:16px;right:auto}#mini.drag,#mini.drag *{cursor:grabbing!important}#mini .film{margin:0;cursor:pointer}#mini .film>:not(.stage){display:none}#mini .tv{visibility:hidden}.film .tv .play{margin:0;width:18px;height:18px;vertical-align:-3px}@media(max-width:600px){.film .tv{aspect-ratio:auto;min-height:56vw;padding:14px 10px}}#mini video{border-radius:0}#mini .bar{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,auto);align-items:center}#mini .bar button:not(.name){width:44px}#mini .name small{display:none}#mini .name b{font:inherit}#mini.up.up{top:auto;bottom:0;left:0;right:0;width:auto;border-width:2px 0 0;border-radius:0;cursor:pointer;touch-action:auto;padding:0 max(8px,calc(50vw - 640px))}#mini.up::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--hot);transform:scaleX(var(--p,0));transform-origin:0 50%}#mini.up .bar{height:60px}#mini.up .name small{display:block;color:var(--dim);font-weight:400;font-size:14px;margin-top:2px}#mini.up .name{font-size:16px;overflow:hidden}#mini.up .name b{display:block;overflow:hidden;text-overflow:ellipsis}body:has(#mini.up:not([hidden])) main{padding-bottom:84px}body:has(#mini.up:not([hidden])) #toast{bottom:76px}#mini.up .film{height:1px;overflow:hidden;opacity:0;pointer-events:none}#mini .bar button{border:0;border-radius:0;background:none;min-height:44px;padding:0;color:var(--ink)}#mini .bar .name{width:100%}#mini .bar .name{text-align:left;font-family:"Atkinson Hyperlegible",system-ui,sans-serif;padding:0 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}#mini .play{width:18px;height:18px}#miniend svg,#miniopen svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.500;stroke-linecap:round;vertical-align:-4px}.tv{position:relative;display:grid!important;align-content:center;justify-items:center;gap:clamp(6px,2vw,16px);padding:10px 16px;background-size:cover!important;background-position:center!important;text-align:center;color:#fff;outline:0}.tv p{margin:0!important}.tv p b{display:block;font-size:20px}.tv small{font-size:15px}.tv input{width:min(560px,100%);min-height:32px;accent-color:#ffbc40}.tv .row{margin:0!important;justify-content:center}.tv button{background:var(--panel);min-width:52px}.tv button.main{background:#ffbc40}.again p{flex-basis:100%;margin:0;text-align:center}.again.tvs{background:#000e;overflow:auto}#dlg .top [data-tv][aria-pressed=true]{color:var(--hot)}.stage{position:relative}.again{position:absolute;inset:0;display:flex;flex-wrap:wrap;gap:12px;align-items:center;align-content:center;justify-content:center;background:#000b;border-radius:10px}.again button:not(.main){background:var(--panel)}.pie{stroke-width:9.500!important;stroke-linecap:butt!important}.begun .check{color:var(--hot)!important}.begun small{display:block}.pic{display:block;max-width:100%;max-height:58vh;margin:12px auto;border-radius:12px}.wrap h2{font-size:clamp(48px,11vw,84px);line-height:.95;margin:4px 0 16px}.wrap h3{font-size:30px;margin:18px 0 8px}.wrap ul{list-style:none;padding:0;margin:14px 0 0}.wrap li{margin:5px 0}.nums{display:flex;flex-wrap:wrap;gap:12px 30px}.nums b{display:block;font:400 clamp(52px,12vw,80px)/.9 "Jersey 10",monospace}.wrap .alts button{position:relative;border:0;border-radius:11px;background:#fff6e6;color:#0b140b;font-weight:700;padding:11px 14px 11px 32px}.wrap .alts button::before{content:"";position:absolute;left:11px;top:9px;bottom:9px;width:9px;border-radius:5px;background:var(--c)}.wrap .alts button.over{background:#fff}.mark.two{grid-template-columns:minmax(0,1fr) 44px 44px}.mark.two .star{width:44px}.check svg,.bin svg{stroke-width:2}.mark .star{border-radius:50%;justify-self:center;transition:background .15s,color .15s,transform .15s}.mark.two .star{height:44px}.mark .star.over{background:#1a4220;color:var(--ink);transform:scale(1.08)}.mark .check.over{color:var(--hot)}.mark .bin.over{background:#4a1a22;color:#ff8f9f}.share.over{background:#0b140b2e}#dlg .share.over,#detail .share.over{background:#1a4220;color:var(--ink)}.check[aria-pressed=true]{background:none;color:var(--hot)}.mark .time .play{width:22px;height:22px;color:var(--hot)}.share{display:grid;place-items:center;flex:none;width:42px;height:42px;min-height:42px;padding:0;border:0;border-radius:50%;background:none;color:inherit}.share svg{width:23px;height:23px;grid-area:1/1;transition:opacity .18s,transform .3s cubic-bezier(.3,1.7,.5,1)}.share .ok{opacity:0;transform:scale(.3) rotate(-35deg);stroke-width:3;stroke-dasharray:24;stroke-dashoffset:24}.share.copied .ok{opacity:1;transform:none;stroke-dashoffset:0;transition:opacity .1s,transform .3s cubic-bezier(.3,1.7,.5,1),stroke-dashoffset .35s .05s}.share.copied .pin:not(.ok){opacity:0;transform:translateY(-12px) scale(.6)}.next .share.copied,#detail .share.copied,#dlg .share.copied{background:#0b140b;color:#ffbc40}@media(prefers-reduced-motion:reduce){.share svg,.share.copied .ok{transition:none}}#detail .share{float:right;margin:-6px -8px 4px 12px}.next{position:relative}.next .whole,.next .whole.over{all:unset;display:block;padding:4px 0;margin:-4px 0;cursor:pointer;color:inherit}.next .whole::after,.next .whole.over::after{content:'';position:absolute;inset:0;border-radius:14px;opacity:1;visibility:visible;transform:none}.next .whole:focus-visible::after{outline:3px solid #fff;outline-offset:-5px}.next .row>*,.next>.share{z-index:1}.next .row>*{position:relative}.next:has(.whole.over){filter:brightness(1.06)}.next>.share{position:absolute;top:10px;right:10px}.next>.share+p{padding-right:36px}
+.wrap{background:linear-gradient(150deg,#ffbc40,#ea6f82 60%,#c58fd6);color:#0b140b;border-radius:14px;padding:clamp(20px,4vw,40px);margin:14px 0 26px}.wrap{position:relative}.wrap>.share{position:absolute;top:10px;right:10px}.corner{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;vertical-align:-4px;margin-right:8px}.corner .b{fill:currentColor}#mini{position:fixed;right:16px;bottom:16px;z-index:9;width:min(340px,calc(100vw - 32px));background:var(--panel);border:2px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 8px 30px #000a}#mini{touch-action:none;user-select:none;-webkit-user-select:none}#mini[data-corner^=t]{top:calc(var(--head,60px) + 8px);bottom:auto}#mini[data-corner$=l]{left:16px;right:auto}#mini.drag,#mini.drag *{cursor:grabbing!important}#mini .film{margin:0;cursor:pointer}#mini .film>:not(.stage){display:none}#mini .tv{visibility:hidden}#mini video{border-radius:0}#mini .bar{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,auto);align-items:center}#mini .bar button:not(.name){width:44px}#mini .name small{display:none}#mini .name b{font:inherit}#mini.up.up{top:auto;bottom:0;left:0;right:0;width:auto;border-width:2px 0 0;border-radius:0;cursor:pointer;touch-action:auto;padding:0 max(8px,calc(50vw - 640px))}#mini.up::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--hot);transform:scaleX(var(--p,0));transform-origin:0 50%}#mini.up .bar{height:60px}#mini.up .name small{display:block;color:var(--dim);font-weight:400;font-size:14px;margin-top:2px}#mini.up .name{font-size:16px;overflow:hidden}#mini.up .name b{display:block;overflow:hidden;text-overflow:ellipsis}body:has(#mini.up:not([hidden])) main{padding-bottom:84px}body:has(#mini.up:not([hidden])) #toast{bottom:76px}#mini.up .film{height:1px;overflow:hidden;opacity:0;pointer-events:none}#mini .bar button{border:0;border-radius:0;background:none;min-height:44px;padding:0;color:var(--ink)}#mini .bar .name{width:100%}#mini .bar .name{text-align:left;font-family:"Atkinson Hyperlegible",system-ui,sans-serif;padding:0 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}#mini .play{width:18px;height:18px}#miniend svg,#miniopen svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.500;stroke-linecap:round;vertical-align:-4px}.tv{display:grid!important;align-content:start;justify-items:center;padding:clamp(12px,3vw,26px) 16px;background-size:cover!important;background-position:center!important;text-align:center;color:#fff;outline:0;line-height:1.3}.tv p{margin:0!important}.tv p b{display:block;font-size:18px}.tv small{font-size:14px}media-controller{display:block;width:100%;aspect-ratio:16/9;border-radius:10px;--media-primary-color:#fff;--media-secondary-color:transparent;--media-control-background:transparent;--media-control-hover-background:transparent;--media-range-bar-color:#ffbc40;--media-range-thumb-background:#ffbc40;--media-range-track-background:#fff5;--media-time-range-buffered-color:#fff6;--media-range-track-height:4px;--media-range-track-border-radius:2px;--media-font-family:"Atkinson Hyperlegible",system-ui,sans-serif;--media-font-weight:700;--media-font-size:15px;--media-control-padding:10px;--media-control-height:24px;--media-tooltip-display:none}media-controller:fullscreen{border-radius:0}media-controller video{border-radius:0!important;aspect-ratio:auto!important;height:100%;object-fit:contain}media-controller .tv{aspect-ratio:auto;border-radius:0!important}.ctl{align-self:stretch;background:linear-gradient(transparent,#000c 55%);padding:22px 6px 2px}.ctl media-control-bar{display:flex;align-items:center}.ctl media-time-range{width:100%;--media-control-height:16px;--media-control-padding:6px;--media-range-padding-left:10px;--media-range-padding-right:10px}.ctl .gap{flex:1}.ctl media-volume-range{width:84px;--media-range-padding-left:0px}.ctl button,.ctl button.over{display:grid;place-items:center;flex:none;width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:50%;background:none;color:#fff}.ctl button svg{width:24px;height:24px;margin:0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ctl button .b{fill:currentColor;stroke:none}.ctl button[aria-pressed=true]{color:var(--hot)}.ctl button[hidden],media-controller [hidden]{display:none}.mids{display:flex;align-items:center;gap:clamp(14px,5vw,44px);filter:drop-shadow(0 1px 5px #000b)}.mids media-play-button{--media-control-height:44px;--media-control-padding:13px;border-radius:50%;background:#0007}.mids media-seek-backward-button,.mids media-seek-forward-button{--media-control-height:32px;border-radius:50%}media-controller .over:is(media-play-button,media-mute-button,media-seek-backward-button,media-seek-forward-button,media-playback-rate-button,media-fullscreen-button),.ctl button.over{color:#ffbc40;--media-primary-color:#ffbc40}media-loading-indicator{position:absolute;--media-loading-indicator-icon-height:120px}.ontv :is(media-mute-button,media-volume-range,media-playback-rate-button,media-fullscreen-button,[data-float]){display:none}@media(pointer:coarse){.ctl media-volume-range{display:none}}media-controller:not(:defined) :is(.ctl,.mids){display:none}.stage:has(.again) .mids,.stage:has(.tvs) .ctl,#mini :is(.ctl,.mids,media-loading-indicator){display:none}@media(max-width:600px){.mids{translate:0 -12px}media-controller:fullscreen .mids{translate:none}.again{gap:8px}.again button{font-size:15px;padding:0 10px}.again .play{margin-right:6px!important}.ctl media-volume-range{display:none}.ctl{padding:14px 0 0}.ctl button{width:40px;height:40px}media-controller{--media-font-size:14px;--media-control-padding:8px}}.stage{position:relative}.again p{flex-basis:100%;margin:0;text-align:center}.again:not(.tvs){pointer-events:none;padding-bottom:56px;background:linear-gradient(#000b 55%,#0000)}.again button{pointer-events:auto}.again.tvs{background:#000e;overflow:auto}.again{position:absolute;inset:0;display:flex;flex-wrap:wrap;gap:12px;align-items:center;align-content:center;justify-content:center;background:#000b;border-radius:10px}.again button:not(.main){background:var(--panel)}.pie{stroke-width:9.500!important;stroke-linecap:butt!important}.begun .check{color:var(--hot)!important}.begun small{display:block}.pic{display:block;max-width:100%;max-height:58vh;margin:12px auto;border-radius:12px}.wrap h2{font-size:clamp(48px,11vw,84px);line-height:.95;margin:4px 0 16px}.wrap h3{font-size:30px;margin:18px 0 8px}.wrap ul{list-style:none;padding:0;margin:14px 0 0}.wrap li{margin:5px 0}.nums{display:flex;flex-wrap:wrap;gap:12px 30px}.nums b{display:block;font:400 clamp(52px,12vw,80px)/.9 "Jersey 10",monospace}.wrap .alts button{position:relative;border:0;border-radius:11px;background:#fff6e6;color:#0b140b;font-weight:700;padding:11px 14px 11px 32px}.wrap .alts button::before{content:"";position:absolute;left:11px;top:9px;bottom:9px;width:9px;border-radius:5px;background:var(--c)}.wrap .alts button.over{background:#fff}.mark.two{grid-template-columns:minmax(0,1fr) 44px 44px}.mark.two .star{width:44px}.check svg,.bin svg{stroke-width:2}.mark .star{border-radius:50%;justify-self:center;transition:background .15s,color .15s,transform .15s}.mark.two .star{height:44px}.mark .star.over{background:#1a4220;color:var(--ink);transform:scale(1.08)}.mark .check.over{color:var(--hot)}.mark .bin.over{background:#4a1a22;color:#ff8f9f}.share.over{background:#0b140b2e}#dlg .share.over,#detail .share.over{background:#1a4220;color:var(--ink)}.check[aria-pressed=true]{background:none;color:var(--hot)}.mark .time .play{width:22px;height:22px;color:var(--hot)}.share{display:grid;place-items:center;flex:none;width:42px;height:42px;min-height:42px;padding:0;border:0;border-radius:50%;background:none;color:inherit}.share svg{width:23px;height:23px;grid-area:1/1;transition:opacity .18s,transform .3s cubic-bezier(.3,1.7,.5,1)}.share .ok{opacity:0;transform:scale(.3) rotate(-35deg);stroke-width:3;stroke-dasharray:24;stroke-dashoffset:24}.share.copied .ok{opacity:1;transform:none;stroke-dashoffset:0;transition:opacity .1s,transform .3s cubic-bezier(.3,1.7,.5,1),stroke-dashoffset .35s .05s}.share.copied .pin:not(.ok){opacity:0;transform:translateY(-12px) scale(.6)}.next .share.copied,#detail .share.copied,#dlg .share.copied{background:#0b140b;color:#ffbc40}@media(prefers-reduced-motion:reduce){.share svg,.share.copied .ok{transition:none}}#detail .share{float:right;margin:-6px -8px 4px 12px}.next{position:relative}.next .whole,.next .whole.over{all:unset;display:block;padding:4px 0;margin:-4px 0;cursor:pointer;color:inherit}.next .whole::after,.next .whole.over::after{content:'';position:absolute;inset:0;border-radius:14px;opacity:1;visibility:visible;transform:none}.next .whole:focus-visible::after{outline:3px solid #fff;outline-offset:-5px}.next .row>*,.next>.share{z-index:1}.next .row>*{position:relative}.next:has(.whole.over){filter:brightness(1.06)}.next>.share{position:absolute;top:10px;right:10px}.next>.share+p{padding-right:36px}
 .scroll{display:flex;gap:6px;overflow-x:auto;padding:4px 3px 10px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .scroll button{flex:none}
 /* The day as a line with a dot for every round. A finger or the mouse can go along it. */
@@ -542,9 +542,7 @@ function showTalk(g){
 function videoIcons(){
   const top=$('dlg').querySelector('.top');if(!top)return;
   if(!top.querySelector('[data-shrink]')){const b=`<button data-shrink aria-label="Small player" title="Small player">${CORNER}</button>`,l=top.querySelector('.list');if(l)l.insertAdjacentHTML('afterend',b);else top.insertAdjacentHTML('afterbegin',b)}
-  if(!top.querySelector('[data-tv]'))top.querySelector('[data-shrink]').insertAdjacentHTML('beforebegin',`<button data-tv aria-pressed="false" aria-label="Play on a TV" title="Play on a TV">${TV}</button>`);
-  const tv=top.querySelector('[data-tv]');tv.hidden=!tvWay(film);tv.disabled=!film;tv.setAttribute('aria-pressed',onAir(film));
-  top.querySelector('[data-shrink]').disabled=!film;fitTop()}
+    top.querySelector('[data-shrink]').disabled=!film;fitTop();barIcons()}
 const fitTop=()=>$('dlg').style.setProperty('--icons',$('dlg').querySelectorAll('.top>:not([hidden])').length*44-2+'px');
 // Every window gets the same small cross in its corner.
 new MutationObserver(()=>{if($('dlg').querySelector('.x'))return;const b=document.createElement('button');b.className='x';b.dataset.close='';b.setAttribute('aria-label','Close');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';if(film&&!film.isConnected)film.tv?shrink():stopVideo();const s=$('dlg').querySelector('.share'),top=document.createElement('div');top.className='top';top.append(...s?[s,b]:[b]);$('dlg').prepend(top);const g=$('dlg').querySelector('[data-win]')?.dataset.film;if(g&&canList(get(g)))top.insertAdjacentHTML('afterbegin',`<button class="list" data-list="${esc(g)}" aria-pressed="${listed(g)}" aria-label="Watch later" title="Watch later">${MARK}</button>`);if(g&&hasVideo(get(g)))videoIcons();fitTop()}).observe($('dlg'),{childList:true});
@@ -672,7 +670,7 @@ $('dlg').addEventListener('close',()=>{const on=film;if(film&&(film.paused?float
 function moveFilm(v,from,to){v.movedAt=performance.now();v.goOn=!v.paused;const go=()=>{if(v.goOn&&v.paused&&v.isConnected)v.play().catch(()=>{})};to.replaceChildren(...from.childNodes);go();setTimeout(go,60)}
 function shrink(){
   const v=film,box=v.closest('.film'),g=box.closest('[data-film]').dataset.film;endMini();film=null;mini=v;
-  v.controls=false;moveFilm(v,box,$('mini').querySelector('.film'));showMini(g);
+  v.closest('media-controller')?.setAttribute('gesturesdisabled','');moveFilm(v,box,$('mini').querySelector('.film'));showMini(g);
 }
 function showMini(g){
   $('mini').dataset.g=g;$('mini').querySelector('.name b').textContent=get(g).title;miniTime();$('mini').style.setProperty('--head',document.querySelector('body>header').offsetHeight+document.querySelector('body>header').offsetTop+'px');$('mini').hidden=false;miniState();
@@ -682,7 +680,7 @@ function showMini(g){
 // just then, away that it can have been anything. A video that may float is never ended by the cross.
 const floats=v=>v.webkitPresentationMode==='picture-in-picture'||document.pictureInPictureElement===v||!!v.up||onAir(v);
 let moved=-1e4;addEventListener('pointermove',()=>{moved=performance.now()},{passive:true,capture:true});
-addEventListener('blur',()=>{const v=film||mini;if(!v||v.paused||!('mozPaintedFrames' in v))return;v.away=true;if(performance.now()-moved<2500&&v.matches(':hover'))v.up=true;miniState()});
+addEventListener('blur',()=>{const v=film||mini;if(!v||v.paused||!('mozPaintedFrames' in v))return;v.away=true;if(performance.now()-moved<2500&&v.closest('.stage').matches(':hover'))v.up=true;miniState()});
 // Back from the system: a running video goes on in the window of its talk. One that was closed there is paused and stays in the corner.
 function landed(v,sure){setTimeout(()=>{if(mini!==v||v.paused||$('dlg').open)return miniState();v.up=false;v.away=!sure;showTalk($('mini').dataset.g)},sure?120:0)}
 // Firefox only gives the page the focus then. A click into the page or a move over it does that too, but then the mouse is there.
@@ -725,8 +723,29 @@ function keepPlace(v,g){
 // Recordings on a television. With AirPlay the browser does it all: the <video> stays and only shows its picture elsewhere.
 // A Chromecast gets the address of the file and loads it itself. Then tvFilm takes the place of the <video>. It answers like one, so the
 // position, the small player and "watched" need not know the difference. Google's library is behind it, in the browser or in the Android app.
-const TV='<svg class="corner" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.500" y="4" width="19" height="13" rx="2"/><path d="M8 21h8"/><path class="b" stroke="none" d="M10 7.500v6l5-3z"/></svg>';
-const PAUSE='<svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg>';
+const CAST='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.500V6.500A1.500 1.500 0 0 1 4.500 5h15A1.500 1.500 0 0 1 21 6.500v11a1.500 1.500 0 0 1-1.500 1.500H14M3 12a7 7 0 0 1 7 7M3 15.500A3.500 3.500 0 0 1 6.500 19"/><circle class="b" cx="3.600" cy="18.400" r="1.100"/></svg>';
+const AIR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 17H4.500A1.500 1.500 0 0 1 3 15.500v-9A1.500 1.500 0 0 1 4.500 5h15A1.500 1.500 0 0 1 21 6.500v9a1.500 1.500 0 0 1-1.500 1.500h-2"/><path class="b" d="M12 14l5 6H7z"/></svg>';
+const FLOAT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11V6.500A1.500 1.500 0 0 0 19.500 5h-15A1.500 1.500 0 0 0 3 6.500v11A1.500 1.500 0 0 0 4.500 19H10"/><rect class="b" x="12.500" y="13" width="9" height="7" rx="1"/></svg>';
+// The controls are those of Media Chrome, in player.js. They steer whatever is in the slot "media": the <video>, or tvFilm.
+const CONTROLS=`<media-controller noautoseektolive nosubtitleslangpref hotkeys="noc nop noshift+/" autohide="3"><media-loading-indicator slot="centered-chrome" noautohide></media-loading-indicator><div class="mids" slot="centered-chrome"><media-seek-backward-button seekoffset="15" notooltip></media-seek-backward-button><media-play-button notooltip></media-play-button><media-seek-forward-button seekoffset="15" notooltip></media-seek-forward-button></div><div class="ctl"><media-control-bar><media-time-range></media-time-range></media-control-bar><media-control-bar><media-mute-button notooltip></media-mute-button><media-volume-range></media-volume-range><media-time-display showduration></media-time-display><span class="gap"></span><media-playback-rate-button rates="1 1.25 1.5 1.75 2" notooltip></media-playback-rate-button><button data-tv hidden keysused="Enter Space" aria-pressed="false" aria-label="Play on a TV"></button><button data-float hidden keysused="Enter Space" aria-label="Picture in picture">${FLOAT}</button><media-fullscreen-button notooltip></media-fullscreen-button></media-control-bar></div></media-controller>`;
+let controls=null;
+const loadControls=()=>controls||=new Promise((ok,no)=>{const s=document.createElement('script');s.src='player.js';s.onload=ok;s.onerror=no;document.head.append(s)}).catch(()=>{controls=null});
+function stageOf(v){
+  const s=document.createElement('div');s.className='stage';s.innerHTML=CONTROLS;const c=s.firstChild;v.slot='media';c.prepend(v);c.classList.toggle('ontv',!!v.tv);
+  // On a television the controls stay, there is no picture under them.
+  if(v.tv)for(const e of c.querySelectorAll('.mids,.ctl'))e.setAttribute('noautohide','');
+  // The keys belong to the player while it has the focus. Only Escape is for the window.
+  s.addEventListener('keydown',e=>{if(e.key!=='Escape')e.stopPropagation()});return s;
+}
+function barIcons(){
+  const v=film,c=v?.closest('media-controller');if(!c)return;const way=tvWay(v),tv=c.querySelector('[data-tv]'),look=way==='air'?AIR:CAST;
+  c.classList.toggle('ontv',!!v.tv);tv.hidden=!way;tv.setAttribute('aria-pressed',onAir(v));tv.setAttribute('aria-label',v.tv?`Stop playing on ${v.link.name}`:'Play on a TV');if(tv.dataset.look!==way){tv.dataset.look=way;tv.innerHTML=look}
+  c.querySelector('[data-float]').hidden=!!v.tv||!(v.webkitSupportsPresentationMode?.('picture-in-picture')||document.pictureInPictureEnabled&&v.requestPictureInPicture);
+}
+async function floatPress(){
+  const v=film;if(!v||v.tv)return;if(floats(v)&&!onAir(v)){land(v);return}
+  try{if(!v.readyState)await v.play();if(v.webkitSetPresentationMode)v.webkitSetPresentationMode('picture-in-picture');else await v.requestPictureInPicture()}catch{}
+}
 let phoneTv={devices:[],session:'',media:null},phoneLoads=0,phoneWait=null,castReady=null,castSession=null;
 const onAir=v=>!!v&&(!!v.tv||!!v.webkitCurrentPlaybackTargetIsWireless);
 // Chrome can cast, and so can Firefox with the add-on fx_cast, which looks like Chrome to the page. Google's own script asks for the same two.
@@ -739,23 +758,23 @@ function airPlay(v){
 }
 function tvSay(x){const p=$('dlg').open&&$('dlg').querySelector('.film>p');if(p){p.textContent=x;p.hidden=!x}else if(x)toast(x)}
 function tvFilm(link,info,at){
-  const v=document.createElement('div'),s={at,len:heard[info.g]?.[1]||0,run:true,wait:true,since:performance.now()};let dead=false,held=false;
+  const v=document.createElement('div'),s={at,len:heard[info.g]?.[1]||0,run:true,wait:true,since:performance.now()};let dead=false,old=0,sought=-1e4,later=0;
   v.className='tv';v.tabIndex=-1;Object.assign(v,{tv:true,link,info});if(info.poster)v.style.backgroundImage=`linear-gradient(#000b,#000b),url("${new URL(info.poster).href.replace(/"/g,'%22')}")`;
-  v.innerHTML=`<p><b>Playing on ${esc(link.name)}</b><small></small></p><input type="range" min="0" step="1" aria-label="Position"><div class="row"><button data-by="-30" aria-label="Back 30 seconds">−30 s</button><button class="main" data-run></button><button data-by="30" aria-label="Forward 30 seconds">+30 s</button></div><button data-here>Watch here instead</button>`;
-  const bar=v.querySelector('input'),fire=x=>v.dispatchEvent(new Event(x)),now=()=>Math.min(s.len||Infinity,s.at+(s.run&&!s.wait?(performance.now()-s.since)/1e3:0)),go=x=>{s.at=Math.max(0,Math.min(x,s.len?s.len-1:x));s.since=performance.now()};
-  const draw=()=>{
-    const b=v.querySelector('[data-run]'),x=held?+bar.value:now();bar.disabled=!s.len;bar.max=Math.floor(s.len)||1;if(!held)bar.value=x;bar.setAttribute('aria-valuetext',time(x));
-    v.querySelector('small').textContent=s.len?`${time(x)} of ${time(s.len)}${s.wait?', loading…':''}`:'Loading…';if(b.dataset.run!==String(s.run)){b.dataset.run=s.run;b.setAttribute('aria-label',s.run?'Pause':'Play');b.innerHTML=s.run?PAUSE:PLAY}};
+  v.innerHTML=`<p><b>Playing on ${esc(link.name)}</b><small>Loading…</small></p>`;
+  const fire=x=>v.dispatchEvent(new Event(x)),now=()=>Math.min(s.len||Infinity,s.at+(s.run&&!s.wait?(performance.now()-s.since)/1e3:0)),go=x=>{s.at=Math.max(0,Math.min(x,s.len?s.len-1:x));s.since=performance.now()};
+  const waits=on=>{v.querySelector('small').hidden=!on;if(s.wait===on)return;s.wait=on;fire(on?'waiting':'playing')};
   const timer=setInterval(()=>{if(s.run&&!s.wait)fire('timeupdate')},1000),end=()=>{dead=true;clearInterval(timer);store.del('tv')};
   const run=on=>{if(s.run===on)return;go(now());s.run=on;link[on?'play':'pause']();fire(on?'play':'pause')};
-  Object.defineProperties(v,{paused:{get:()=>!s.run},duration:{get:()=>s.len||NaN},currentTime:{get:now,set:x=>{go(x);link.seek(s.at);fire('timeupdate')}}});
+  // Dragging along the line changes the place many times, the television only hears of the last one. What it still reports from before does not count.
+  const seek=x=>{if(performance.now()>sought)old=now();go(x);sought=performance.now()+2500;clearTimeout(later);later=setTimeout(()=>{if(!dead)link.seek(s.at)},200);fire('timeupdate')};
+  Object.defineProperties(v,{paused:{get:()=>!s.run},duration:{get:()=>s.len||NaN},readyState:{get:()=>s.wait?1:4},seekable:{get:()=>({length:s.len?1:0,start:()=>0,end:()=>s.len})},currentTime:{get:now,set:seek}});
   v.play=async()=>run(true);v.pause=()=>{if(!dead)run(false)};
   // What the television reports. It may also be steered with its own remote control or by another phone.
   v.tell=x=>{
-    if(dead)return;const was=s.run;s.at=x.at;s.since=performance.now();s.len=x.len||s.len;s.run=x.run;s.wait=x.wait;
+    if(dead)return;const was=s.run,len=s.len;if(x.over||performance.now()>sought||Math.abs(x.at-s.at)<Math.abs(x.at-old)){s.at=x.at;s.since=performance.now()}s.len=x.len||s.len;s.run=x.run;if(s.len!==len){fire('durationchange');fire('loadedmetadata')}waits(x.wait);
     if(x.over==='finished'){s.at=s.len;s.run=false;fire('ended')}else if(was!==s.run)fire(s.run?'play':'pause');
     fire('timeupdate');if(x.over)v.stop(x.over==='error'?'The TV could not play this video.':'')};
-  v.open=(url,from)=>{go(from);s.run=s.wait=true;draw();link.load({g:info.g,url,title:info.title,by:info.by,poster:info.poster,at:s.at}).catch(()=>v.stop('The TV could not play this video.'))};
+  v.open=(url,from)=>{go(from);s.run=true;waits(true);sought=-1e4;clearTimeout(later);fire('play');link.load({g:info.g,url,title:info.title,by:info.by,poster:info.poster,at:s.at}).catch(()=>v.stop('The TV could not play this video.'))};
   v.stop=say=>{if(dead)return;v.over(say);link.end()};
   // The page ends it, for example with Stop. Or it goes on with another talk on the same television.
   v.load=()=>{if(!dead){end();link.end()}};v.leave=end;
@@ -764,30 +783,28 @@ function tvFilm(link,info,at){
     if(dead)return;s.at=now();s.run=false;fire('pause');end();
     if(mini===v){mini=null;hideMini();render()}else if(film===v){film=null;videoIcons();await playVideo(info.g)}
     if(say)tvSay(say)};
-  v.onclick=e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();if(b.dataset.by)v.currentTime=now()+ +b.dataset.by;else if(b.dataset.run)run(!s.run);else if(b.dataset.here!==undefined)tvPress()};
-  bar.oninput=()=>{held=true;draw()};bar.onchange=()=>{held=false;v.currentTime=+bar.value};
-  for(const e of ['play','pause','timeupdate'])v.addEventListener(e,()=>{draw();miniState();if(mini===v)miniTime()});
-  keepPlace(v,info.g);store.set('tv',info.g);link.film=v;draw();return v;
+  for(const e of ['play','pause','timeupdate'])v.addEventListener(e,()=>{miniState();if(mini===v)miniTime()});
+  keepPlace(v,info.g);store.set('tv',info.g);link.film=v;return v;
 }
 async function tvPress(){
   const v=film,way=tvWay(v);if(!v)return;
   if(way==='cast'){v.stop('');return}
   if(way==='air'){v.webkitShowPlaybackTargetPicker();return}
-  if(v.busy)return;v.busy=true;
+  if(v.busy)return;v.busy=true;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
   try{
     const link=await(way==='phone'?phoneLink(v):chromeLink());if(!link)return;
     if(film!==v){link.end();return}
     const i=v.info,at=v.readyState?v.currentTime:begun(i.g)?heard[i.g][0]:0;
     if(mini?.tv){mini.leave();mini=null;hideMini()}else endMini();
-    if(floats(v))land(v);v.pause();const t=film=i.now=tvFilm(link,i,at);v.parentNode.replaceChildren(t);v.removeAttribute('src');v.load();
+    if(floats(v))land(v);v.pause();const t=film=i.now=tvFilm(link,i,at);v.closest('.stage').replaceWith(stageOf(t));v.removeAttribute('src');v.load();
     tvSay('');videoIcons();t.open(i.url(),at);
   }catch(e){if(film===v&&e?.code!=='cancel')tvSay(e?.code==='receiver_unavailable'?'No Chromecast was found in your network.':e?.message==='none'?'This browser cannot send videos to a TV.':'There is no connection to the TV. Please try again.')}
   finally{v.busy=false}
 }
 // The page was loaded again while the television went on.
 function tvBack(link,g){
-  const t=get(g);if(!t||film||mini)return null;const i={g,title:t.title,by:t.who||'',poster:'',url:()=>''},stage=document.createElement('div');stage.className='stage';
-  mini=i.now=tvFilm(link,i,heard[g]?.[0]||0);stage.append(mini);$('mini').querySelector('.film').replaceChildren(stage);showMini(g);return mini;
+  const t=get(g);if(!t||film||mini)return null;const i={g,title:t.title,by:t.who||'',poster:'',url:()=>''};loadControls();
+  mini=i.now=tvFilm(link,i,heard[g]?.[0]||0);const stage=stageOf(mini);stage.firstChild.setAttribute('gesturesdisabled','');$('mini').querySelector('.film').replaceChildren(stage);showMini(g);return mini;
 }
 function tvAgain(){
   if(!store.get('tv')||mini||film)return;
@@ -832,11 +849,11 @@ function phoneLink(v){
     const box=document.createElement('div'),done=(f,x)=>{box.remove();phoneWait=null;f(x)};box.className='again tvs';
     let shown='';
     // Android reports often. A button that is drawn again under the finger would miss the tap.
-    const list=()=>{const now=JSON.stringify(phoneTv.devices);if(now===shown)return;shown=now;box.innerHTML=phoneTv.devices.map(d=>`<button class="main" data-on="${esc(d.id)}">${TV}${esc(d.name)}</button>`).join('')+'<button>Cancel</button>'};
+    const list=()=>{const now=JSON.stringify(phoneTv.devices);if(now===shown)return;shown=now;box.innerHTML=phoneTv.devices.map(d=>`<button class="main" data-on="${esc(d.id)}">${esc(d.name)}</button>`).join('')+'<button>Cancel</button>'};
     box.onclick=e=>{
       e.stopPropagation();const b=e.target.closest('button'),d=phoneTv.devices.find(x=>x.id===b?.dataset.on);if(!b)return;if(!d){if(phoneWait.asked)Phone.tvDo('end',0);return done(ok,null)}
       box.innerHTML=`<p>Connecting to ${esc(d.name)}…</p><button>Cancel</button>`;phoneWait.asked=true;Phone.tvConnect(d.id);setTimeout(()=>{if(phoneWait?.box===box){Phone.tvDo('end',0);done(no,Error('slow'))}},30e3)};
-    phoneWait={box,list,asked:false,ok:()=>done(ok,phoneWay()),no:()=>done(no,Error('failed'))};list();v.parentNode.append(box);
+    phoneWait={box,list,asked:false,ok:()=>done(ok,phoneWay()),no:()=>done(no,Error('failed'))};list();v.closest('.stage').append(box);
   });
 }
 addEventListener('phone-tv',e=>{
@@ -857,14 +874,16 @@ function versions(e){
 // Puts the player into the window of the talk. Nothing of the video is loaded before the user starts it.
 async function playVideo(g){
   const t=get(g);if(!t||!hasVideo(t))return;if($('dlg').querySelector('[data-win]')?.dataset.film!==g||!$('dlg').open){showTalk(g);return}
-  if(mini&&$('mini').dataset.g===g){const v=film=mini;mini=null;v.controls=true;moveFilm(v,$('mini').querySelector('.film'),$('dlg').querySelector('.film'));$('mini').hidden=true;videoIcons();return}
+  if(mini&&$('mini').dataset.g===g){const v=film=mini;mini=null;v.closest('media-controller')?.removeAttribute('gesturesdisabled');moveFilm(v,$('mini').querySelector('.film'),$('dlg').querySelector('.film'));$('mini').hidden=true;videoIcons();return}
   const box=$('dlg').querySelector('.film'),page=`${MEDIA}/v/${videos[g]}`;box.innerHTML='<div class="screen">Loading…</div>';
   try{
-    const r=await fetch(API+encodeURIComponent(g),{signal:AbortSignal.timeout(30e3)});if(!r.ok)throw Error(r.status);const e=await r.json(),l=versions(e);if(!l.length)throw Error('no file');
+    const [r]=await Promise.all([fetch(API+encodeURIComponent(g),{signal:AbortSignal.timeout(30e3)}),loadControls()]);if(!r.ok)throw Error(r.status);const e=await r.json(),l=versions(e);if(!l.length)throw Error('no file');
     if(!box.isConnected||!$('dlg').open)return;
     const saved=store.get('version',''),first=Math.max(0,l.findIndex(x=>saved==='small'?x.small:x.name.startsWith(saved||'\0')));
-    box.innerHTML=`<div class="stage"><video controls playsinline preload="none"></video></div><div class="row"><select aria-label="Version">${l.map((x,i)=>`<option value="${i}" ${i===first?'selected':''}>${esc(x.name)}</option>`).join('')}</select><a href="${esc(page)}" target="_blank" rel="noopener">media.ccc.de</a></div><p class="dim" hidden></p>`;
-    const v=film=box.querySelector('video'),say=box.querySelector('p');
+    box.innerHTML=`<div class="row"><select aria-label="Version">${l.map((x,i)=>`<option value="${i}" ${i===first?'selected':''}>${esc(x.name)}</option>`).join('')}</select><a href="${esc(page)}" target="_blank" rel="noopener">media.ccc.de</a></div><p class="dim" hidden></p>`;
+    const v=film=document.createElement('video'),say=box.querySelector('p');v.playsInline=true;v.preload='none';
+    // Without player.js the browser's own controls do.
+    if(customElements.get('media-controller'))box.prepend(stageOf(v));else{v.controls=true;const d=document.createElement('div');d.className='stage';d.append(v);box.prepend(d)}
     videoIcons();
     // Firefox keeps the place of what was in sight while the player came in, and that pushed the title out.
     if($('dlg').scrollTop<160)$('dlg').scrollTop=0;
@@ -875,11 +894,11 @@ async function playVideo(g){
     keepPlace(v,g);
     v.addEventListener('error',()=>{if(film===v){say.textContent='The video could not be played here. The link above opens it on media.ccc.de.';say.hidden=false}});
     const pick=box.querySelector('select'),info=v.info={g,title:t.title,by:t.who||'',poster:v.poster,now:v,url:()=>l[pick.value].url};
-    airPlay(v);self.Phone?.tvLook?.(true);
+    airPlay(v);barIcons();self.Phone?.tvLook?.(true);
     pick.onchange=e=>{const x=l[e.target.value];store.set('version',x.small?'small':x.name.split(/[ ,]/)[0]);if(info.now.tv)info.now.open(x.url,info.now.currentTime);else load(e.target.value,v.currentTime||heard[g]?.[0],!v.paused)};
     const from=begun(g)?heard[g][0]:0;load(first,from);
     if(from){
-      const ask=document.createElement('div');ask.className='again';ask.innerHTML=`<button class="main" data-from="${from}">${PLAY}Continue at ${time(from)}</button><button data-from="0">From the start</button>`;v.after(ask);
+      const ask=document.createElement('div');ask.className='again';ask.innerHTML=`<button class="main" data-from="${from}">${PLAY}Continue at ${time(from)}</button><button data-from="0">From the start</button>`;v.closest('.stage').append(ask);
       ask.onclick=e=>{const b=e.target.closest('button');if(!b)return;ask.remove();v.focus({preventScroll:true});load(pick.value,+b.dataset.from,true)};v.addEventListener('play',()=>ask.remove(),{once:true});
     }
   }catch{if(box.isConnected)box.innerHTML=`<p class="dim">The video could not be loaded.</p><div class="row"><button data-watch="${esc(g)}">Try again</button><a href="${esc(page)}" target="_blank" rel="noopener">Open on media.ccc.de</a></div>`}
@@ -1385,11 +1404,13 @@ function render(){
 // What is under the mouse gets the class over. The Mac window hands only clicks to the page, so there the app calls hoverAt itself,
 // and :hover would stay on after a click. Touch never marks anything.
 let mouse=null,marked=[];
-function hoverAt(x,y){mouse=x===undefined?null:[x,y];const l=[];for(let e=mouse&&document.elementFromPoint(x,y);e&&e!==document.body&&e!==document.documentElement;e=e.parentElement)l.push(e);for(const e of marked)if(!l.includes(e))e.classList.remove('over');for(const e of l)e.classList.add('over');marked=l;if(l[0]?.tagName==='VIDEO')wakeControls(l[0])}
-// The player of the Mac app hides its buttons while a video runs and never hears of the mouse. Taking them away for a moment shows them again, and after four seconds they hide.
-let woken=-1e4,held=false;
-for(const [e,on] of [['pointerdown',true],['pointerup',false],['pointercancel',false]])addEventListener(e,()=>{held=on;woken=performance.now()},true);
-function wakeControls(v){if(!byApp||held||v.paused||v===mini||performance.now()-woken<4200)return;woken=performance.now();v.controls=false;setTimeout(()=>{if(v!==mini)v.controls=true},60)}
+function hoverAt(x,y){mouse=x===undefined?null:[x,y];const l=[];for(let e=mouse&&document.elementFromPoint(x,y);e&&e!==document.body&&e!==document.documentElement;e=e.parentElement)l.push(e);for(const e of marked)if(!l.includes(e))e.classList.remove('over');for(const e of l)e.classList.add('over');marked=l;if(byApp&&!feeling)feel(x,y)}
+// The controls of a video show up with the mouse and leave with it. In the Mac app they only hear of it from here.
+let felt=null,feeling=false;
+function feel(x,y){
+  const e=marked[0],c=e?.closest('media-controller');if(felt&&felt!==c)felt.dispatchEvent(new MouseEvent('mouseleave'));felt=c||null;
+  if(c){feeling=true;e.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,composed:true,pointerType:'mouse',clientX:x,clientY:y}));feeling=false}
+}
 // The Mac window never takes the system's labels away again, so there they do not come up at all.
 let byApp=false;self.hoverAt=(x,y)=>{byApp=true;hoverAt(x,y);for(const e of marked)if(e.title)e.removeAttribute('title')};
 addEventListener('pointerdown',()=>document.documentElement.classList.add('mouse'),true);addEventListener('keydown',()=>document.documentElement.classList.remove('mouse'),true);
@@ -1503,6 +1524,7 @@ document.addEventListener('click',async e=>{
   if(/^pic(share|copy|save)$/.test(b.id)){givePicture(b.id,b);return}
   if(d.watch){playVideo(d.watch);return}
   if(d.tv!==undefined){tvPress();return}
+  if(d.float!==undefined){floatPress();return}
   if(d.shrink!==undefined){if(film){if(film.paused&&!onAir(film))film.play().catch(()=>{});$('dlg').close()}return}
   if(d.cal){const t=get(d.cal);if(t)toCalendar([t],`${EVENT.id}-${t.guid.slice(0,8).toLowerCase().replace(/[^a-z0-9]/g,'')}.ics`);return}
   if(d.seen){markWatched(d.seen);return}
