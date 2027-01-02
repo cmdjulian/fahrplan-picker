@@ -262,7 +262,7 @@ test('a video can float above other apps, and nothing but Stop ends it then', as
   await expect(mini).toHaveClass('up');
   await page.locator('#tabs [data-view="calendar"]').click();
   expect(await state()).toEqual(['picture-in-picture', false, true]);
-  await mini.getByRole('button', {name: 'Open the talk'}).click();
+  await mini.getByRole('button', {name: first.title}).click();
   await expect(page.locator('#dlg video'), 'the details open, and the video still floats').toBeAttached();
   expect(await state()).toEqual(['picture-in-picture', false, true]);
   await page.locator('#dlg .x').click();
@@ -293,6 +293,40 @@ test('where the system has a small player, the button in the player asks for tha
   await expect(page.locator('#dlg')).toBeVisible();
   await page.locator('#dlg').getByRole('button', {name: 'Small player'}).click();
   expect(await page.evaluate(() => self.mode)).toBe('inline');
+});
+
+test('the line of the small player can be dragged, and skips ten seconds', async ({app, page}) => {
+  after(app);
+  await media(page, [first.guid]);
+  await app.open('later');
+  await page.locator(`#later [data-watch="${first.guid}"]`).click();
+  await page.locator('#dlg video').evaluate(v => {
+    let at = 100;
+    self.sets = [];
+    Object.defineProperties(v, {paused: {value: false}, duration: {value: 1000}, currentTime: {get: () => at, set: x => {at = x; self.sets.push(Math.round(x))}}});
+  });
+  await page.keyboard.press('Escape');
+  const mini = page.locator('#mini'), line = mini.getByRole('slider', {name: 'Position'});
+  await expect(line).toHaveValue('100');
+  const box = await line.boundingBox(), y = box.y + box.height / 2, x = part => box.x + 7 + part * (box.width - 14), corner = await mini.getAttribute('data-corner');
+  await page.mouse.move(x(.1), y);
+  await page.mouse.down();
+  await page.mouse.move(x(.3), y, {steps: 4});
+  await page.mouse.move(x(.5), y - 60, {steps: 4});
+  expect(await page.evaluate(() => self.sets), 'nothing jumps while the mouse is still down').toEqual([]);
+  await page.mouse.up();
+  const [at] = await page.evaluate(() => self.sets.splice(0));
+  expect(Math.abs(at - 500)).toBeLessThan(12);
+  await page.waitForTimeout(350);
+  await expect(page.locator('#dlg'), 'dragging does not open the talk').toBeHidden();
+  await expect(mini, 'and does not move the player').toHaveAttribute('data-corner', corner);
+  await mini.getByRole('button', {name: 'Forward 10 seconds'}).click();
+  await mini.getByRole('button', {name: 'Back 10 seconds'}).click();
+  await line.press('ArrowRight');
+  expect(await page.evaluate(() => self.sets)).toEqual([at + 10, at, at + 10]);
+  await expect(mini.getByRole('button')).toHaveCount(5);
+  await mini.getByRole('button', {name: first.title}).click();
+  await expect(page.locator('#dlg video')).toBeVisible();
 });
 
 test('the page behind an open window does not scroll', async ({app, page}) => {

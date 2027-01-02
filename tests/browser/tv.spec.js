@@ -88,9 +88,9 @@ test('a Chromecast takes the video over at the same place, and the page steers i
   expect(await told(page)).toEqual([['ask'], ['load', 'https://cdn.media.ccc.de/congress/2026/eng.mp4', 600, first.title]]);
 
   await control(page, 'pause').click();
-  await control(page, 'seek forward 15 seconds').click();
+  await control(page, 'seek forward 10 seconds').click();
   await expect.poll(() => page.evaluate(() => self.told.length)).toBe(2);
-  await control(page, 'seek back 15 seconds').click();
+  await control(page, 'seek back 10 seconds').click();
   await expect.poll(() => page.evaluate(() => self.told.length)).toBe(3);
   await page.locator('#dlg media-time-range').evaluate(r => {for (const at of [300, 700, 1200]) r.dispatchEvent(new CustomEvent('mediaseekrequest', {bubbles: true, composed: true, detail: at}))});
   await expect.poll(() => page.evaluate(() => self.told.length), 'dragging asks the television once').toBe(4);
@@ -98,7 +98,7 @@ test('a Chromecast takes the video over at the same place, and the page steers i
   const acts = await told(page);
   expect(acts.map(x => x[0])).toEqual(['pause', 'seek', 'seek', 'seek', 'play']);
   expect(acts[3]).toEqual(['seek', 1200]);
-  expect(acts[1][1] - acts[2][1]).toBe(15);
+  expect(acts[1][1] - acts[2][1]).toBe(10);
 
   await page.evaluate(() => self.tv({at: 1500, playerState: 'PAUSED'}));
   await expect(clock(page), 'paused with another remote control').toHaveText(/25:00/);
@@ -123,6 +123,15 @@ test('the television goes on with a bar at the bottom, until Stop', async ({app,
   await expect(mini.locator('.name small')).toBeVisible();
   expect(await mini.locator('.name small').evaluate(x => x.getBoundingClientRect().bottom <= innerHeight && x.getBoundingClientRect().height > 10)).toBe(true);
   if (process.env.SHOTS) await page.screenshot({path: `${process.env.SHOTS}/bar-${test.info().project.name}.png`});
+  await mini.hover();
+  if (process.env.SHOTS) await page.screenshot({path: `${process.env.SHOTS}/bar-${test.info().project.name}.png`});
+  const line = await mini.getByRole('slider', {name: 'Position'}).boundingBox();
+  await page.mouse.click(line.x + line.width / 2, line.y + line.height / 2);
+  await expect.poll(() => page.evaluate(() => self.told.at(-1)[0])).toBe('seek');
+  // The browsers differ by a pixel or two.
+  expect(Math.abs(await page.evaluate(() => self.told.at(-1)[1]) - 1500)).toBeLessThan(20);
+  await expect(mini).toContainText(/2[45]:\d\d of 50:00/);
+  await expect(page.locator('#dlg'), 'the talk stays closed').toBeHidden();
   await mini.getByRole('button', {name: 'Play', exact: true}).click();
   await mini.getByRole('button', {name: first.title}).click();
   await expect(page.locator('#dlg .tv')).toContainText('Living room');
@@ -130,7 +139,7 @@ test('the television goes on with a bar at the bottom, until Stop', async ({app,
   await app.X('g=>showTalk(g)', second.guid);
   await expect(mini, 'another talk in the same window leaves it alone').toBeVisible();
   await expect(page.locator('#dlg video')).toBeVisible();
-  expect((await told(page)).map(x => x[0])).toEqual(['ask', 'load', 'play']);
+  expect((await told(page)).map(x => x[0])).toEqual(['ask', 'load', 'seek', 'play']);
   await button(page).click();
   await expect(page.locator('#dlg .tv')).toBeVisible();
   await expect(mini, 'there is one television').toBeHidden();
