@@ -32,6 +32,8 @@ android {
 dependencies {
     // Sign-in with a Google account that is on the phone.
     implementation("com.google.android.gms:play-services-auth:22.0.0")
+    // Recordings on a Chromecast. Version 23 needs a newer Kotlin than the one of the Android plugin.
+    implementation("com.google.android.gms:play-services-cast-framework:22.3.1")
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testImplementation("org.json:json:20261213")

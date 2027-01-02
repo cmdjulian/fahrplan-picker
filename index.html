@@ -24,9 +24,9 @@ button:disabled{opacity:.35;cursor:default}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 header,main{padding-inline:max(16px,calc(50vw - 620px))}
 header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-block:16px}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.play{width:.8em;height:.8em;fill:currentColor;vertical-align:-.04em}.film{margin:14px 0}.film:empty{display:none}.film .play{margin-right:8px}.film video,.screen{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px}.screen{display:grid;place-items:center;color:var(--dim)}.film .row{margin-top:10px}.film select{width:auto;min-height:44px;font:inherit;padding:0 10px;color:var(--ink);background:#001300;border:2px solid var(--line);border-radius:9px}/* A talk with a video gets as much room as the screen has, and the line below the video is still in sight. */
-#dlg:has(.film video,.film .screen){max-height:92vh;width:min(1040px,calc(100vw - 32px),max(560px,calc((92vh - 262px)*16/9 + 48px)))}#dlg:has(.film video,.film .screen) p{max-width:74ch}.film .row{flex-wrap:nowrap}.film select{min-width:0;flex:0 1 auto;text-overflow:ellipsis}.film .row a{flex:none;margin-left:6px}
-.wrap{background:linear-gradient(150deg,#ffbc40,#ea6f82 60%,#c58fd6);color:#0b140b;border-radius:14px;padding:clamp(20px,4vw,40px);margin:14px 0 26px}.wrap{position:relative}.wrap>.share{position:absolute;top:10px;right:10px}.corner{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;vertical-align:-4px;margin-right:8px}.corner .b{fill:currentColor}#mini{position:fixed;right:16px;bottom:16px;z-index:9;width:min(340px,calc(100vw - 32px));background:var(--panel);border:2px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 8px 30px #000a}#mini{touch-action:none;user-select:none;-webkit-user-select:none}#mini[data-corner^=t]{top:calc(var(--head,60px) + 8px);bottom:auto}#mini[data-corner$=l]{left:16px;right:auto}#mini.drag,#mini.drag *{cursor:grabbing!important}#mini .film{margin:0;cursor:pointer}#mini .film>:not(.stage){display:none}#mini video{border-radius:0}#mini .bar{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,auto);align-items:center}#mini .bar button:not(.name){width:44px}#mini .name small{display:none}#mini .name b{font:inherit}#mini.up.up{top:auto;bottom:0;left:0;right:0;width:auto;border-width:2px 0 0;border-radius:0;cursor:pointer;touch-action:auto;padding:0 max(8px,calc(50vw - 640px))}#mini.up::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--hot);transform:scaleX(var(--p,0));transform-origin:0 50%}#mini.up .bar{height:60px}#mini.up .name small{display:block;color:var(--dim);font-weight:400;font-size:14px;margin-top:2px}#mini.up .name{font-size:16px;overflow:hidden}#mini.up .name b{display:block;overflow:hidden;text-overflow:ellipsis}body:has(#mini.up:not([hidden])) main{padding-bottom:84px}body:has(#mini.up:not([hidden])) #toast{bottom:76px}#mini.up .film{height:1px;overflow:hidden;opacity:0;pointer-events:none}#mini .bar button{border:0;border-radius:0;background:none;min-height:44px;padding:0;color:var(--ink)}#mini .bar .name{width:100%}#mini .bar .name{text-align:left;font-family:"Atkinson Hyperlegible",system-ui,sans-serif;padding:0 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}#mini .play{width:18px;height:18px}#miniend svg,#miniopen svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.500;stroke-linecap:round;vertical-align:-4px}.stage{position:relative}.again{position:absolute;inset:0;display:flex;flex-wrap:wrap;gap:12px;align-items:center;align-content:center;justify-content:center;background:#000b;border-radius:10px}.again button:not(.main){background:var(--panel)}.pie{stroke-width:9.500!important;stroke-linecap:butt!important}.begun .check{color:var(--hot)!important}.begun small{display:block}.pic{display:block;max-width:100%;max-height:58vh;margin:12px auto;border-radius:12px}.wrap h2{font-size:clamp(48px,11vw,84px);line-height:.95;margin:4px 0 16px}.wrap h3{font-size:30px;margin:18px 0 8px}.wrap ul{list-style:none;padding:0;margin:14px 0 0}.wrap li{margin:5px 0}.nums{display:flex;flex-wrap:wrap;gap:12px 30px}.nums b{display:block;font:400 clamp(52px,12vw,80px)/.9 "Jersey 10",monospace}.wrap .alts button{position:relative;border:0;border-radius:11px;background:#fff6e6;color:#0b140b;font-weight:700;padding:11px 14px 11px 32px}.wrap .alts button::before{content:"";position:absolute;left:11px;top:9px;bottom:9px;width:9px;border-radius:5px;background:var(--c)}.wrap .alts button.over{background:#fff}.mark.two{grid-template-columns:minmax(0,1fr) 44px 44px}.mark.two .star{width:44px}.check svg,.bin svg{stroke-width:2}.mark .star{border-radius:50%;justify-self:center;transition:background .15s,color .15s,transform .15s}.mark.two .star{height:44px}.mark .star.over{background:#1a4220;color:var(--ink);transform:scale(1.08)}.mark .check.over{color:var(--hot)}.mark .bin.over{background:#4a1a22;color:#ff8f9f}.share.over{background:#0b140b2e}#dlg .share.over,#detail .share.over{background:#1a4220;color:var(--ink)}.check[aria-pressed=true]{background:none;color:var(--hot)}.mark .time .play{width:22px;height:22px;color:var(--hot)}.share{display:grid;place-items:center;flex:none;width:42px;height:42px;min-height:42px;padding:0;border:0;border-radius:50%;background:none;color:inherit}.share svg{width:23px;height:23px;grid-area:1/1;transition:opacity .18s,transform .3s cubic-bezier(.3,1.7,.5,1)}.share .ok{opacity:0;transform:scale(.3) rotate(-35deg);stroke-width:3;stroke-dasharray:24;stroke-dashoffset:24}.share.copied .ok{opacity:1;transform:none;stroke-dashoffset:0;transition:opacity .1s,transform .3s cubic-bezier(.3,1.7,.5,1),stroke-dashoffset .35s .05s}.share.copied .pin:not(.ok){opacity:0;transform:translateY(-12px) scale(.6)}.next .share.copied,#detail .share.copied,#dlg .share.copied{background:#0b140b;color:#ffbc40}@media(prefers-reduced-motion:reduce){.share svg,.share.copied .ok{transition:none}}#detail .share{float:right;margin:-6px -8px 4px 12px}.next{position:relative}.next .whole,.next .whole.over{all:unset;display:block;padding:4px 0;margin:-4px 0;cursor:pointer;color:inherit}.next .whole::after,.next .whole.over::after{content:'';position:absolute;inset:0;border-radius:14px;opacity:1;visibility:visible;transform:none}.next .whole:focus-visible::after{outline:3px solid #fff;outline-offset:-5px}.next .row>*,.next>.share{z-index:1}.next .row>*{position:relative}.next:has(.whole.over){filter:brightness(1.06)}.next>.share{position:absolute;top:10px;right:10px}.next>.share+p{padding-right:36px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.play{width:.8em;height:.8em;fill:currentColor;vertical-align:-.04em}.film{margin:14px 0}.film:empty{display:none}.film .play{margin-right:8px}.film video,.film .tv,.screen{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px}.screen{display:grid;place-items:center;color:var(--dim)}.film .row{margin-top:10px}.film select{width:auto;min-height:44px;font:inherit;padding:0 10px;color:var(--ink);background:#001300;border:2px solid var(--line);border-radius:9px}/* A talk with a video gets as much room as the screen has, and the line below the video is still in sight. */
+#dlg:has(.film video,.film .tv,.film .screen){max-height:92vh;width:min(1040px,calc(100vw - 32px),max(560px,calc((92vh - 262px)*16/9 + 48px)))}#dlg:has(.film video,.film .tv,.film .screen) p{max-width:74ch}.film .row{flex-wrap:nowrap}.film select{min-width:0;flex:0 1 auto;text-overflow:ellipsis}.film .row a{flex:none;margin-left:6px}
+.wrap{background:linear-gradient(150deg,#ffbc40,#ea6f82 60%,#c58fd6);color:#0b140b;border-radius:14px;padding:clamp(20px,4vw,40px);margin:14px 0 26px}.wrap{position:relative}.wrap>.share{position:absolute;top:10px;right:10px}.corner{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;vertical-align:-4px;margin-right:8px}.corner .b{fill:currentColor}#mini{position:fixed;right:16px;bottom:16px;z-index:9;width:min(340px,calc(100vw - 32px));background:var(--panel);border:2px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 8px 30px #000a}#mini{touch-action:none;user-select:none;-webkit-user-select:none}#mini[data-corner^=t]{top:calc(var(--head,60px) + 8px);bottom:auto}#mini[data-corner$=l]{left:16px;right:auto}#mini.drag,#mini.drag *{cursor:grabbing!important}#mini .film{margin:0;cursor:pointer}#mini .film>:not(.stage){display:none}#mini .tv{visibility:hidden}.film .tv .play{margin:0;width:18px;height:18px;vertical-align:-3px}@media(max-width:600px){.film .tv{aspect-ratio:auto;min-height:56vw;padding:14px 10px}}#mini video{border-radius:0}#mini .bar{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,auto);align-items:center}#mini .bar button:not(.name){width:44px}#mini .name small{display:none}#mini .name b{font:inherit}#mini.up.up{top:auto;bottom:0;left:0;right:0;width:auto;border-width:2px 0 0;border-radius:0;cursor:pointer;touch-action:auto;padding:0 max(8px,calc(50vw - 640px))}#mini.up::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--hot);transform:scaleX(var(--p,0));transform-origin:0 50%}#mini.up .bar{height:60px}#mini.up .name small{display:block;color:var(--dim);font-weight:400;font-size:14px;margin-top:2px}#mini.up .name{font-size:16px;overflow:hidden}#mini.up .name b{display:block;overflow:hidden;text-overflow:ellipsis}body:has(#mini.up:not([hidden])) main{padding-bottom:84px}body:has(#mini.up:not([hidden])) #toast{bottom:76px}#mini.up .film{height:1px;overflow:hidden;opacity:0;pointer-events:none}#mini .bar button{border:0;border-radius:0;background:none;min-height:44px;padding:0;color:var(--ink)}#mini .bar .name{width:100%}#mini .bar .name{text-align:left;font-family:"Atkinson Hyperlegible",system-ui,sans-serif;padding:0 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}#mini .play{width:18px;height:18px}#miniend svg,#miniopen svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.500;stroke-linecap:round;vertical-align:-4px}.tv{position:relative;display:grid!important;align-content:center;justify-items:center;gap:clamp(6px,2vw,16px);padding:10px 16px;background-size:cover!important;background-position:center!important;text-align:center;color:#fff;outline:0}.tv p{margin:0!important}.tv p b{display:block;font-size:20px}.tv small{font-size:15px}.tv input{width:min(560px,100%);min-height:32px;accent-color:#ffbc40}.tv .row{margin:0!important;justify-content:center}.tv button{background:var(--panel);min-width:52px}.tv button.main{background:#ffbc40}.again p{flex-basis:100%;margin:0;text-align:center}.again.tvs{background:#000e;overflow:auto}#dlg .top [data-tv][aria-pressed=true]{color:var(--hot)}.stage{position:relative}.again{position:absolute;inset:0;display:flex;flex-wrap:wrap;gap:12px;align-items:center;align-content:center;justify-content:center;background:#000b;border-radius:10px}.again button:not(.main){background:var(--panel)}.pie{stroke-width:9.500!important;stroke-linecap:butt!important}.begun .check{color:var(--hot)!important}.begun small{display:block}.pic{display:block;max-width:100%;max-height:58vh;margin:12px auto;border-radius:12px}.wrap h2{font-size:clamp(48px,11vw,84px);line-height:.95;margin:4px 0 16px}.wrap h3{font-size:30px;margin:18px 0 8px}.wrap ul{list-style:none;padding:0;margin:14px 0 0}.wrap li{margin:5px 0}.nums{display:flex;flex-wrap:wrap;gap:12px 30px}.nums b{display:block;font:400 clamp(52px,12vw,80px)/.9 "Jersey 10",monospace}.wrap .alts button{position:relative;border:0;border-radius:11px;background:#fff6e6;color:#0b140b;font-weight:700;padding:11px 14px 11px 32px}.wrap .alts button::before{content:"";position:absolute;left:11px;top:9px;bottom:9px;width:9px;border-radius:5px;background:var(--c)}.wrap .alts button.over{background:#fff}.mark.two{grid-template-columns:minmax(0,1fr) 44px 44px}.mark.two .star{width:44px}.check svg,.bin svg{stroke-width:2}.mark .star{border-radius:50%;justify-self:center;transition:background .15s,color .15s,transform .15s}.mark.two .star{height:44px}.mark .star.over{background:#1a4220;color:var(--ink);transform:scale(1.08)}.mark .check.over{color:var(--hot)}.mark .bin.over{background:#4a1a22;color:#ff8f9f}.share.over{background:#0b140b2e}#dlg .share.over,#detail .share.over{background:#1a4220;color:var(--ink)}.check[aria-pressed=true]{background:none;color:var(--hot)}.mark .time .play{width:22px;height:22px;color:var(--hot)}.share{display:grid;place-items:center;flex:none;width:42px;height:42px;min-height:42px;padding:0;border:0;border-radius:50%;background:none;color:inherit}.share svg{width:23px;height:23px;grid-area:1/1;transition:opacity .18s,transform .3s cubic-bezier(.3,1.7,.5,1)}.share .ok{opacity:0;transform:scale(.3) rotate(-35deg);stroke-width:3;stroke-dasharray:24;stroke-dashoffset:24}.share.copied .ok{opacity:1;transform:none;stroke-dashoffset:0;transition:opacity .1s,transform .3s cubic-bezier(.3,1.7,.5,1),stroke-dashoffset .35s .05s}.share.copied .pin:not(.ok){opacity:0;transform:translateY(-12px) scale(.6)}.next .share.copied,#detail .share.copied,#dlg .share.copied{background:#0b140b;color:#ffbc40}@media(prefers-reduced-motion:reduce){.share svg,.share.copied .ok{transition:none}}#detail .share{float:right;margin:-6px -8px 4px 12px}.next{position:relative}.next .whole,.next .whole.over{all:unset;display:block;padding:4px 0;margin:-4px 0;cursor:pointer;color:inherit}.next .whole::after,.next .whole.over::after{content:'';position:absolute;inset:0;border-radius:14px;opacity:1;visibility:visible;transform:none}.next .whole:focus-visible::after{outline:3px solid #fff;outline-offset:-5px}.next .row>*,.next>.share{z-index:1}.next .row>*{position:relative}.next:has(.whole.over){filter:brightness(1.06)}.next>.share{position:absolute;top:10px;right:10px}.next>.share+p{padding-right:36px}
 .scroll{display:flex;gap:6px;overflow-x:auto;padding:4px 3px 10px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .scroll button{flex:none}
 /* The day as a line with a dot for every round. A finger or the mouse can go along it. */
@@ -542,10 +542,12 @@ function showTalk(g){
 function videoIcons(){
   const top=$('dlg').querySelector('.top');if(!top)return;
   if(!top.querySelector('[data-shrink]')){const b=`<button data-shrink aria-label="Small player" title="Small player">${CORNER}</button>`,l=top.querySelector('.list');if(l)l.insertAdjacentHTML('afterend',b);else top.insertAdjacentHTML('afterbegin',b)}
+  if(!top.querySelector('[data-tv]'))top.querySelector('[data-shrink]').insertAdjacentHTML('beforebegin',`<button data-tv aria-pressed="false" aria-label="Play on a TV" title="Play on a TV">${TV}</button>`);
+  const tv=top.querySelector('[data-tv]');tv.hidden=!tvWay(film);tv.disabled=!film;tv.setAttribute('aria-pressed',onAir(film));
   top.querySelector('[data-shrink]').disabled=!film;fitTop()}
 const fitTop=()=>$('dlg').style.setProperty('--icons',$('dlg').querySelectorAll('.top>:not([hidden])').length*44-2+'px');
 // Every window gets the same small cross in its corner.
-new MutationObserver(()=>{if($('dlg').querySelector('.x'))return;const b=document.createElement('button');b.className='x';b.dataset.close='';b.setAttribute('aria-label','Close');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';if(film&&!film.isConnected)stopVideo();const s=$('dlg').querySelector('.share'),top=document.createElement('div');top.className='top';top.append(...s?[s,b]:[b]);$('dlg').prepend(top);const g=$('dlg').querySelector('[data-win]')?.dataset.film;if(g&&canList(get(g)))top.insertAdjacentHTML('afterbegin',`<button class="list" data-list="${esc(g)}" aria-pressed="${listed(g)}" aria-label="Watch later" title="Watch later">${MARK}</button>`);if(g&&hasVideo(get(g)))videoIcons();fitTop()}).observe($('dlg'),{childList:true});
+new MutationObserver(()=>{if($('dlg').querySelector('.x'))return;const b=document.createElement('button');b.className='x';b.dataset.close='';b.setAttribute('aria-label','Close');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';if(film&&!film.isConnected)film.tv?shrink():stopVideo();const s=$('dlg').querySelector('.share'),top=document.createElement('div');top.className='top';top.append(...s?[s,b]:[b]);$('dlg').prepend(top);const g=$('dlg').querySelector('[data-win]')?.dataset.film;if(g&&canList(get(g)))top.insertAdjacentHTML('afterbegin',`<button class="list" data-list="${esc(g)}" aria-pressed="${listed(g)}" aria-label="Watch later" title="Watch later">${MARK}</button>`);if(g&&hasVideo(get(g)))videoIcons();fitTop()}).observe($('dlg'),{childList:true});
 function breakForm(i,start,len){
   const b=breaksOn(day().date)[i],t0=b?.start??start??midnight(day().date)+12*36e5,n=b?(b.end-b.start)/MIN:len||45,name=b?.label||(mealAt(t0)==='Break'&&new Date(t0+zone()).getUTCHours()<15?'Lunch':mealAt(t0));
   const lens=[...new Set([15,30,45,60,90,120,n])].sort((x,y)=>x-y),names=[...new Set(['Lunch','Dinner','Break','Meet friends','Hang out',name])];
@@ -649,7 +651,7 @@ async function askVideos(){
       if(!pageInfo.hasNextPage)break;after=pageInfo.endCursor;
     }
     const mine=Object.fromEntries(every().filter(t=>l[t.guid]).map(t=>[t.guid,l[t.guid]]));
-    if(JSON.stringify(mine)!==JSON.stringify(videos)||!videosKnown){videos=mine;videosKnown=true;store.set('videos',videos);if(!$('dlg').open)render();else for(const e of document.querySelectorAll('[data-film]'))if(!e.querySelector('video')){const t=get(e.dataset.film),win=!!e.dataset.win;e.outerHTML=videoBox(t,win);if(win&&hasVideo(t))playVideo(t.guid)}}
+    if(JSON.stringify(mine)!==JSON.stringify(videos)||!videosKnown){videos=mine;videosKnown=true;store.set('videos',videos);if(!$('dlg').open)render();else for(const e of document.querySelectorAll('[data-film]'))if(!e.querySelector('video,.tv')){const t=get(e.dataset.film),win=!!e.dataset.win;e.outerHTML=videoBox(t,win);if(win&&hasVideo(t))playVideo(t.guid)}}
   }catch{videosAsked=Date.now()-12*MIN}
 }
 setInterval(()=>{if(!document.hidden)askVideos()},MIN);
@@ -670,12 +672,15 @@ $('dlg').addEventListener('close',()=>{const on=film;if(film&&(film.paused?float
 function moveFilm(v,from,to){v.movedAt=performance.now();v.goOn=!v.paused;const go=()=>{if(v.goOn&&v.paused&&v.isConnected)v.play().catch(()=>{})};to.replaceChildren(...from.childNodes);go();setTimeout(go,60)}
 function shrink(){
   const v=film,box=v.closest('.film'),g=box.closest('[data-film]').dataset.film;endMini();film=null;mini=v;
-  v.controls=false;moveFilm(v,box,$('mini').querySelector('.film'));$('mini').dataset.g=g;$('mini').querySelector('.name b').textContent=get(g).title;miniTime();$('mini').style.setProperty('--head',document.querySelector('body>header').offsetHeight+document.querySelector('body>header').offsetTop+'px');$('mini').hidden=false;miniState();
+  v.controls=false;moveFilm(v,box,$('mini').querySelector('.film'));showMini(g);
 }
-// The system can show the video in a window of its own above all others. Here only a bar stays then.
+function showMini(g){
+  $('mini').dataset.g=g;$('mini').querySelector('.name b').textContent=get(g).title;miniTime();$('mini').style.setProperty('--head',document.querySelector('body>header').offsetHeight+document.querySelector('body>header').offsetTop+'px');$('mini').hidden=false;miniState();
+}
+// The system can show the video in a window of its own above all others, or a television shows it. Here only a bar stays then.
 // Firefox does not tell when its own button did that. But the page loses the focus in that moment: up means the mouse was on the video
 // just then, away that it can have been anything. A video that may float is never ended by the cross.
-const floats=v=>v.webkitPresentationMode==='picture-in-picture'||document.pictureInPictureElement===v||!!v.up;
+const floats=v=>v.webkitPresentationMode==='picture-in-picture'||document.pictureInPictureElement===v||!!v.up||onAir(v);
 let moved=-1e4;addEventListener('pointermove',()=>{moved=performance.now()},{passive:true,capture:true});
 addEventListener('blur',()=>{const v=film||mini;if(!v||v.paused||!('mozPaintedFrames' in v))return;v.away=true;if(performance.now()-moved<2500&&v.matches(':hover'))v.up=true;miniState()});
 // Back from the system: a running video goes on in the window of its talk. One that was closed there is paused and stays in the corner.
@@ -691,9 +696,10 @@ function watchFloat(v){
   v.addEventListener('leavepictureinpicture',()=>{if(performance.now()-(v.movedAt||-1e4)>500){v.up=false;miniState();landed(v,true)}});
   v.addEventListener('pause',()=>{v.away=false;if(v===film&&'mozPaintedFrames' in v&&document.hasFocus())v.up=false});v.addEventListener('play',()=>{if('mozPaintedFrames' in v&&!document.hasFocus())v.away=true});
   v.addEventListener('timeupdate',miniTime)}
-function miniTime(){if(!mini?.duration)return;$('mini').style.setProperty('--p',mini.currentTime/mini.duration);$('mini').querySelector('small').textContent=`${time(mini.currentTime)} of ${time(mini.duration)}`}
-function land(v){if(v.webkitSetPresentationMode)v.webkitSetPresentationMode('inline');else document.exitPictureInPicture().catch(()=>{})}
-function endMini(){if(!mini)return;const v=mini;v.pause();if(floats(v))land(v);mini=null;v.removeAttribute('src');v.load();$('mini').hidden=true;$('mini').querySelector('.film').replaceChildren()}
+function miniTime(){if(!mini?.duration)return;$('mini').style.setProperty('--p',mini.currentTime/mini.duration);$('mini').querySelector('.name small').textContent=`${time(mini.currentTime)} of ${time(mini.duration)}${mini.tv?` on ${mini.link.name}`:''}`}
+function land(v){if(v.tv)return;if(v.webkitSetPresentationMode)v.webkitSetPresentationMode('inline');else document.exitPictureInPicture().catch(()=>{})}
+function endMini(){if(!mini)return;const v=mini;v.pause();if(floats(v))land(v);mini=null;v.removeAttribute('src');v.load();hideMini()}
+function hideMini(){$('mini').hidden=true;$('mini').querySelector('.film').replaceChildren()}
 function miniState(){if(!mini)return;$('mini').classList.toggle('up',floats(mini));const b=$('miniplay');b.setAttribute('aria-label',mini.paused?'Play':'Pause');b.innerHTML=mini.paused?PLAY:'<svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg>'}
 // The small player follows the finger or the pressed mouse and settles in the nearest corner, also when it is thrown there.
 {const m=$('mini');let grab=null,dropped=-1e4;m.dataset.corner=store.get('corner','br');
@@ -711,6 +717,132 @@ addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
 // Letting go is no click.
 m.addEventListener('click',e=>{if(performance.now()-dropped<300){e.stopImmediatePropagation();e.preventDefault()}},true)}
 $('mini').addEventListener('click',e=>{const b=e.target.closest('button');e.stopPropagation();if(!mini)return;if(b?.id==='miniplay'){mini.goOn=mini.paused;if(mini.paused)mini.play().catch(()=>{});else mini.pause()}else if(b?.id==='miniend'){endMini();render()}else showTalk($('mini').dataset.g)});
+// Keeps how far a video was watched, wherever it plays.
+function keepPlace(v,g){
+  let last=0;const keep=()=>{if((film===v||mini===v)&&v.duration&&v.currentTime>5){heard={...heard,[g]:[Math.floor(v.currentTime),Math.floor(v.duration)]};store.set('heard',heard);if(seenAll(g)&&(!was(g)||listed(g)))markWatched(g,true)}};
+  v.addEventListener('timeupdate',()=>{if(Math.abs(v.currentTime-last)>5){last=v.currentTime;keep()}});v.addEventListener('pause',keep);v.addEventListener('ended',keep);
+}
+// Recordings on a television. With AirPlay the browser does it all: the <video> stays and only shows its picture elsewhere.
+// A Chromecast gets the address of the file and loads it itself. Then tvFilm takes the place of the <video>. It answers like one, so the
+// position, the small player and "watched" need not know the difference. Google's library is behind it, in the browser or in the Android app.
+const TV='<svg class="corner" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.500" y="4" width="19" height="13" rx="2"/><path d="M8 21h8"/><path class="b" stroke="none" d="M10 7.500v6l5-3z"/></svg>';
+const PAUSE='<svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg>';
+let phoneTv={devices:[],session:'',media:null},phoneLoads=0,phoneWait=null,castReady=null,castSession=null;
+const onAir=v=>!!v&&(!!v.tv||!!v.webkitCurrentPlaybackTargetIsWireless);
+// Chrome can cast, and so can Firefox with the add-on fx_cast, which looks like Chrome to the page. Google's own script asks for the same two.
+const byChrome=()=>!self.Phone&&!!self.chrome&&!!navigator.presentation;
+const tvWay=v=>v?.tv?'cast':v?.airplay||onAir(v)?'air':self.Phone?.tvLook?(phoneTv.devices.length||phoneTv.session?'phone':''):byChrome()?'chrome':'';
+function airPlay(v){
+  if(!v.webkitShowPlaybackTargetPicker)return;v.setAttribute('x-webkit-airplay','allow');
+  v.addEventListener('webkitplaybacktargetavailabilitychanged',e=>{v.airplay=e.availability==='available';videoIcons()});
+  v.addEventListener('webkitcurrentplaybacktargetiswirelesschanged',()=>{videoIcons();miniState()});
+}
+function tvSay(x){const p=$('dlg').open&&$('dlg').querySelector('.film>p');if(p){p.textContent=x;p.hidden=!x}else if(x)toast(x)}
+function tvFilm(link,info,at){
+  const v=document.createElement('div'),s={at,len:heard[info.g]?.[1]||0,run:true,wait:true,since:performance.now()};let dead=false,held=false;
+  v.className='tv';v.tabIndex=-1;Object.assign(v,{tv:true,link,info});if(info.poster)v.style.backgroundImage=`linear-gradient(#000b,#000b),url("${new URL(info.poster).href.replace(/"/g,'%22')}")`;
+  v.innerHTML=`<p><b>Playing on ${esc(link.name)}</b><small></small></p><input type="range" min="0" step="1" aria-label="Position"><div class="row"><button data-by="-30" aria-label="Back 30 seconds">−30 s</button><button class="main" data-run></button><button data-by="30" aria-label="Forward 30 seconds">+30 s</button></div><button data-here>Watch here instead</button>`;
+  const bar=v.querySelector('input'),fire=x=>v.dispatchEvent(new Event(x)),now=()=>Math.min(s.len||Infinity,s.at+(s.run&&!s.wait?(performance.now()-s.since)/1e3:0)),go=x=>{s.at=Math.max(0,Math.min(x,s.len?s.len-1:x));s.since=performance.now()};
+  const draw=()=>{
+    const b=v.querySelector('[data-run]'),x=held?+bar.value:now();bar.disabled=!s.len;bar.max=Math.floor(s.len)||1;if(!held)bar.value=x;bar.setAttribute('aria-valuetext',time(x));
+    v.querySelector('small').textContent=s.len?`${time(x)} of ${time(s.len)}${s.wait?', loading…':''}`:'Loading…';if(b.dataset.run!==String(s.run)){b.dataset.run=s.run;b.setAttribute('aria-label',s.run?'Pause':'Play');b.innerHTML=s.run?PAUSE:PLAY}};
+  const timer=setInterval(()=>{if(s.run&&!s.wait)fire('timeupdate')},1000),end=()=>{dead=true;clearInterval(timer);store.del('tv')};
+  const run=on=>{if(s.run===on)return;go(now());s.run=on;link[on?'play':'pause']();fire(on?'play':'pause')};
+  Object.defineProperties(v,{paused:{get:()=>!s.run},duration:{get:()=>s.len||NaN},currentTime:{get:now,set:x=>{go(x);link.seek(s.at);fire('timeupdate')}}});
+  v.play=async()=>run(true);v.pause=()=>{if(!dead)run(false)};
+  // What the television reports. It may also be steered with its own remote control or by another phone.
+  v.tell=x=>{
+    if(dead)return;const was=s.run;s.at=x.at;s.since=performance.now();s.len=x.len||s.len;s.run=x.run;s.wait=x.wait;
+    if(x.over==='finished'){s.at=s.len;s.run=false;fire('ended')}else if(was!==s.run)fire(s.run?'play':'pause');
+    fire('timeupdate');if(x.over)v.stop(x.over==='error'?'The TV could not play this video.':'')};
+  v.open=(url,from)=>{go(from);s.run=s.wait=true;draw();link.load({g:info.g,url,title:info.title,by:info.by,poster:info.poster,at:s.at}).catch(()=>v.stop('The TV could not play this video.'))};
+  v.stop=say=>{if(dead)return;v.over(say);link.end()};
+  // The page ends it, for example with Stop. Or it goes on with another talk on the same television.
+  v.load=()=>{if(!dead){end();link.end()}};v.leave=end;
+  // It is over on the television: back to the player of this device, which offers to go on at the same place.
+  v.over=async say=>{
+    if(dead)return;s.at=now();s.run=false;fire('pause');end();
+    if(mini===v){mini=null;hideMini();render()}else if(film===v){film=null;videoIcons();await playVideo(info.g)}
+    if(say)tvSay(say)};
+  v.onclick=e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();if(b.dataset.by)v.currentTime=now()+ +b.dataset.by;else if(b.dataset.run)run(!s.run);else if(b.dataset.here!==undefined)tvPress()};
+  bar.oninput=()=>{held=true;draw()};bar.onchange=()=>{held=false;v.currentTime=+bar.value};
+  for(const e of ['play','pause','timeupdate'])v.addEventListener(e,()=>{draw();miniState();if(mini===v)miniTime()});
+  keepPlace(v,info.g);store.set('tv',info.g);link.film=v;draw();return v;
+}
+async function tvPress(){
+  const v=film,way=tvWay(v);if(!v)return;
+  if(way==='cast'){v.stop('');return}
+  if(way==='air'){v.webkitShowPlaybackTargetPicker();return}
+  if(v.busy)return;v.busy=true;
+  try{
+    const link=await(way==='phone'?phoneLink(v):chromeLink());if(!link)return;
+    if(film!==v){link.end();return}
+    const i=v.info,at=v.readyState?v.currentTime:begun(i.g)?heard[i.g][0]:0;
+    if(mini?.tv){mini.leave();mini=null;hideMini()}else endMini();
+    if(floats(v))land(v);v.pause();const t=film=i.now=tvFilm(link,i,at);v.parentNode.replaceChildren(t);v.removeAttribute('src');v.load();
+    tvSay('');videoIcons();t.open(i.url(),at);
+  }catch(e){if(film===v&&e?.code!=='cancel')tvSay(e?.code==='receiver_unavailable'?'No Chromecast was found in your network.':e?.message==='none'?'This browser cannot send videos to a TV.':'There is no connection to the TV. Please try again.')}
+  finally{v.busy=false}
+}
+// The page was loaded again while the television went on.
+function tvBack(link,g){
+  const t=get(g);if(!t||film||mini)return null;const i={g,title:t.title,by:t.who||'',poster:'',url:()=>''},stage=document.createElement('div');stage.className='stage';
+  mini=i.now=tvFilm(link,i,heard[g]?.[0]||0);stage.append(mini);$('mini').querySelector('.film').replaceChildren(stage);showMini(g);return mini;
+}
+function tvAgain(){
+  if(!store.get('tv')||mini||film)return;
+  if(self.Phone?.tvLook)Phone.tvLook(true);else if(byChrome())castLoad().catch(()=>{});
+  setTimeout(()=>{if(!mini?.tv&&!film?.tv)store.del('tv')},20e3);
+}
+// Google's script is only loaded when somebody presses the button, or when a video was still on the television.
+function castLoad(){
+  return castReady||=new Promise((ok,no)=>{
+    setTimeout(()=>no(Error('slow')),20e3);
+    self.__onGCastApiAvailable=yes=>{if(!yes)return no(Error('none'));const c=self.chrome.cast;c.initialize(new c.ApiConfig(new c.SessionRequest(c.media.DEFAULT_MEDIA_RECEIVER_APP_ID),castBack,()=>{},c.AutoJoinPolicy.ORIGIN_SCOPED),ok,no)};
+    const s=document.createElement('script');s.src='https://www.gstatic.com/cv/js/sender/v1/cast_sender.js';s.onerror=()=>no(Error('offline'));document.head.append(s);
+  }).catch(e=>{castReady=null;throw e});
+}
+async function chromeLink(){await castLoad();return castLink(castSession?.status==='connected'?castSession:await new Promise((ok,no)=>self.chrome.cast.requestSession(ok,no)))}
+function castBack(s){
+  const m=s.media?.[0],g=store.get('tv');if(m&&g&&m.media?.customData?.g===g&&!castSession){const link=castLink(s);if(tvBack(link,g))link.take(m)}
+}
+function castLink(s){
+  const c=self.chrome.cast;let m=null;castSession=s;
+  const link={name:s.receiver.friendlyName,film:null,
+    take(x){
+      m=x;const tell=()=>{
+        if(m!==x||castLink.now!==link)return;const p=x.playerState,why={FINISHED:'finished',ERROR:'error',CANCELLED:'stopped',INTERRUPTED:'stopped'}[x.idleReason];if(p==='IDLE'&&!why)return;
+        link.film?.tell({at:x.getEstimatedTime(),len:x.media?.duration,run:p!=='PAUSED'&&p!=='IDLE',wait:p==='BUFFERING',over:p==='IDLE'?why:''})};
+      x.addUpdateListener(tell);tell()},
+    load(o){
+      m=null;const i=new c.media.MediaInfo(o.url,'video/mp4'),d=i.metadata=new c.media.GenericMediaMetadata();d.title=o.title;d.subtitle=o.by;if(o.poster)d.images=[new c.Image(o.poster)];i.customData={g:o.g};
+      const r=new c.media.LoadRequest(i);r.currentTime=o.at;r.autoplay=true;return new Promise((ok,no)=>s.loadMedia(r,x=>{link.take(x);ok()},no))},
+    play(){m?.play(new c.media.PlayRequest(),()=>{},()=>{})},pause(){m?.pause(new c.media.PauseRequest(),()=>{},()=>{})},
+    seek(x){if(!m)return;const r=new c.media.SeekRequest();r.currentTime=x;m.seek(r,()=>{},()=>{})},
+    end(){if(castSession===s)castSession=null;s.stop(()=>{},()=>{})}};
+  castLink.now=link;
+  s.addUpdateListener(alive=>{if(alive&&s.status==='connected')return;if(castSession===s)castSession=null;if(castLink.now===link)link.film?.over('The connection to the TV ended.')});
+  return link;
+}
+// The Android app looks for devices while a player is open, and reports everything in one event.
+const phoneWay=()=>({name:phoneTv.session,film:null,async load(o){Phone.tvLoad(JSON.stringify({...o,n:++phoneLoads}))},play(){Phone.tvDo('play',0)},pause(){Phone.tvDo('pause',0)},seek(x){Phone.tvDo('seek',x)},end(){Phone.tvDo('end',0)}});
+function phoneLink(v){
+  if(phoneTv.session)return phoneWay();
+  return new Promise((ok,no)=>{
+    const box=document.createElement('div'),done=(f,x)=>{box.remove();phoneWait=null;f(x)};box.className='again tvs';
+    const list=()=>{box.innerHTML=phoneTv.devices.map(d=>`<button class="main" data-on="${esc(d.id)}">${TV}${esc(d.name)}</button>`).join('')+'<button>Cancel</button>'};
+    box.onclick=e=>{
+      e.stopPropagation();const b=e.target.closest('button'),d=phoneTv.devices.find(x=>x.id===b?.dataset.on);if(!b)return;if(!d){if(phoneWait.asked)Phone.tvDo('end',0);return done(ok,null)}
+      box.innerHTML=`<p>Connecting to ${esc(d.name)}…</p><button>Cancel</button>`;phoneWait.asked=true;Phone.tvConnect(d.id);setTimeout(()=>{if(phoneWait?.box===box){Phone.tvDo('end',0);done(no,Error('slow'))}},30e3)};
+    phoneWait={box,list,asked:false,ok:()=>done(ok,phoneWay()),no:()=>done(no,Error('failed'))};list();v.after(box);
+  });
+}
+addEventListener('phone-tv',e=>{
+  const x=phoneTv=e.detail,m=x.media,v=film?.tv?film:mini?.tv?mini:null;videoIcons();
+  if(phoneWait){if(!phoneWait.box.isConnected){if(x.session)Phone.tvDo('end',0);phoneWait.no()}else if(x.session)phoneWait.ok();else if(!phoneWait.asked)phoneWait.list();else if(x.failed)phoneWait.no();return}
+  if(v){if(!x.session)v.over('The connection to the TV ended.');else if(m?.g===v.info.g&&m.n===phoneLoads)v.tell(m)}
+  else if(x.session&&m&&!m.over&&m.g===store.get('tv')){const back=tvBack(phoneWay(),m.g);if(back){phoneLoads=m.n;back.tell(m)}}
+});
 const SPOKEN={deu:'German',eng:'English',fra:'French',spa:'Spanish',ita:'Italian',nld:'Dutch',pol:'Polish',rus:'Russian'};
 // The files, best first: the original in HD, then the translations. The small one holds all languages and starts with the original.
 function versions(e){
@@ -738,14 +870,15 @@ async function playVideo(g){
     v.addEventListener('play',()=>{if(film!==v)return;endMini();$('dlg').scrollTop=0});for(const e of ['play','pause','loadedmetadata','webkitpresentationmodechanged','enterpictureinpicture','leavepictureinpicture'])v.addEventListener(e,miniState);watchFloat(v);
     let at=0;v.addEventListener('loadedmetadata',()=>{say.hidden=true;if(at&&at<v.duration-5)v.currentTime=at});
     const load=(i,start,go)=>{say.hidden=true;at=start;v.src=l[i].url;if(go)v.play().catch(()=>{})};
-    let last=0;const keep=()=>{if((film===v||mini===v)&&v.duration&&v.currentTime>5){heard={...heard,[g]:[Math.floor(v.currentTime),Math.floor(v.duration)]};store.set('heard',heard);if(seenAll(g)&&(!was(g)||listed(g)))markWatched(g,true)}};
-    v.addEventListener('timeupdate',()=>{if(Math.abs(v.currentTime-last)>5){last=v.currentTime;keep()}});v.addEventListener('pause',keep);v.addEventListener('ended',keep);
+    keepPlace(v,g);
     v.addEventListener('error',()=>{if(film===v){say.textContent='The video could not be played here. The link above opens it on media.ccc.de.';say.hidden=false}});
-    box.querySelector('select').onchange=e=>{const x=l[e.target.value];store.set('version',x.small?'small':x.name.split(/[ ,]/)[0]);load(e.target.value,v.currentTime||heard[g]?.[0],!v.paused)};
+    const pick=box.querySelector('select'),info=v.info={g,title:t.title,by:t.who||'',poster:v.poster,now:v,url:()=>l[pick.value].url};
+    airPlay(v);self.Phone?.tvLook?.(true);
+    pick.onchange=e=>{const x=l[e.target.value];store.set('version',x.small?'small':x.name.split(/[ ,]/)[0]);if(info.now.tv)info.now.open(x.url,info.now.currentTime);else load(e.target.value,v.currentTime||heard[g]?.[0],!v.paused)};
     const from=begun(g)?heard[g][0]:0;load(first,from);
     if(from){
       const ask=document.createElement('div');ask.className='again';ask.innerHTML=`<button class="main" data-from="${from}">${PLAY}Continue at ${time(from)}</button><button data-from="0">From the start</button>`;v.after(ask);
-      ask.onclick=e=>{const b=e.target.closest('button');if(!b)return;ask.remove();v.focus({preventScroll:true});load(box.querySelector('select').value,+b.dataset.from,true)};v.addEventListener('play',()=>ask.remove(),{once:true});
+      ask.onclick=e=>{const b=e.target.closest('button');if(!b)return;ask.remove();v.focus({preventScroll:true});load(pick.value,+b.dataset.from,true)};v.addEventListener('play',()=>ask.remove(),{once:true});
     }
   }catch{if(box.isConnected)box.innerHTML=`<p class="dim">The video could not be loaded.</p><div class="row"><button data-watch="${esc(g)}">Try again</button><a href="${esc(page)}" target="_blank" rel="noopener">Open on media.ccc.de</a></div>`}
 }
@@ -1367,7 +1500,8 @@ document.addEventListener('click',async e=>{
   if(b.id==='pictalks'){wrapWindow(b.getAttribute('aria-pressed')!=='true');return}
   if(/^pic(share|copy|save)$/.test(b.id)){givePicture(b.id,b);return}
   if(d.watch){playVideo(d.watch);return}
-  if(d.shrink!==undefined){if(film){if(film.paused)film.play().catch(()=>{});$('dlg').close()}return}
+  if(d.tv!==undefined){tvPress();return}
+  if(d.shrink!==undefined){if(film){if(film.paused&&!onAir(film))film.play().catch(()=>{});$('dlg').close()}return}
   if(d.cal){const t=get(d.cal);if(t)toCalendar([t],`${EVENT.id}-${t.guid.slice(0,8).toLowerCase().replace(/[^a-z0-9]/g,'')}.ics`);return}
   if(d.seen){markWatched(d.seen);return}
   if(d.bin){dropLater(d.bin);return}
@@ -1579,7 +1713,7 @@ async function connect(){
   if(!self.Phone&&!site&&!['localhost','127.0.0.1'].includes(location.hostname)) try{const q=await fetch('picks.json'),seed=q.ok?await q.json():null;if(seed&&seed.at>at){adopt(seed);route()}}catch{}
   if(!remote) return;
   $('latest').hidden=!remote.fresh;
-  await pull();showNews();check();share();askVideos();if(view==='workshops')askShops();
+  await pull();showNews();check();share();askVideos();tvAgain();if(view==='workshops')askShops();
   document.addEventListener('visibilitychange',async()=>{if(!document.hidden){await pull();check();share();askVideos()}else if(shareTimer)share()});
   addEventListener('online',share);setInterval(()=>{if(!document.hidden)share()},60e3);
 }

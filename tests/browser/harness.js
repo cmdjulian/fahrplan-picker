@@ -25,6 +25,11 @@ class App {
       return route.abort();
     });
     if (!this.tour) await this.page.addInitScript(() => {try {localStorage['fp-tour'] = '1'} catch { /* No storage. */ }});
+    // WebKit looks for real AirPlay devices around this computer. Only what a test puts in their place may show up.
+    await this.page.addInitScript(() => {
+      const real = self.HTMLMediaElement?.prototype;
+      for (const at of [real, self.HTMLVideoElement?.prototype]) if (at && Object.prototype.hasOwnProperty.call(at, 'webkitShowPlaybackTargetPicker') && String(at.webkitShowPlaybackTargetPicker).includes('[native code]')) delete at.webkitShowPlaybackTargetPicker;
+    });
     // No recordings, unless a test brings its own. See video.spec.js.
     await this.page.context().route('https://media.ccc.de/graphql', route => route.fulfill({headers: {'access-control-allow-origin': '*'}, json: {data: {conference: {lectures: {nodes: [], pageInfo: {endCursor: null, hasNextPage: false}}}}}}));
     if (this.clock === 'running') await this.page.clock.install({time: at(this.now)});

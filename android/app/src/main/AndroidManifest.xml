@@ -17,6 +17,8 @@
         android:networkSecurityConfig="@xml/network">
         <!-- Lets the website see that the app is installed. -->
         <meta-data android:name="asset_statements" android:resource="@string/asset_statements" />
+        <!-- Recordings on a Chromecast. -->
+        <meta-data android:name="com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME" android:value="dev.cmdjulian.fahrplan.TvOptions" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

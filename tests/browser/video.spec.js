@@ -1,28 +1,12 @@
 // Recordings from media.ccc.de, the list of talks to watch later, and the congress in numbers.
 import {events, expect, makePlan, programme, test} from './harness.js';
+import {media} from './media.js';
 
 const {schedule, workshops} = programme(), all = events(schedule), talks = all.filter(t => !t.do_not_record), shop = events(workshops)[2];
 const [first, second, third] = talks, secret = all.find(t => t.do_not_record), end = Math.max(...all.map(t => {const [h, m] = t.duration.split(':').map(Number); return Date.parse(t.date) + (h * 60 + m) * 60e3}));
 const plan = extra => ({...makePlan(), picks: {}, done: {}, accepted: {}, breaks: {}, ...extra});
 test.use({inner: true, plan: plan({picks: {[first.guid]: 'later', [second.guid]: 'later'}})});
 
-/** Stands in for media.ccc.de. The list can be changed while the page is open. */
-async function media(page, released, {files = true} = {}) {
-  const state = {released, asked: 0, down: false}, link = name => `https://cdn.media.ccc.de/congress/2026/${name}.mp4`;
-  await page.route('https://media.ccc.de/graphql', route => {
-    state.asked++;
-    if (state.down) return route.abort();
-    const from = Number(JSON.parse(route.request().postData()).variables.after || 0);
-    return route.fulfill({headers: {'access-control-allow-origin': '*'}, json: {data: {conference: {lectures: {nodes: state.released.slice(from, from + 2).map(guid => ({guid, slug: `40c3-${guid.slice(0, 4)}-talk`})), pageInfo: {endCursor: String(from + 2), hasNextPage: from + 2 < state.released.length}}}}}});
-  });
-  await page.route('https://api.media.ccc.de/**', route => files ? route.fulfill({headers: {'access-control-allow-origin': '*'}, json: {original_language: 'eng', poster_url: 'https://static.media.ccc.de/a.jpg', recordings: [
-    {mime_type: 'video/webm', language: 'eng', high_quality: true, recording_url: link('webm')}, {mime_type: 'video/mp4', language: 'eng-deu', high_quality: true, recording_url: link('both')},
-    {mime_type: 'video/mp4', language: 'deu', high_quality: true, size: 200, recording_url: link('deu')}, {mime_type: 'video/mp4', language: 'eng', high_quality: true, size: 210, recording_url: link('eng')},
-    {mime_type: 'video/mp4', language: 'eng-deu', high_quality: false, size: 90, recording_url: link('small')}, {mime_type: 'video/mp4', language: 'fra', high_quality: true, recording_url: 'https://example.org/evil.mp4'},
-  ]}}) : route.fulfill({status: 404, body: ''}));
-  for (const host of ['cdn', 'static']) await page.route(`https://${host}.media.ccc.de/**`, route => route.fulfill({status: 404, body: ''}));
-  return state;
-}
 const berlin = ms => new Date(ms + 3600e3).toISOString().slice(0, 16).replace('T', ' ');
 /** Sets the time for the next app.open(). */
 const after = app => {app.now = berlin(end + 3600e3)};

@@ -29,6 +29,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import org.json.JSONObject
 import java.io.File
 import kotlin.concurrent.thread
 
@@ -39,6 +40,7 @@ class MainActivity : Activity() {
     private lateinit var drive: Drive
     private lateinit var login: PhoneLogin
     private lateinit var updates: Updates
+    private lateinit var tv: Tv
     private val tellAccount: () -> Unit = { event("phone-account") }
     private val tellPicks: () -> Unit = { changed() }
     private var export: String? = null
@@ -54,6 +56,7 @@ class MainActivity : Activity() {
         login = login(this)
         dropGitHub()
         updates = updates(this)
+        tv = Tv(applicationContext) { web.evaluateJavascript("dispatchEvent(new CustomEvent('phone-tv',{detail:$it}))", null) }
         setShowWhenLocked(store.overLock)
         Installer.onResult = ::updateFailed
         Drive.onAccount = tellAccount
@@ -113,6 +116,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        tv.close()
         // A new screen may already have taken over before the old one is gone.
         if (Drive.onAccount === tellAccount) {
             Drive.onAccount = {}
@@ -222,6 +226,19 @@ class MainActivity : Activity() {
             val type = if (name.endsWith(".ics")) "text/calendar" else "application/json"
             startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(type).putExtra(Intent.EXTRA_TITLE, name), EXPORT)
         }
+
+        /** Everything about televisions is answered with "phone-tv" events. */
+        @JavascriptInterface
+        fun tvLook(on: Boolean) = runOnUiThread { tv.look(on) }
+
+        @JavascriptInterface
+        fun tvConnect(id: String) = runOnUiThread { tv.connect(id) }
+
+        @JavascriptInterface
+        fun tvLoad(recording: String) = runOnUiThread { tv.load(JSONObject(recording)) }
+
+        @JavascriptInterface
+        fun tvDo(what: String, seconds: Double) = runOnUiThread { tv.act(what, seconds) }
 
         @JavascriptInterface
         fun account(): String = drive.account(ready = true).toString()
