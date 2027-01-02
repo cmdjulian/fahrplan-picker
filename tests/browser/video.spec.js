@@ -288,11 +288,65 @@ test('where the system has a small player, the button in the player asks for tha
     v.webkitSupportsPresentationMode = () => true;
     v.webkitSetPresentationMode = mode => {self.mode = mode; v.dispatchEvent(new Event('webkitpresentationmodechanged'))};
   });
-  await page.locator('#dlg').getByRole('button', {name: 'Small player'}).click();
+  const press = () => page.locator('#dlg').getByRole('button', {name: 'Small player'}).click(), mini = page.locator('#mini');
+  await page.evaluate(() => {const v = self.shown = document.querySelector('#dlg video'); self.set = v.webkitSetPresentationMode; v.webkitSetPresentationMode = () => {throw new Error('not now')}});
+  await press();
+  await expect(page.locator('#dlg'), 'the talk stays when the video could not float').toBeVisible();
+  await page.evaluate(() => {self.shown.webkitSetPresentationMode = self.set});
+  await press();
   expect(await page.evaluate(() => self.mode)).toBe('picture-in-picture');
+  await expect(page.locator('#dlg'), 'the talk makes room').toBeHidden();
+  await expect(mini).toHaveClass('up');
+  await mini.getByRole('button', {name: first.title}).click();
   await expect(page.locator('#dlg')).toBeVisible();
-  await page.locator('#dlg').getByRole('button', {name: 'Small player'}).click();
+  await press();
   expect(await page.evaluate(() => self.mode)).toBe('inline');
+  await expect(page.locator('#dlg'), 'back in the talk').toBeVisible();
+});
+
+test('the same with the standard way to let a video float', async ({app, page}) => {
+  after(app);
+  await media(page, [first.guid]);
+  await app.open('later');
+  await page.locator(`#later [data-watch="${first.guid}"]`).click();
+  await page.locator('#dlg video').evaluate(v => {
+    let floating = null;
+    Object.defineProperty(v, 'readyState', {value: 4});
+    Object.defineProperty(document, 'pictureInPictureEnabled', {configurable: true, value: true});
+    Object.defineProperty(document, 'pictureInPictureElement', {configurable: true, get: () => floating});
+    v.webkitSupportsPresentationMode = v.webkitSetPresentationMode = undefined;
+    v.requestPictureInPicture = async () => {if(!self.may) throw new Error('not now'); floating = v; v.dispatchEvent(new Event('enterpictureinpicture'))};
+  });
+  const press = () => page.locator('#dlg').getByRole('button', {name: 'Small player'}).click();
+  await press();
+  await expect(page.locator('#dlg')).toBeVisible();
+  await page.evaluate(() => {self.may = true});
+  await press();
+  await expect(page.locator('#dlg')).toBeHidden();
+  await expect(page.locator('#mini')).toHaveClass('up');
+});
+
+test('on a touchscreen the line has its knob only under the finger', async ({newApp}) => {
+  const phone = await newApp({viewport: {width: 412, height: 892}, hasTouch: true, isMobile: true}), {page} = phone;
+  after(phone);
+  await media(page, [first.guid]);
+  await phone.open('later');
+  await page.locator(`#later [data-watch="${first.guid}"]`).click();
+  await page.locator('#dlg video').evaluate(v => Object.defineProperties(v, {paused: {value: false}, duration: {value: 1000}, currentTime: {get: () => 500, set: () => {}}, webkitPresentationMode: {value: 'picture-in-picture'}}));
+  await page.evaluate(() => document.querySelector('#dlg').close());
+  const line = page.locator('#miniseek');
+  await expect(page.locator('#mini')).toHaveClass('up');
+  await expect(line).toHaveValue('500');
+  expect(await page.evaluate(() => matchMedia('(pointer:coarse)').matches)).toBe(true);
+  // What is to be seen just above the line, where only the knob reaches.
+  const box = await line.boundingBox(), look = async () => {await page.waitForTimeout(250); return (await page.screenshot({clip: {x: box.x + box.width / 2 - 8, y: box.y + box.height / 2 - 7, width: 16, height: 2}})).toString('base64')};
+  const rest = await look();
+  await line.evaluate(e => {e.style.visibility = 'hidden'});
+  expect(await look(), 'no knob at rest').toBe(rest);
+  await line.evaluate(e => {e.style.visibility = ''; e.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, pointerType: 'touch'}))});
+  expect(await look(), 'a knob under the finger').not.toBe(rest);
+  await line.evaluate(e => e.dispatchEvent(new PointerEvent('pointerup', {bubbles: true, pointerType: 'touch'})));
+  expect(await look(), 'and none afterwards').toBe(rest);
 });
 
 test('the line of the small player can be dragged, and skips ten seconds', async ({app, page}) => {
