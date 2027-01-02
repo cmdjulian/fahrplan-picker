@@ -836,7 +836,7 @@ function phoneLink(v){
     box.onclick=e=>{
       e.stopPropagation();const b=e.target.closest('button'),d=phoneTv.devices.find(x=>x.id===b?.dataset.on);if(!b)return;if(!d){if(phoneWait.asked)Phone.tvDo('end',0);return done(ok,null)}
       box.innerHTML=`<p>Connecting to ${esc(d.name)}…</p><button>Cancel</button>`;phoneWait.asked=true;Phone.tvConnect(d.id);setTimeout(()=>{if(phoneWait?.box===box){Phone.tvDo('end',0);done(no,Error('slow'))}},30e3)};
-    phoneWait={box,list,asked:false,ok:()=>done(ok,phoneWay()),no:()=>done(no,Error('failed'))};list();v.after(box);
+    phoneWait={box,list,asked:false,ok:()=>done(ok,phoneWay()),no:()=>done(no,Error('failed'))};list();v.parentNode.append(box);
   });
 }
 addEventListener('phone-tv',e=>{

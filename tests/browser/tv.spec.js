@@ -228,7 +228,9 @@ test('in the Android app the page lists the devices and steers the chosen one', 
     self.Phone = Object.fromEntries(['tvLook', 'tvConnect', 'tvLoad', 'tvDo'].map(name => [name, (...x) => self.told.push([name, ...x])]));
     self.says = detail => dispatchEvent(new CustomEvent('phone-tv', {detail: {devices: [{id: 'a', name: 'Kitchen <TV>'}], session: '', failed: false, media: null, ...detail}}));
   });
+  await app.X('g=>{heard={[g]:[600,3000]}}', first.guid);
   await openTalk(app, page, first);
+  await expect(page.locator('#dlg').getByRole('button', {name: 'Continue at 10:00'})).toBeVisible();
   await expect(page.locator('#dlg [data-tv]')).toBeHidden();
   expect(await told(page)).toEqual([['tvLook', true]]);
   await page.evaluate(() => self.says({}));
@@ -247,10 +249,10 @@ test('in the Android app the page lists the devices and steers the chosen one', 
   await expect(tv).toContainText('Playing on Kitchen <TV>');
   const acts = await told(page), load = JSON.parse(acts.at(-1)[1]);
   expect(acts.map(x => x[0])).toEqual(['tvConnect', 'tvConnect', 'tvLoad']);
-  expect(load).toMatchObject({g: first.guid, at: 0, n: 1, title: first.title});
+  expect(load).toMatchObject({g: first.guid, at: 600, n: 1, title: first.title});
   const report = change => page.evaluate(x => self.says({session: 'Kitchen <TV>', media: x}), {g: first.guid, n: 1, at: 100, len: 3000, run: true, wait: false, over: '', ...change});
   await report({n: 0, over: 'finished'});
-  await expect(tv, 'news about an earlier video do not count').toContainText('Loading');
+  await expect(tv, 'news about an earlier video do not count').toContainText(/loading/i);
   await report({});
   await expect(tv).toContainText('1:40 of 50:00');
   await tv.getByRole('button', {name: 'Pause'}).click();
