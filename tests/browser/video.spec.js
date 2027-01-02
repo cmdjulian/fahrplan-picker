@@ -288,8 +288,14 @@ for (const way of ['Safari', 'the standard']) test(`a video is in one place at a
 
   await press();
   await expect(mini).toHaveClass('up');
-  await page.evaluate(() => self.sendBack());
+  await page.evaluate(() => {
+    const m = document.getElementById('mini');
+    self.corner = 0;
+    new MutationObserver(() => {if (!m.hidden && !m.classList.contains('up')) self.corner++}).observe(m, {attributes: true});
+    self.sendBack();
+  });
   await expect(dlg.locator('video'), 'sent back, it goes on in its talk').toBeVisible();
+  expect(await page.evaluate(() => self.corner), 'the player in the corner never shows up in between').toBe(0);
   expect(await page.evaluate(() => self.shown.paused)).toBe(false);
 
   await press();

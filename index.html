@@ -674,7 +674,7 @@ function showMini(g){
 const floats=v=>v.webkitPresentationMode==='picture-in-picture'||document.pictureInPictureElement===v||!!v.rises||onAir(v);
 const canFloat=v=>v.webkitSupportsPresentationMode?.('picture-in-picture')||document.pictureInPictureEnabled&&!!v.requestPictureInPicture;
 // The floating window or the television is gone. A running video was sent back and goes on in its talk, a paused one was closed there.
-function landed(v){setTimeout(()=>{if(mini!==v||floats(v))return;if(!v.paused){showTalk($('mini').dataset.g);return}endMini();if(!$('dlg').open)render()},250)}
+function landed(v){setTimeout(()=>{if(mini!==v||floats(v))return;if(!v.paused){showTalk($('mini').dataset.g);return}endMini();if(!$('dlg').open)render()},120)}
 function watchFloat(v){
   // Firefox puts a button of its own on every video, and tells nobody when it is pressed. This takes it away.
   const alone=()=>{if('mozPaintedFrames' in v)v.disablePictureInPicture=true};alone();
@@ -698,7 +698,8 @@ b.addEventListener('keydown',e=>{const by={ArrowLeft:-10,ArrowDown:-10,ArrowRigh
 async function land(v){if(v.tv)return;if(v.webkitSetPresentationMode)v.webkitSetPresentationMode('inline');else await document.exitPictureInPicture().catch(()=>{})}
 function endMini(){if(!mini)return;const v=mini;const empty=()=>{v.removeAttribute('src');v.load()};v.pause();mini=null;if(floats(v))land(v).then(empty);else empty();hideMini()}
 function hideMini(){$('mini').hidden=true;$('mini').querySelector('.film').replaceChildren()}
-function miniState(){if(!mini)return;$('mini').classList.toggle('up',floats(mini));const b=$('miniplay');b.setAttribute('aria-label',mini.paused?'Play':'Pause');b.innerHTML=mini.paused?PLAY:'<svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg>'}
+// Where videos can float there is only the bar, also in the moment in which one comes back.
+function miniState(){if(!mini)return;$('mini').classList.toggle('up',floats(mini)||canFloat(mini));const b=$('miniplay');b.setAttribute('aria-label',mini.paused?'Play':'Pause');b.innerHTML=mini.paused?PLAY:'<svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg>'}
 // The small player follows the finger or the pressed mouse and settles in the nearest corner, also when it is thrown there.
 {const m=$('mini');let grab=null,dropped=-1e4;m.dataset.corner=store.get('corner','br');
 m.addEventListener('pointerdown',e=>{if(e.target.id==='miniseek'||e.button||grab||m.classList.contains('up'))return;grab={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0,vx:0,vy:0,at:e.timeStamp,on:false}});
