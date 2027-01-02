@@ -57,6 +57,7 @@ class MainActivity : Activity() {
         dropGitHub()
         updates = updates(this)
         tv = Tv(applicationContext) { web.evaluateJavascript("dispatchEvent(new CustomEvent('phone-tv',{detail:$it}))", null) }
+        tv.start()
         setShowWhenLocked(store.overLock)
         Installer.onResult = ::updateFailed
         Drive.onAccount = tellAccount

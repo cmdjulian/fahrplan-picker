@@ -61,6 +61,7 @@ internal fun tvMedia(state: Int, idleReason: Int, at: Long, length: Long, about:
 
 private const val SECOND = 1000.0
 private const val TRIES = 3
+private const val CONNECTED = "connected"
 
 /** Plays recordings on a Chromecast. The page shows the devices and the buttons and hears of every change through [tell]. Only for the main thread. */
 internal class Tv(private val context: Context, private val tell: (JSONObject) -> Unit) {
@@ -73,6 +74,7 @@ internal class Tv(private val context: Context, private val tell: (JSONObject) -
     private var tries = 0
     private val later = Handler(Looper.getMainLooper())
     private val select = Runnable { select() }
+    private val memory = context.getSharedPreferences("tv", Context.MODE_PRIVATE)
     private val router by lazy { MediaRouter.getInstance(context) }
 
     private val devices = object : MediaRouter.Callback() {
@@ -110,14 +112,27 @@ internal class Tv(private val context: Context, private val tell: (JSONObject) -
         override fun onSessionSuspended(session: CastSession, reason: Int) = Unit
     }
 
+    /**
+     * After a restart of the app the library only finds its way back to the television if it is there before the screen is.
+     * Everybody else does without the library until a recording is opened.
+     */
+    fun start() {
+        if (memory.getBoolean(CONNECTED, false)) prepare()
+    }
+
+    private fun prepare() {
+        if (asked) return
+        asked = true
+        runCatching { CastContext.getSharedInstance(context, context.mainExecutor) }.getOrNull()
+            ?.addOnSuccessListener(::ready)
+            ?.addOnFailureListener { asked = false }
+    }
+
     /** Looking for devices costs battery, so it only happens while the page has a player open. Without Google's services nothing is found. */
     fun look(on: Boolean) {
         looking = on
-        if (on && !asked) {
-            asked = true
-            runCatching { CastContext.getSharedInstance(context, context.mainExecutor) }.getOrNull()
-                ?.addOnSuccessListener(::ready)
-                ?.addOnFailureListener { asked = false }
+        if (cast == null && on) {
+            prepare()
         } else if (cast != null) {
             search()
         }
@@ -170,6 +185,7 @@ internal class Tv(private val context: Context, private val tell: (JSONObject) -
     private fun connected(session: CastSession) {
         wanted = null
         failed = false
+        memory.edit().putBoolean(CONNECTED, true).apply()
         follow(session.remoteMediaClient)
         report()
     }
@@ -177,6 +193,7 @@ internal class Tv(private val context: Context, private val tell: (JSONObject) -
     /** A device can drop out of the list for a moment while it is being connected, and Google's library gives up then. */
     private fun gone(broken: Boolean) {
         follow(null)
+        memory.edit().putBoolean(CONNECTED, false).apply()
         later.removeCallbacks(select)
         if (wanted != null && tries < TRIES) {
             later.postDelayed(select, SECOND.toLong())

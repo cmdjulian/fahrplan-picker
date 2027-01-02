@@ -233,6 +233,9 @@ test('in the Android app the page lists the devices and steers the chosen one', 
   expect(await told(page)).toEqual([['tvLook', true]]);
   await page.evaluate(() => self.says({}));
   await button(page).click();
+  const device = await page.locator('#dlg').getByRole('button', {name: 'Kitchen <TV>'}).elementHandle();
+  await page.evaluate(() => self.says({}));
+  expect(await device.evaluate(b => b.isConnected), 'the same news do not draw the button again').toBe(true);
   await page.locator('#dlg').getByRole('button', {name: 'Kitchen <TV>'}).click();
   await expect(page.locator('#dlg')).toContainText('Connecting to Kitchen <TV>');
   await page.evaluate(() => self.says({failed: true}));
