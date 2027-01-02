@@ -2,6 +2,8 @@ package dev.cmdjulian.fahrplan
 
 import android.content.Context
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import androidx.mediarouter.media.MediaRouter
 import com.google.android.gms.cast.CastDevice
 import com.google.android.gms.cast.CastMediaControlIntent
@@ -58,6 +60,7 @@ internal fun tvMedia(state: Int, idleReason: Int, at: Long, length: Long, about:
 }
 
 private const val SECOND = 1000.0
+private const val TRIES = 3
 
 /** Plays recordings on a Chromecast. The page shows the devices and the buttons and hears of every change through [tell]. Only for the main thread. */
 internal class Tv(private val context: Context, private val tell: (JSONObject) -> Unit) {
@@ -66,6 +69,10 @@ internal class Tv(private val context: Context, private val tell: (JSONObject) -
     private var looking = false
     private var failed = false
     private var client: RemoteMediaClient? = null
+    private var wanted: String? = null
+    private var tries = 0
+    private val later = Handler(Looper.getMainLooper())
+    private val select = Runnable { select() }
     private val router by lazy { MediaRouter.getInstance(context) }
 
     private val devices = object : MediaRouter.Callback() {
@@ -131,6 +138,7 @@ internal class Tv(private val context: Context, private val tell: (JSONObject) -
     }
 
     fun close() {
+        later.removeCallbacks(select)
         router.removeCallback(devices)
         cast?.sessionManager?.removeSessionManagerListener(sessions, CastSession::class.java)
         follow(null)
@@ -146,21 +154,36 @@ internal class Tv(private val context: Context, private val tell: (JSONObject) -
     }
 
     fun connect(id: String) {
+        wanted = id
+        tries = 0
         failed = false
-        val route = screens().find { it.id == id } ?: return gone(true)
+        select()
+    }
+
+    private fun select() {
+        tries++
+        val route = screens().find { it.id == wanted } ?: return gone(true)
         if (route.isSelected) router.unselect(MediaRouter.UNSELECT_REASON_DISCONNECTED)
         router.selectRoute(route)
     }
 
     private fun connected(session: CastSession) {
+        wanted = null
         failed = false
         follow(session.remoteMediaClient)
         report()
     }
 
-    private fun gone(failed: Boolean) {
-        this.failed = failed
+    /** A device can drop out of the list for a moment while it is being connected, and Google's library gives up then. */
+    private fun gone(broken: Boolean) {
         follow(null)
+        later.removeCallbacks(select)
+        if (wanted != null && tries < TRIES) {
+            later.postDelayed(select, SECOND.toLong())
+            return
+        }
+        failed = broken || wanted != null
+        wanted = null
         report()
     }
 
@@ -191,7 +214,11 @@ internal class Tv(private val context: Context, private val tell: (JSONObject) -
             "play" -> client?.play()
             "pause" -> client?.pause()
             "seek" -> client?.seek(MediaSeekOptions.Builder().setPosition((seconds * SECOND).toLong()).build())
-            "end" -> cast?.sessionManager?.endCurrentSession(true)
+            "end" -> {
+                wanted = null
+                later.removeCallbacks(select)
+                cast?.sessionManager?.endCurrentSession(true)
+            }
         }
     }
 
